@@ -1,56 +1,97 @@
-# Welcome to your Expo app 👋
+# Glassmorph
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile-first EV charging map interface built with Expo and React Native. The app explores a glassmorphism design system with floating controls, blurred overlays, and a stylized charging station map inspired by Voltbridge.
 
-## Get started
+## Overview
 
-1. Install dependencies
+This project is a front-end mockup for a charging-station discovery experience. It includes:
+
+- a full-screen map background with station markers
+- a glass-style vehicle selector in the top header
+- floating action buttons for wallet balance, search, filters, and location
+- a bottom navigation bar with a highlighted scan action
+- responsive, full-screen layout scaled to the available viewport
+
+## Current project structure
+
+```text
+.
+├── src/
+│   ├── app/
+│   │   ├── _layout.tsx
+│   │   └── index.tsx
+│   ├── components/
+│   │   └── vehicleDropdown/
+│   │       └── VehicleDropdown.tsx
+│   └── types/
+│       └── svg.d.ts
+├── assets/
+│   ├── expo.icon/
+│   └── voltbridge/
+├── app.json
+├── babel.config.js
+├── eslint.config.js
+├── metro.config.js
+├── package.json
+├── README.md
+├── tailwind.config.js
+├── tsconfig.json
+├── global.css
+└── AGENTS.md
+```
+
+## Tech stack
+
+- Expo SDK 57
+- React Native 0.86
+- TypeScript
+- Expo Router
+- NativeWind / Tailwind styling
+- expo-blur
+- expo-linear-gradient
+- lucide-react-native
+- @expo-google-fonts/poppins
+
+## Getting started
+
+1. Install dependencies:
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. Start the development server:
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+3. Run a platform target:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   npm run android
+   npm run ios
+   npm run web
+   ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Design notes
 
-## Get a fresh project
+The interface fills the available screen and scales its map markers and controls proportionally to the viewport. The map is intentionally styled as a high-contrast background with blurred glass layers and blue accent colors to reinforce the EV and charging-app theme.
 
-When you're ready, run:
+See [summary.md](./summary.md) for an overview of the NativeWind design classes.
+
+## Scripts
 
 ```bash
-npm run reset-project
+npm run start
+npm run android
+npm run ios
+npm run web
+npm run lint
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Notes
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- The app currently behaves as a UI mockup and does not include real charging data or backend integration.
+- The route entry point is `src/app/index.tsx`.
+- Styling and app navigation are configured through Expo Router and the existing Expo app setup.
