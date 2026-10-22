@@ -1,5 +1,5 @@
 import { Locate } from 'lucide-react-native';
-import {Pressable, Text} from 'react-native';
+import { Pressable } from 'react-native';
 
 type MyLocationBtnProps = {
     unit: (value: number) => number;

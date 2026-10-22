@@ -1,26 +1,14 @@
-import { Poppins_600SemiBold } from '@expo-google-fonts/poppins';
-import { BlurTargetView, BlurView } from 'expo-blur';
+import {
+  Poppins_400Regular,
+  Poppins_600SemiBold,
+} from '@expo-google-fonts/poppins';
+import { BlurTargetView } from 'expo-blur';
 import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
-import {
-  CarFront,
-  ChevronDown,
-  Inbox,
-  LocateFixed,
-  MapPin,
-  QrCode,
-  SlidersHorizontal,
-  UserRound,
-  Wallet,
-  Zap,
-} from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import {
   Image,
-  Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import StationIndicatorBtn from '../components/buttons/stationIndicatorBtn/stationIndicatorBtn';
@@ -32,6 +20,8 @@ import SelectVehicle from '@/components/dropDowns/vehicleDropdown/selectVehicle'
 import WalletBtn from '@/components/buttons/walletBtn/WalletBtn';
 import MyLocationBtn from '@/components/buttons/myLocationBtn/MyLoactionBtn';
 import NavBar from '@/components/navigation/NavBar';
+import StationCard from '@/components/Modal/StationCard/StationCard';
+
 
 
 
@@ -70,8 +60,8 @@ const stations = [
 
 export default function Index() {
   const { unit } = useResponsiveUnit();
-  const mapBlurTarget = useRef<View | null>(null);
-  const [fontsLoaded] = useFonts({ Poppins_600SemiBold });
+  const mapBlurTarget = useRef<View>(null);
+  const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_600SemiBold });
   const [activeTab, setActiveTab] = useState('Stations');
   const [selectedStation, setSelectedStation] = useState<string | null>(null);
 
@@ -163,6 +153,16 @@ export default function Index() {
 
             {/* nav bar section */}
             <NavBar unit={unit} mapBlurTarget={mapBlurTarget} activeTab={activeTab} setActiveTab={setActiveTab} />
+
+          {selectedStation !== null && (
+            <StationCard
+              unit={unit}
+              fontsLoaded={fontsLoaded}
+              onClose={() => setSelectedStation(null)}
+              onStartCharging={() => {}}
+              onDirections={() => {}}
+            />
+          )}
     
     
     

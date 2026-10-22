@@ -1,4 +1,4 @@
-import { FilterIcon, FilterX, Filter, ListFilter } from "lucide-react-native";
+import { ListFilter } from "lucide-react-native";
 import { Pressable } from "react-native";
 
 

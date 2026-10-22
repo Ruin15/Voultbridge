@@ -39,3 +39,9 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Fonts
+
+Load Poppins through `@expo-google-fonts/poppins` and `expo-font` at the screen or app entry point with `useFonts`. The current app registers `Poppins_400Regular` and `Poppins_600SemiBold` in `src/app/index.tsx`; pass the loaded state to typography-heavy components and use system text while fonts are loading.
+
+The StationCard design uses Poppins for its station name and supporting details. Its action labels use the custom Brave81 display face in Figma, but no Brave81 font file is currently included in this repository. Until a licensed `.ttf` or `.otf` is added under `assets/fonts/`, keep the Poppins semibold fallback with increased letter spacing. Once the asset is available, register it with Expo Font (for example, `useFonts({ Brave81: require('../../assets/fonts/Brave81.ttf') })` from the importing file) and use the resulting `Brave81` family for the action labels. Native projects should embed the font using the `expo-font` config plugin when appropriate.

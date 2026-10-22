@@ -1,6 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { View, Pressable, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import type { RefObject } from 'react';
 import {
   Inbox,
   MapPin,
@@ -11,7 +12,7 @@ import {
 
 type NavBarProps ={
     unit: (value: number) => number;
-    mapBlurTarget: (value: View | null) => void;
+    mapBlurTarget: RefObject<View | null>;
     activeTab: string;
     setActiveTab: (tab: string) => void;
 }
