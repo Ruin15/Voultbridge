@@ -102,7 +102,7 @@ export default function NavBar({ unit, mapBlurTarget, activeTab, setActiveTab }:
                               style={{
                                 width: unit(52),
                                 height: unit(52),
-                                borderRadius: unit(26),
+                                borderRadius: unit(100),
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 borderWidth: 1,
@@ -116,13 +116,14 @@ export default function NavBar({ unit, mapBlurTarget, activeTab, setActiveTab }:
                               style={{
                                 width: unit(40),
                                 height: unit(40),
-                                borderRadius: unit(20),
+                                borderRadius: unit(1000),
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 backgroundColor: hasSelectedBackground ? '#003870' : 'transparent',
+                                overflow: 'hidden',
                               }}
                             >
-                              <IconImage Icon={Icon} size={iconSize} color={iconColor} />
+                              <IconImage Icon={Icon} size={iconSize} color={iconColor} strokeWidth={1.5} />
                             </View>
                           )}
                           <Text
