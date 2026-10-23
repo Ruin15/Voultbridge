@@ -18,7 +18,7 @@ export default function Logo({unit}: LogoProps){
                         }}
                       >
                         <Image
-                          source={require('/home/repsa/projects/Voultbridge/assets/voltbridge/logo.png')}
+                          source={require('../../../assets/voltbridge/logo.png')}
                           resizeMode="contain"
                           style={{
                             position: 'absolute',

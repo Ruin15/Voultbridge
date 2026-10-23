@@ -6,7 +6,7 @@ type MyLocationBtnProps = {
 };
 
 
-export default function MyLocationBtn({unit} : MyLocationBtnProps) {
+export default function MyLocationBtn({ unit }: MyLocationBtnProps) {
     return (
           <Pressable
             accessibilityRole="button"

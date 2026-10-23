@@ -13,18 +13,14 @@ import {
 } from 'react-native';
 import StationIndicatorBtn from '../components/buttons/stationIndicatorBtn/stationIndicatorBtn';
 import SearchBtn from '../components/buttons/searchBtn/searchBtn';
-import FilterBtn from '@/components/buttons/filterBtn/filterBtn';
-import Logo from '@/components/logoV/Logo';
-import { useResponsiveUnit } from '@/responsiveDesign/responsiveDesign';
-import SelectVehicle from '@/components/dropDowns/vehicleDropdown/selectVehicle';
-import WalletBtn from '@/components/buttons/walletBtn/WalletBtn';
-import MyLocationBtn from '@/components/buttons/myLocationBtn/MyLoactionBtn';
-import NavBar from '@/components/navigation/NavBar';
-import StationCard from '@/components/Modal/StationCard/StationCard';
-
-
-
-
+import FilterBtn from '../components/buttons/filterBtn/filterBtn';
+import Logo from '../components/logoV/Logo';
+import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
+import SelectVehicle from '../components/dropDowns/vehicleDropdown/selectVehicle';
+import WalletBtn from '../components/buttons/walletBtn/WalletBtn';
+import MyLocationBtn from '../components/buttons/myLocationBtn/MyLocationBtn';
+import NavBar from '../components/navigation/NavBar';
+import StationCard from '../components/Modal/StationCard/StationCard';
 
 
 const stations = [
@@ -35,28 +31,7 @@ const stations = [
   { id: 'south-east', left: 292.05, top: 181.53 },
 ];
 
-// const tabs = [
-//   { label: 'Stations', Icon: MapPin },
-//   { label: 'Sessions', Icon: Zap },
-//   { label: 'Scan', Icon: QrCode },
-//   { label: 'Inbox', Icon: Inbox },
-//   { label: 'Account', Icon: UserRound },
-// ];
 
-// ethier i make this into component for reuse or destroy this existing code
-// function IconImage({
-//   Icon,
-//   size,
-//   color = '#323a3f',
-//   strokeWidth = 1.7,
-// }: {
-//   Icon: typeof MapPin;
-//   size: number;
-//   color?: string;
-//   strokeWidth?: number;
-// }) {
-//   return <Icon size={size} color={color} strokeWidth={strokeWidth} />;
-// }
 
 export default function Index() {
   const { unit } = useResponsiveUnit();
@@ -164,103 +139,6 @@ export default function Index() {
             />
           )}
     
-    
-    
-       {/* <View
-          style={{
-            position: 'absolute',
-            left: 0,
-            right: 0,
-            bottom: 0,
-            paddingHorizontal: unit(16),
-            paddingVertical: unit(16),
-          }}
-        >
-          <BlurView
-            blurTarget={mapBlurTarget}
-            intensity={30}
-            tint="light"
-            blurMethod="dimezisBlurViewSdk31Plus"
-            style={{
-              flexDirection: 'row',
-              alignItems: 'flex-end',
-              justifyContent: 'space-between',
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.08)',
-              backgroundColor: 'rgba(165, 224, 233, 0.12)',
-              borderRadius: unit(1000),
-              height: unit(96),
-              paddingTop: unit(8),
-              paddingBottom: unit(20),
-              paddingHorizontal: unit(34),
-              overflow: 'hidden',
-            }}
-          >
-            {tabs.map(({ label, Icon }) => {
-              const isActive = activeTab === label;
-              const isScan = label === 'Scan';
-              const hasSelectedBackground = isActive && !isScan;
-              const iconSize = unit(isScan ? 22 : 19);
-              const iconColor = isActive || isScan ? '#fff' : 'rgba(50,58,63,0.5)';
-
-              return (
-                <Pressable
-                  key={label}
-                  accessibilityRole="button"
-                  accessibilityLabel={label}
-                  accessibilityState={{ selected: isActive }}
-                  onPress={() => setActiveTab(label)}
-                  style={{
-                    alignItems: 'center',
-                    justifyContent: 'flex-end',
-                    gap: unit(4),
-                    minWidth: unit(isScan ? 52 : 40),
-                  }}
-                >
-                  {isScan ? (
-                    <LinearGradient
-                      colors={['#0178cf', 'rgba(0,127,218,0.08)']}
-                      locations={[0.06, 0.4]}
-                      style={{
-                        width: unit(52),
-                        height: unit(52),
-                        borderRadius: unit(26),
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        borderWidth: 1,
-                        borderColor: 'rgba(0,127,218,0.12)',
-                      }}
-                    >
-                      <IconImage Icon={Icon} size={iconSize} color={iconColor} />
-                    </LinearGradient>
-                  ) : (
-                    <View
-                      style={{
-                        width: unit(40),
-                        height: unit(40),
-                        borderRadius: unit(20),
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        backgroundColor: hasSelectedBackground ? '#003870' : 'transparent',
-                      }}
-                    >
-                      <IconImage Icon={Icon} size={iconSize} color={iconColor} />
-                    </View>
-                  )}
-                  <Text
-                    numberOfLines={1}
-                    style={{ fontSize: unit(8), letterSpacing: unit(1) }}
-                    className={`text-center font-[sans-serif-condensed] font-medium uppercase leading-[10px] ${
-                      isActive ? 'text-[#323a3f]' : 'text-[rgba(50,58,63,0.5)]'
-                    }`}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </BlurView>
-        </View> */}
 
     </View>
   );

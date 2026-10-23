@@ -1,8 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { MapPin, X } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, Text, View, useWindowDimensions } from 'react-native';
 import ChargersDropdown from './ChargersDropdown';
-import Divider from '@/components/Divider/Divider';
+import { Divider } from '@/components/ui/divider';
 
 type StationCardProps = {
   unit: (value: number) => number;
@@ -41,7 +41,7 @@ export default function StationCard({
           width: '100%',
           maxWidth: unit(377),
           minHeight: unit(205),
-          maxHeight: height - unit(230),
+          maxHeight: height - unit(215),
           padding: unit(12),
           borderRadius: unit(16),
           borderWidth: 1,
@@ -217,7 +217,7 @@ export default function StationCard({
           </Text>
         </View>
 
-        <Divider />
+        <Divider className='bg-gray-300 ' />
 
         <ChargersDropdown unit={unit} fontsLoaded={fontsLoaded} />
 

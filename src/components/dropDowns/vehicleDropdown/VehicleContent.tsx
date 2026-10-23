@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Car, Check } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import VehicleConnector from '@/components/Vehicle/VehicleConnector';
+import VehicleConnector from '../../Vehicle/VehicleConnector';
 import AddVehicle from './AddVehicle';
 
 type VehicleOption = {
