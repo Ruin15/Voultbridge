@@ -1,15 +1,12 @@
-import { BlurView } from "expo-blur";
-import { ChevronDown, CarFront } from "lucide-react-native";
+import { BlurView, type BlurViewProps } from 'expo-blur';
+import { CarFront, ChevronDown } from 'lucide-react-native';
 import { useState } from 'react';
-import type { RefObject } from 'react';
-import { Pressable, View, Text} from "react-native";
+import { Pressable, Text, View } from 'react-native';
 import VehicleContent from './VehicleContent';
 
-
-type SelectVehicleProps = {
-    unit: (value: number) => number;
-    mapBlurTarget: RefObject<View | null>;
-    fontsLoaded: boolean;
+type Vehicle = {
+  id: string;
+  name: string;
 };
 
 const vehicles = [
@@ -19,80 +16,87 @@ const vehicles = [
   { id: 'bmw-i4', name: 'BMW i4', plateNumber: 'EFDS193HA', connector: 'CCS2' },
 ];
 
-export default function SelectVehicle({unit, mapBlurTarget, fontsLoaded} : SelectVehicleProps) {
-    const [isOpen, setIsOpen] = useState(false);
-    const [selectedVehicleId, setSelectedVehicleId] = useState('tesla-model-3');
+type SelectVehicleProps = {
+  unit: (value: number) => number;
+  mapBlurTarget: BlurViewProps['blurTarget'];
+  fontsLoaded: boolean;
+};
 
-    const selectedVehicle =
-      vehicles.find((vehicle) => vehicle.id === selectedVehicleId) ?? vehicles[0];
 
-    return (
-      <View style={{ position: 'relative', flex: 1, minWidth: 0, zIndex: 20 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Select vehicle"
-          onPress={() => setIsOpen((current) => !current)}
-          className="border border-[rgba(50,58,63,0.08)] bg-[rgba(255,255,255,0.3)]"
+
+export default function SelectVehicle({ unit, mapBlurTarget, fontsLoaded }: SelectVehicleProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [selectedVehicleId, setSelectedVehicleId] = useState('tesla-model-3');
+
+  const selectedVehicle =
+    vehicles.find((vehicle) => vehicle.id === selectedVehicleId) ?? vehicles[0];
+
+  return (
+    <View style={{ position: 'relative', flex: 1, minWidth: 0, zIndex: 20 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Select vehicle"
+        onPress={() => setIsOpen((current) => !current)}
+        className="border border-[rgba(50,58,63,0.08)] bg-[rgba(255,255,255,0.3)]"
+        style={{
+          flex: 1,
+          minWidth: 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: unit(50),
+          borderRadius: unit(100),
+          overflow: 'hidden',
+        }}
+      >
+        <BlurView
+          blurTarget={mapBlurTarget}
+          intensity={30}
+          tint="light"
+          blurMethod="dimezisBlurViewSdk31Plus"
           style={{
             flex: 1,
             minWidth: 0,
             flexDirection: 'row',
             alignItems: 'center',
             height: unit(50),
+            paddingHorizontal: unit(12),
+            gap: unit(8),
             borderRadius: unit(100),
-            overflow: 'hidden',
+            borderWidth: 1,
+            borderColor: 'rgba(50,58,63,0.08)',
+            backgroundColor: 'rgba(255,255,255,0.3)',
           }}
         >
-          <BlurView
-            blurTarget={mapBlurTarget}
-            intensity={30}
-            tint="light"
-            blurMethod="dimezisBlurViewSdk31Plus"
-            style={{
-              flex: 1,
-              minWidth: 0,
-              flexDirection: 'row',
-              alignItems: 'center',
-              height: unit(50),
-              paddingHorizontal: unit(12),
-              gap: unit(8),
-              borderRadius: unit(100),
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.08)',
-              backgroundColor: 'rgba(255,255,255,0.3)',
-            }}
-          >
-            <CarFront size={unit(20)} color="#323a3f" />
-            <Text
-              numberOfLines={1}
-              style={{ fontSize: unit(14), lineHeight: unit(20) }}
-              className={`flex-1 font-semibold text-[#323a3f] ${
-                fontsLoaded ? 'font-[Poppins_600SemiBold]' : ''
+          <CarFront size={unit(20)} color="#323a3f" />
+          <Text
+            numberOfLines={1}
+            style={{ fontSize: unit(14), lineHeight: unit(20) }}
+            className={`flex-1 font-semibold text-[#323a3f] ${fontsLoaded ? 'font-[Poppins_600SemiBold]' : ''
               }`}
-            >
-              {selectedVehicle.name}
-            </Text>
-            <ChevronDown
-              size={unit(20)}
-              color="#323a3f"
-              style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}
-            />
-          </BlurView>
-        </Pressable>
-
-        {isOpen ? (
-          <VehicleContent
-            unit={unit}
-            vehicles={vehicles}
-            selectedVehicleId={selectedVehicleId}
-            fontsLoaded={fontsLoaded}
-            onSelect={(vehicleId) => {
-              setSelectedVehicleId(vehicleId);
-              setIsOpen(false);
-            }}
-            onAddVehicle={() => setIsOpen(false)}
+          >
+            {selectedVehicle.name}
+          </Text>
+          <ChevronDown
+            size={unit(20)}
+            color="#323a3f"
+            style={{ transform: [{ rotate: isOpen ? '180deg' : '0deg' }] }}
           />
-        ) : null}
-      </View>
-    );
+        </BlurView>
+      </Pressable>
+
+      {isOpen ? (
+        <VehicleContent
+          unit={unit}
+          vehicles={vehicles}
+          selectedVehicleId={selectedVehicleId}
+          fontsLoaded={fontsLoaded}
+          onSelect={(vehicleId) => {
+            setSelectedVehicleId(vehicleId);
+            setIsOpen(false);
+          }}
+          onAddVehicle={() => setIsOpen(false)}
+        />
+      ) : null}
+    </View>
+  );
 }

@@ -32,8 +32,6 @@ export default function ChargersDropdown({
           justifyContent: 'space-between',
           paddingTop: unit(16),
           paddingBottom: unit(16),
-          borderWidth: 1,
-          borderColor: 'red',
         }}
       >
         <Text

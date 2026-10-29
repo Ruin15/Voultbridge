@@ -56,4 +56,4 @@ export default function AddVehicle({
       </Text>
     </Pressable>
   );
-}
+} 
