@@ -57,7 +57,7 @@ export default function Index() {
         style={{ flex: 1, overflow: 'hidden' }}
       >
 
-        {/* mapview */}
+      
         <BlurTargetView
           ref={mapBlurTarget}
           style={StyleSheet.absoluteFill}
@@ -104,7 +104,7 @@ export default function Index() {
           />
         </BlurTargetView>
 
-        {/* header the search and filter buttons, vehicle selection, and logo */}
+
         <View
           style={{
             position: 'absolute',
@@ -120,48 +120,20 @@ export default function Index() {
             gap: unit(8),
           }}
         >
-          {/* Voltbridge LOgo  */}
+        
           <Logo unit={unit} />
 
-          {/* Dropdown of a selected Vehicle in glassmorphism */}
           <SelectVehicle fontsLoaded={fontsLoaded} mapBlurTarget={mapBlurTarget} unit={unit} />
 
 
-          {/* Search station and filter buttons on the right side of the header */}
           <SearchBtn unit={unit} />
 
-          {/* Filter charging stations button */}
+      
           <FilterBtn unit={unit} />
         </View>
 
         <WalletBtn unit={unit} />
         <MyLocationBtn unit={unit} />
-
-        <Link href="/animation-lab" asChild>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open Reanimated animation lab"
-            style={{
-              position: 'absolute',
-              right: unit(16),
-              bottom: unit(180),
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: unit(6),
-              paddingHorizontal: unit(12),
-              paddingVertical: unit(10),
-              borderRadius: unit(100),
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.12)',
-              backgroundColor: 'rgba(255,255,255,0.88)',
-            }}
-          >
-            <Activity size={unit(14)} color="#003870" />
-            <Text style={{ color: '#003870', fontSize: unit(11), fontWeight: '600' }}>
-              Animation lab
-            </Text>
-          </Pressable>
-        </Link>
 
         {selectedStation !== null && (
           <StationCard

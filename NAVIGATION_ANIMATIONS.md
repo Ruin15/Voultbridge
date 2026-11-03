@@ -77,10 +77,12 @@ flowchart TD
   Wrapper --> Detector[GestureDetector<br/>NavBar pan]
   Detector --> Blur[BlurView<br/>bar surface and layout]
 
-  Blur --> Indicator[Animated.View<br/>selected highlight, pointerEvents none]
-  Indicator --> IndicatorStyle[useAnimatedStyle<br/>opacity and translateX/translateY]
+  Blur --> Indicator[Animated.View<br/>moving highlight, pointerEvents none]
+  Indicator --> IndicatorStyle[useAnimatedStyle<br/>centered bounds and diameter]
   IndicatorStyle --> PositionX[Shared value: positionX]
   IndicatorStyle --> PositionY[Shared value: positionY]
+  IndicatorStyle --> IndicatorScale[Shared value: indicatorScale]
+  Blur --> Trails[Two translucent drag echoes]
 
   Blur --> Stations[Pressable: Stations]
   Blur --> Sessions[Pressable: Sessions]
@@ -89,13 +91,16 @@ flowchart TD
   Blur --> Account[Pressable: Account]
   Stations --> StationIcon[View + IconImage]
   Sessions --> SessionIcon[View + IconImage]
-  Scan --> ScanBackground{Route active or pressed?}
-  ScanBackground -->|Yes| ScanSolid[Solid #003870]
-  ScanBackground -->|No| ScanGradient[LinearGradient]
-  ScanSolid --> ScanIcon[IconImage]
-  ScanGradient --> ScanIcon
-  Inbox --> InboxIcon[View + IconImage]
-  Account --> AccountIcon[View + IconImage]
+  Stations --> StationMask[IconWithOverlapMask<br/>white copy clipped to indicator]
+  Sessions --> SessionMask[IconWithOverlapMask<br/>white copy clipped to indicator]
+  Inbox --> InboxMask[IconWithOverlapMask<br/>white copy clipped to indicator]
+  Account --> AccountMask[IconWithOverlapMask<br/>white copy clipped to indicator]
+  Scan --> ScanGradient[Gradient always mounted]
+  Scan --> ScanSolid[Selected or pressed solid overlay]
+  Scan --> ScanContact[Animated contact fill<br/>scanContactProgress]
+  ScanGradient --> ScanIcon[IconImage]
+  ScanSolid --> ScanIcon
+  ScanContact --> ScanIcon
   Stations --> Labels[Text labels]
   Sessions --> Labels
   Scan --> Labels
@@ -120,18 +125,19 @@ flowchart TD
   RouteShell -. router.replace .-> Stack[Expo Router Stack]
 ```
 
-The dotted connections are data/control flow, not parent-child render relationships. `tabCenters` stores each tab's measured center from its `onLayout` callback. The animated indicator is a shared highlight behind the selected icon; it does not wrap or move the tab buttons themselves.
+The dotted connections are data/control flow, not parent-child render relationships. `tabCenters` stores each tab's measured center from its `onLayout` callback. The indicator does not move the tab buttons. While dragging, its circular clipping window reveals a white copy of each non-Scan icon only where they overlap; this temporary effect is separate from route selection.
 
 ## NavBar Gesture Flow
 
 1. Each `Pressable` measures its center during layout. The indicator stays hidden until all five centers have been recorded.
 2. `NavigationShell` derives `activeTab` from `usePathname`. If the route changes independently (such as a deep link), the NavBar sets the highlight directly to the measured center without a timing animation.
 3. The pan gesture is attached to the NavBar `BlurView`. Horizontal movement beyond 6 points activates it; vertical movement beyond 16 points before activation fails the gesture.
-4. On activation, the current indicator animation is canceled and the starting X position is saved.
-5. On update, the indicator X position follows the finger's translation and is clamped between the first and last tab centers. The tab row itself does not move.
-6. On release, the nearest measured center is selected by horizontal distance. A canceled gesture selects the previously active tab instead.
-7. The indicator animates to that center over 220 ms with ease-out cubic. After the X animation finishes, `scheduleOnRN` invokes `setActiveTab` on the React Native runtime. `NavigationShell` maps that label to a route and calls `router.replace`. The NavBar remains mounted; the route update sets its highlight to the same center without replaying an easing animation.
-8. Pressing a different tab animates its highlight to that tab's measured center over 220 ms with `Easing.out(Easing.cubic)`. The route replacement runs when the X animation completes. Pressing the already-active tab does nothing.
+4. On activation, the current indicator animation is canceled, the starting X position is saved, and the drag state becomes active.
+5. On update, the indicator X position follows the finger's translation and is clamped between the first and last tab centers. The tab row itself does not move. Its direction controls two low-opacity trailing echoes.
+6. During a drag, each non-Scan icon has a circular clipping mask that follows the indicator. A white copy of the icon is visible only inside the mask; uncovered portions retain their normal color. This is transient feedback and does not change `activeTab`.
+7. As the indicator touches Scan, contact progress follows its horizontal distance from the measured Scan center. The indicator grows to the Scan button diameter and aligns vertically to its measured center as progress reaches one. A centered solid-color Scan layer grows over the always-mounted gradient. As contact decreases or the gesture finishes, the layer retracts and exposes that gradient again.
+8. On release, the nearest measured center is selected by horizontal distance. A canceled gesture selects the previously active tab instead. The indicator animates to that center over 220 ms with ease-out cubic. After the X animation finishes, `scheduleOnRN` invokes `setActiveTab` on the React Native runtime. `NavigationShell` maps that label to a route and calls `router.replace`; merely passing an icon has not committed a selection.
+9. Pressing a different tab animates its highlight to that tab's measured center over 220 ms with `Easing.out(Easing.cubic)`. The route replacement runs when the X animation completes. Pressing the already-active tab does nothing.
 
 The gesture detector covers the blur bar, not only the highlight. Thus a horizontal pan that starts on the bar can move the highlight. The indicator has `pointerEvents="none"`; press callbacks remain on the tab buttons. There is no pan detector around screen content and there is no neighboring-screen overlay.
 
@@ -140,7 +146,10 @@ The gesture detector covers the blur bar, not only the highlight. Thus a horizon
 ### NavBar
 
 - **Entrance:** none; the NavBar remains visible when tab routes change.
-- **Scan background:** the Scan control uses solid `#003870` while pressed or when the Scan route is active; otherwise it shows the blue gradient.
+- **Scan background:** the blue gradient stays mounted underneath all states. A solid `#003870` layer stays visible while Scan is pressed or selected. During a drag, a separate centered solid layer grows with Scan contact progress and shrinks away when contact ends, revealing the same gradient.
+- **Icon overlap:** Stations, Sessions, Inbox, and Account use circular clipping masks while a pan is active. Only the portion of a non-selected icon within the moving mask turns white. Passing over an icon does not update the route or committed active tab; on release the nearest tab is committed using the existing settle behavior.
+- **Scan contact:** the contact range is based on the measured Scan center, the Scan radius, and the indicator radius. Progress drives both the indicator's diameter and its vertical alignment with the Scan button. The indicator remains centered by animating its bounds rather than scaling a translated view around an unintended origin.
+- **Drag trail:** two translucent circles trail the indicator opposite the last horizontal movement direction while the pan is active. They fade out when the gesture ends.
 - **Active-tab synchronization:** the root `NavigationShell` derives the active tab from the current route. Route changes set the highlight position directly, without easing.
 - **Drag release:** the indicator settles at the nearest tab center over 220 ms with ease-out cubic. Route replacement is scheduled after the X animation completes.
 - **Tab press:** the indicator animates to the pressed tab over 220 ms with `Easing.out(Easing.cubic)`. Route replacement is scheduled after the X animation completes.
@@ -163,18 +172,20 @@ The lab's `GestureDetector` wraps only the preview interaction. Its screen also 
 
 ## Implementation Notes
 
-- Responsive dimensions come from `useResponsiveUnit`. Values are computed in React/JavaScript before they are passed to styles or worklets. In particular, the indicator offset is precomputed as a number; the Reanimated style must not call the `unit` JavaScript function on the UI runtime.
+- Responsive dimensions come from `useResponsiveUnit`. Values are computed in React/JavaScript before they are passed to styles or worklets; Reanimated styles and gesture callbacks do not call the `unit` JavaScript function on the UI runtime.
 - Gesture callbacks and animated styles use Reanimated shared values for frame-by-frame position. Gesture and press route callbacks cross to the React Native runtime with `scheduleOnRN` after the settle animation completes. Route changes synchronize the persistent highlight directly rather than starting a second timing animation.
 - `cancelAnimation` prevents an earlier timing animation from competing with a new drag.
+- `isDragging` gates the transient icon masks and drag echoes. It changes on the gesture runtime; reading it from a normal React render log is not a live subscription and does not itself cause another render. Log inside the gesture callback to inspect its current value.
+- `scanContactProgress` is a normalized shared value (0–1) derived from horizontal distance to Scan. It drives the centered solid overlay, indicator size, and Y alignment. `indicatorScale` reflects that size change; `dragDirection` positions the two echoes behind the movement. `IconWithOverlapMask` keeps each vector icon aligned under a circular moving clip.
 - `tabCenters` is React state because `onLayout` runs on the React Native runtime. The gesture uses this measured data to clamp and choose its destination.
-- Tab order is defined in both `NavigationShell` (label-to-route mapping) and `NavBar` (label-to-icon mapping). Keep both arrays in the same order if tabs are added, removed, or rearranged.
+- `navigationTabs` is the shared source for tab labels, routes, and icons. `NavigationShell` passes it into `NavBar`, which finds Scan by label rather than assuming it occupies a fixed index.
 
 ## Recommendations and Trade-offs
 
 ### Recommendations
 
 - Keep values called inside `useAnimatedStyle` and gesture worklets limited to shared values and serializable data. Compute ordinary JavaScript helper results, such as responsive dimensions, before entering a worklet.
-- Keep the label order in `NavigationShell` and `NavBar` synchronized; preferably extract one shared tab definition if the list grows or changes frequently.
+- Keep `navigationTabs` as the single source of truth when adding, removing, or rearranging tabs..
 - Test drag boundaries, canceled gestures, quick flicks, taps, and orientation/size changes on device. Layout measurements determine the snap destinations.
 - If dragging should begin only on the highlight rather than anywhere on the blur bar, give the indicator an explicit gesture hit target. Its current `pointerEvents="none"` intentionally avoids intercepting tab presses.
 - Keep the root `GestureHandlerRootView`; remove the nested one from the animation lab if that route is expected to remain under the root layout.
@@ -190,14 +201,16 @@ The lab's `GestureDetector` wraps only the preview interaction. Its screen also 
 ### Limitations
 
 - The pan recognizer is attached to the full blur bar, so horizontal drags can begin over labels or icons, not just over the highlight.
-- The active tab definition is duplicated across NavBar and NavigationShell; mismatched order or labels can cause the highlight and route mapping to disagree.
 - Tab centers are measured at runtime. Until all five are measured, the indicator is hidden and pan updates do not move it.
 - A route replacement occurs only after the release animation completes; the selection indicator and the screen therefore do not transition together.
+- The icon mask is composed from a clipped duplicate of each vector icon rather than a platform-native SVG mask; clipping and stroke alignment should be checked on iOS, Android, and web.
+- The drag trail is a lightweight visual echo rather than physical motion blur. Its fixed spacing and opacity may need visual tuning on devices with different screen densities.
+- When Scan is already the committed route, its selected solid fill remains visible while dragging elsewhere; transient contact fill is independent and reveals the gradient when it is not selected.
 - The sample Sessions, Scan, Inbox, and Account routes currently render title-only content by design.
 - The animation lab's velocity and halfway thresholds are fixed values; different interaction needs may require tuning them.
 
 ### Comments
 
 - The route diagram shows the active route's React element hierarchy, not native platform views or all routes mounted simultaneously.
-- The NavBar pan changes only the highlight position. Route-level `TabScreen` containers do not attach a pan gesture to screen content and do not render a drag overlay.
+- The NavBar pan moves the highlight and drives transient icon/Scan visuals. Route-level `TabScreen` containers do not attach a pan gesture to screen content or render a drag overlay.
 - The `/animation-lab` gesture is a separate preview interaction; it does not participate in tab navigation.

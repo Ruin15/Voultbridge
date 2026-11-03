@@ -1,5 +1,5 @@
 import type { BlurViewProps } from 'expo-blur';
-import { usePathname, useRouter, type Href } from 'expo-router';
+import { usePathname, useRouter } from 'expo-router';
 import {
   createContext,
   useCallback,
@@ -11,14 +11,7 @@ import {
 import { View } from 'react-native';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
 import NavBar from './NavBar';
-
-const tabs = [
-  { label: 'Stations', route: '/' as Href },
-  { label: 'Sessions', route: '/sessions' as Href },
-  { label: 'Scan', route: '/scan' as Href },
-  { label: 'Inbox', route: '/inbox' as Href },
-  { label: 'Account', route: '/account' as Href },
-] as const;
+import { navigationTabs, type NavigationTabLabel } from './navigationTabs';
 
 type RegisterBlurTarget = (target: BlurViewProps['blurTarget']) => () => void;
 
@@ -38,7 +31,7 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
   const { unit } = useResponsiveUnit();
   const [mapBlurTarget, setMapBlurTarget] = useState<BlurViewProps['blurTarget']>();
   const currentBlurTarget = useRef<BlurViewProps['blurTarget']>(undefined);
-  const routeTab = tabs.find((tab) => tab.route === pathname)?.label;
+  const routeTab = navigationTabs.find((tab) => tab.route === pathname)?.label;
   const registerBlurTarget = useCallback<RegisterBlurTarget>((target) => {
     currentBlurTarget.current = target;
     setMapBlurTarget(target);
@@ -51,8 +44,8 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const setActiveTab = useCallback((label: string) => {
-    const destination = tabs.find((tab) => tab.label === label);
+  const setActiveTab = useCallback((label: NavigationTabLabel) => {
+    const destination = navigationTabs.find((tab) => tab.label === label);
     if (destination && destination.route !== pathname) {
       router.replace(destination.route);
     }
@@ -64,6 +57,7 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
         {children}
         <NavBar
           unit={unit}
+          tabs={navigationTabs}
           mapBlurTarget={mapBlurTarget}
           activeTab={routeTab ?? ''}
           setActiveTab={setActiveTab}

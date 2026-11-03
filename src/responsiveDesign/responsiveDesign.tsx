@@ -1,18 +1,37 @@
-import { useWindowDimensions } from "react-native";
+import { useMemo } from "react";
+import { PixelRatio, useWindowDimensions } from "react-native";
 
-const DESIGN_WIDTH = 401.481;
-const DESIGN_HEIGHT = 873.75;
+// Generic phone width (dp) used only as a neutral reference, not your Figma size.
+const REFERENCE_WIDTH = 390;
+
+// Safety limits so the UI never gets too small or too big.
+const MIN_SCALE = 0.85;
+const MAX_SCALE = 1.15;
+
+// 0 = never scale, 1 = scale fully. Lower is safer for your layout.
+const DAMPING = 0.6;
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 export function useResponsiveUnit() {
   const { width, height } = useWindowDimensions();
 
-  const scale = Math.min(
-    width / DESIGN_WIDTH,
-    height / DESIGN_HEIGHT
-  );
+  return useMemo(() => {
+    const shortSide = Math.min(width, height);
+    const longSide = Math.max(width, height);
 
-  const unit = (value: number) =>
-    value * Math.max(0.85, Math.min(scale, 1.1));
+    const sizeRatio = shortSide / REFERENCE_WIDTH;
 
-  return { scale, unit };
+    const aspect = longSide / shortSide;
+    const aspectGuard = clamp(aspect / 1.9, 0.9, 1);
+
+    const raw = sizeRatio * aspectGuard;
+    const scale = clamp(1 + (raw - 1) * DAMPING, MIN_SCALE, MAX_SCALE);
+
+    const unit = (value: number) =>
+      PixelRatio.roundToNearestPixel(value * scale);
+
+    return { scale, unit };
+  }, [width, height]);
 }
