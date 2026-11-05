@@ -45,3 +45,48 @@ Docs: https://docs.expo.dev/eas/index.md
 Load Poppins through `@expo-google-fonts/poppins` and `expo-font` at the screen or app entry point with `useFonts`. The current app registers `Poppins_400Regular` and `Poppins_600SemiBold` in `src/app/index.tsx`; pass the loaded state to typography-heavy components and use system text while fonts are loading.
 
 The StationCard design uses Poppins for its station name and supporting details. Its action labels use the custom Brave81 display face in Figma, but no Brave81 font file is currently included in this repository. Until a licensed `.ttf` or `.otf` is added under `assets/fonts/`, keep the Poppins semibold fallback with increased letter spacing. Once the asset is available, register it with Expo Font (for example, `useFonts({ Brave81: require('../../assets/fonts/Brave81.ttf') })` from the importing file) and use the resulting `Brave81` family for the action labels. Native projects should embed the font using the `expo-font` config plugin when appropriate.
+<<<<<<< Updated upstream
+=======
+
+### Icons
+- Use `lucide-react-native` for all icons.
+- Do not create or use custom SVG icons unless I ask for them.
+- `react-native-svg` is allowed only as the dependency of lucide.
+- If lucide has no matching icon, ask me first.
+
+### Do Not Guess
+- Ask me first (pamangkot anay) if the request is unclear. Do not tantya (guess).
+- Do not invent packages, functions, props, or API endpoints. If you are not sure it exists, say "I am not sure."
+- Check `package.json` before using a library. Do not add a new dependency without asking me.
+- Read the existing code first. Follow the patterns already in the project.
+- Do not use the VoltBridge charger/payment details unless I gave them. If something is unknown (OCPP, payment provider, reservation rules), say it is unknown.
+- Change only what I asked for. Do not rewrite other files.
+- Before big changes, show me your plan first.
+- When you finish, tell me which files you changed.
+
+## Project Rules
+
+### Structure
+- [ ] Components: one per file, in a PascalCase folder matching the component and file name (for example, `Button/Button.tsx`); add an `index.ts` that re-exports it. Feature child components belong in `<Feature>/components/`.
+- [ ] Hooks: camelCase names starting with `use`, in `<Feature>/hooks/`.
+- [ ] Helpers: pure functions, math, and formatting go in camelCase files in `<Feature>/helpers/`. Functions called inside worklets must include the `'worklet'` directive.
+- [ ] Types go in `<Feature>/types/<feature>.types.ts`; constants go in `<Feature>/constants/<feature>.constants.ts`. Only truly shared items belong in `src/types` or `src/constants`.
+- [ ] Contexts go in `src/context/<Name>Context/` with provider, hook, and types; never put them inside a screen or shell file.
+- [ ] `index.ts` files re-export only that folder's public items; do not create giant barrel files.
+- [ ] Use PascalCase folders for new components. Do not rename existing folders unless the task requires it.
+
+### Size and cleanliness
+- [ ] Keep files to a soft limit of 150 lines. If a file exceeds about 200 lines, propose a split before adding more.
+- [ ] Do not add `console.log`; leave none in committed code.
+- [ ] Use constants instead of repeating magic numbers or colors.
+- [ ] Prefer `.get()` and `.set()` on shared values, as in the rest of the codebase. Do not use React state for per-frame values.
+
+### Workflow
+- [ ] Do one task per prompt. Do not refactor unrelated files or rename/move files outside the task.
+- [ ] Do not add dependencies or edit `app.json` unless requested.
+- [ ] Refactors must preserve behavior; do not add features.
+- [ ] After every task, run `npx tsc --noEmit` and `npx expo lint`. Report errors caused by your changes and stop if any occur.
+- [ ] Type-check with `timeout 180 npx tsc -p tsconfig.check.json`; report only errors from files you changed; never wait longer than 3 minutes.
+- [ ] If TypeScript errors exist beforehand, record the baseline count and ensure it does not increase.
+- [ ] `npx expo lint` intentionally skips the root `components` folder. Do not fix, configure, or un-ignore it; do not touch `node_modules`, ESLint config, or `dist`.
+>>>>>>> Stashed changes
