@@ -23,7 +23,7 @@ import WalletBtn from '../components/buttons/walletBtn/WalletBtn';
 import SelectVehicle from '../components/dropDowns/vehicleDropdown/selectVehicle';
 import Logo from '../components/logoV/Logo';
 import StationCard from '../components/Modal/StationCard/StationCard';
-import { useRegisterNavigationBlurTarget } from '../components/navigation/NavigationShell';
+import { useRegisterNavigationBlurTarget } from '../context/BlurTargetContext';
 import TabScreen from '../components/navigation/TabScreen';
 import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
 

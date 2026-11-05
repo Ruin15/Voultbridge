@@ -1,29 +1,19 @@
 import type { BlurViewProps } from 'expo-blur';
 import { usePathname, useRouter } from 'expo-router';
 import {
-  createContext,
   useCallback,
-  useContext,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { View } from 'react-native';
+import {
+  NavigationBlurTargetProvider,
+  type RegisterBlurTarget,
+} from '../../context/BlurTargetContext';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
 import NavBar from './NavBar';
 import { navigationTabs, type NavigationTabLabel } from './navigationTabs';
-
-type RegisterBlurTarget = (target: BlurViewProps['blurTarget']) => () => void;
-
-export const NavigationBlurTargetContext = createContext<RegisterBlurTarget | null>(null);
-
-export function useRegisterNavigationBlurTarget() {
-  const registerBlurTarget = useContext(NavigationBlurTargetContext);
-  if (!registerBlurTarget) {
-    throw new Error('useRegisterNavigationBlurTarget must be used within NavigationShell');
-  }
-  return registerBlurTarget;
-}
 
 export default function NavigationShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -52,7 +42,7 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
   }, [pathname, router]);
 
   return (
-    <NavigationBlurTargetContext.Provider value={registerBlurTarget}>
+    <NavigationBlurTargetProvider value={registerBlurTarget}>
       <View style={{ flex: 1 }}>
         {children}
         <NavBar
@@ -64,6 +54,6 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
           visible={routeTab !== undefined}
         />
       </View>
-    </NavigationBlurTargetContext.Provider>
+    </NavigationBlurTargetProvider>
   );
 }
