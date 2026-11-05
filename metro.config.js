@@ -3,5 +3,16 @@ const { withNativewind } = require('nativewind/metro');
 
 const config = getDefaultConfig(__dirname);
 
-module.exports = withNativewind(config, { inlineRem: 16 });
+const { transformer, resolver } = config;
 
+config.transformer = {
+  ...transformer,
+  babelTransformerPath: require.resolve('react-native-svg-transformer/expo'),
+};
+config.resolver = {
+  ...resolver,
+  assetExts: resolver.assetExts.filter((extension) => extension !== 'svg'),
+  sourceExts: [...resolver.sourceExts, 'svg'],
+};
+
+module.exports = withNativewind(config, { inlineRem: 16 });
