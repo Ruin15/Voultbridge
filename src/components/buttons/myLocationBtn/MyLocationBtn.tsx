@@ -1,5 +1,6 @@
 import { Locate } from 'lucide-react-native';
 import { Pressable } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type MyLocationBtnProps = {
     unit: (value: number) => number;
@@ -7,13 +8,16 @@ type MyLocationBtnProps = {
 
 
 export default function MyLocationBtn({ unit }: MyLocationBtnProps) {
+    const insets = useSafeAreaInsets();
+    const bottomOffset = unit(132) + Math.max(0, insets.bottom - unit(16));
+
     return (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Center map on your location"
             style={{
               right: unit(16),
-              bottom: unit(132),
+              bottom: bottomOffset,
               width: unit(36),
               height: unit(36),
               position: 'absolute',

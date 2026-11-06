@@ -16,6 +16,7 @@ import {
   View,
 } from 'react-native';
 import FilterBtn from '../components/buttons/filterBtn/filterBtn';
+import FilterDropdown from '../components/FilterDropdown';
 import MyLocationBtn from '../components/buttons/myLocationBtn/MyLocationBtn';
 import SearchBtn from '../components/buttons/searchBtn/searchBtn';
 import StationIndicatorBtn from '../components/buttons/stationIndicatorBtn/stationIndicatorBtn';
@@ -44,6 +45,7 @@ export default function Index() {
   const registerNavigationBlurTarget = useRegisterNavigationBlurTarget();
   const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_600SemiBold });
   const [selectedStation, setSelectedStation] = useState<string | null>(null);
+  const [isFilterVisible, setIsFilterVisible] = useState(false);
 
   useEffect(() => registerNavigationBlurTarget(mapBlurTarget), [
     mapBlurTarget,
@@ -129,7 +131,7 @@ export default function Index() {
           <SearchBtn unit={unit} />
 
       
-          <FilterBtn unit={unit} />
+          <FilterBtn unit={unit} onPress={() => setIsFilterVisible(true)} />
         </View>
 
         <WalletBtn unit={unit} />
@@ -145,6 +147,12 @@ export default function Index() {
           />
         )}
 
+        <FilterDropdown
+          visible={isFilterVisible}
+          fontsLoaded={fontsLoaded}
+          unit={unit}
+          onClose={() => setIsFilterVisible(false)}
+        />
 
       </View>
     </TabScreen>
