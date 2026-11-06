@@ -39,7 +39,7 @@ export default function VehicleContent({
         position: 'absolute',
         left: unit(-58),
         top: unit(58),
-        width: unit(367),
+        width: unit(320),
         zIndex: 30,
       }}
     >

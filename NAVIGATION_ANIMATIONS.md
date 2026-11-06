@@ -115,7 +115,7 @@ flowchart TD
   Pan --> PositionX
   Pan --> PositionY
   Pan -. completed snap .-> Schedule[scheduleOnRN: setActiveTab]
-  Stations -. press .-> PressAnimation[160 ms Easing.out Easing.cubic]
+  Stations -. press .-> PressAnimation[220 ms Easing.out Easing.cubic]
   Sessions -. press .-> PressAnimation
   Scan -. press .-> PressAnimation
   Inbox -. press .-> PressAnimation
@@ -136,8 +136,8 @@ The dotted connections are data/control flow, not parent-child render relationsh
 5. On update, the indicator X position follows the finger's translation and is clamped between the first and last tab centers. The tab row itself does not move. Its direction controls two low-opacity trailing echoes.
 6. Each non-Scan icon has a circular clipping mask centered on the indicator. Its base copy is always gray, and a white copy is visible only inside the mask; uncovered portions remain gray. The mask stays aligned to the icon while the indicator settles, and passing over an icon does not change `activeTab`.
 7. As the indicator touches Scan, contact progress follows its horizontal distance from the measured Scan center. The indicator grows to the Scan button diameter and aligns vertically to its measured center as progress reaches one. A centered solid-color contact fill grows over the always-mounted gradient. On release or tab press, the scale and fill settle to Scan's full size when Scan is selected, or back to the standard size and empty fill for another tab.
-8. On release, the nearest measured center is selected by horizontal distance. A canceled gesture selects the previously active tab instead. The indicator animates to that center over 160 ms with ease-out cubic. After the X animation finishes, `scheduleOnRN` invokes `setActiveTab` on the React Native runtime. `NavigationShell` maps that label to a route and calls `router.replace`; merely passing an icon has not committed a selection.
-9. Pressing a different tab animates its highlight to that tab's measured center over 160 ms with `Easing.out(Easing.cubic)`. The route replacement runs when the X animation completes. Pressing the already-active tab does nothing.
+8. On release, the nearest measured center is selected by horizontal distance. A canceled gesture selects the previously active tab instead. The indicator animates to that center over 220 ms with ease-out cubic. After the X animation finishes, `scheduleOnRN` invokes `setActiveTab` on the React Native runtime. `NavigationShell` maps that label to a route and calls `router.replace`; merely passing an icon has not committed a selection.
+9. Pressing a different tab animates its highlight to that tab's measured center over 220 ms with `Easing.out(Easing.cubic)`. The route replacement runs when the X animation completes. Pressing the already-active tab does nothing.
 
 The gesture detector covers the blur bar, not only the highlight. Thus a horizontal pan that starts on the bar can move the highlight. The indicator has `pointerEvents="none"`; press callbacks remain on the tab buttons. There is no pan detector around screen content and there is no neighboring-screen overlay.
 
@@ -151,14 +151,14 @@ The gesture detector covers the blur bar, not only the highlight. Thus a horizon
 - **Scan contact:** the contact range is based on the measured Scan center, the Scan radius, and the indicator radius. Progress drives both the indicator's diameter and its vertical alignment with the Scan button. Release or tap settles to full Scan scale and fill when Scan is selected, otherwise to standard scale and no fill. The indicator remains centered by animating its bounds rather than scaling a translated view around an unintended origin.
 - **Drag trail:** two translucent circles trail the indicator opposite the last horizontal movement direction while the pan is active. They fade out when the gesture ends.
 - **Active-tab synchronization:** the root `NavigationShell` derives the active tab from the current route. Route changes set the highlight position, scale, and Scan fill directly, without easing.
-- **Drag release:** the indicator settles at the nearest tab center over 160 ms with ease-out cubic. Route replacement is scheduled after the X animation completes.
-- **Tab press:** the indicator animates to the pressed tab over 160 ms with `Easing.out(Easing.cubic)`. Route replacement is scheduled after the X animation completes.
+- **Drag release:** the indicator settles at the nearest tab center over 220 ms with ease-out cubic. Route replacement is scheduled after the X animation completes.
+- **Tab press:** the indicator animates to the pressed tab over 220 ms with `Easing.out(Easing.cubic)`. Route replacement is scheduled after the X animation completes.
 - **Route change:** `router.replace` changes the active Expo Router route. The Stack is configured with `animation: 'none'`, so the screen itself does not slide or animate between tab routes. The persistent NavBar synchronizes its position and Scan scale/fill to the active route.
 - **Tap:** pressing a different tab animates the highlight to its measured center and then calls `setActiveTab`. Tapping the already-active tab does not navigate.
 
 #### Drag grow
 
-During a drag, each non-Scan tab's icon container and label grow together based on horizontal distance from the indicator. For these tabs, `progress = clamp(1 - abs(indicatorX - center.x) / growRange, 0, 1)`, where `growRange = indicatorSize * GROW_RANGE_FACTOR`. The scale is `1 + (GROW_MAX - 1) * progress * growMix`, with `GROW_MAX = 1.25` and `GROW_RANGE_FACTOR = 1.5`. The Scan label also grows using the same scale formula, but Scan's icon and gradient are excluded. Its `scanLabelGrowRange` currently matches the Scan contact range (`scanTabRadius + indicatorSize / 2`); a TODO in code marks where to switch it to the shared `growRange`. The shared `growMix` animates to 1 on activation and back to 0 on deactivation over `SETTLE_MS` (160 ms), so all labels and icons return to scale 1 at rest and the nearest tab is largest during the drag.
+During a drag, each non-Scan tab's icon container and label grow together based on horizontal distance from the indicator. For these tabs, `progress = clamp(1 - abs(indicatorX - center.x) / growRange, 0, 1)`, where `growRange = indicatorSize * GROW_RANGE_FACTOR`. The scale is `1 + (GROW_MAX - 1) * progress * growMix`, with `GROW_MAX = 1.25` and `GROW_RANGE_FACTOR = 1.5`. The Scan label also grows using the same scale formula, but Scan's icon and gradient are excluded. Its `scanLabelGrowRange` currently matches the Scan contact range (`scanTabRadius + indicatorSize / 2`); a TODO in code marks where to switch it to the shared `growRange`. The shared `growMix` animates to 1 on activation and back to 0 on deactivation over `SETTLE_MS` (220 ms), so all labels and icons return to scale 1 at rest and the nearest tab is largest during the drag.
 
 The wrapper's transform origin is the icon center. The overlap mask compensates for that scaling: for wrapper scale `s`, it uses `localDiameter = diameter / s`, `localLeft = half + (indicatorX - center.x) / s - localDiameter / 2`, and `localTop = half + (indicatorY - center.y) / s - localDiameter / 2`; the white icon copy offsets by `-localLeft` and `-localTop` to remain aligned.
 
