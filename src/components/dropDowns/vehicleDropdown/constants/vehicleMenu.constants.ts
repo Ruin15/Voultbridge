@@ -33,15 +33,8 @@ export const CLOSE_DURATION_RATIO = 0.6;
 
 export const REDUCED_MOTION_DURATION_MS = 120;
 
-// TUNE: tap glow duration.
-export const GLOW_DURATION_MS = 550;
-
 // TUNE: selected check reveal duration.
 export const CHECK_DURATION_MS = 350;
-
-// Fraction of row width used as the entrance offset.
-export const SLIDE_IN_DISTANCE_RATIO = 0.15;
-export const SLIDE_IN_MIN_OPACITY = 0.3;
 
 // AddVehicle hides fully after this fraction of a row is scrolled.
 export const ADD_HIDE_THRESHOLD_RATIO = 0.5;

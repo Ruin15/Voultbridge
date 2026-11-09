@@ -21,6 +21,7 @@ export default function AddVehicle({
       accessibilityLabel="Add new vehicle"
       onPress={onPress}
       style={{
+        flex: 1,
         minHeight: unit(64),
         flexDirection: 'row',
         alignItems: 'center',
