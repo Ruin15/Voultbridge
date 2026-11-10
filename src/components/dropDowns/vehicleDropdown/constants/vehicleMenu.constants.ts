@@ -3,6 +3,10 @@ import type { WithSpringConfig } from 'react-native-reanimated';
 // Each slot is one row; AddVehicle also occupies a slot.
 export const MIN_SLOTS = 3;
 export const MAX_SLOTS = 5;
+export const VEHICLE_TRIGGER_HEIGHT_UNITS = 50;
+export const VEHICLE_PANEL_GAP_UNITS = 8;
+export const VEHICLE_MENU_WRAPPER_Z_INDEX = 20;
+export const VEHICLE_MENU_PANEL_Z_INDEX = 30;
 
 // Palette copied from the vehicle menu and trigger.
 export const VEHICLE_MENU_COLORS = {

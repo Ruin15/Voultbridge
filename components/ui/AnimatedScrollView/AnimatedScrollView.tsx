@@ -31,6 +31,7 @@ export default function AnimatedScrollView({
       ref={ref}
       scrollEventThrottle={scrollEventThrottle}
       onScroll={onScroll}
+      
     />
   );
 }

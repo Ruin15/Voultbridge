@@ -115,14 +115,14 @@ export default function Index() {
 
 
         <View
+          pointerEvents="box-none"
           style={{
             position: 'absolute',
             top: unit(16),
             left: headerOuterInset,
             right: headerOuterInset,
             flexDirection: 'row',
-            alignItems: 'center',
-            borderRadius: unit(100),
+            alignItems: 'flex-start',
             paddingTop: unit(16),
             paddingBottom: unit(12),
             paddingHorizontal: headerContentPadding,

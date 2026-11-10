@@ -17,6 +17,7 @@ import {
   PANEL_CORNER_RADIUS_UNITS,
   UNFOLD_PERSPECTIVE,
   UNFOLD_START_ANGLE_DEG,
+  VEHICLE_MENU_PANEL_Z_INDEX,
   VEHICLE_MENU_COLORS,
 } from './constants/vehicleMenu.constants';
 import AddVehicle from './AddVehicle';
@@ -28,6 +29,8 @@ type VehicleContentProps = {
   fontsLoaded: boolean;
   panelWidth: number;
   panelLeft: number;
+  panelPositionLeft: number;
+  panelPositionTop: number;
   panelHeight: number;
   rowHeight: number;
   canScroll: boolean;
@@ -51,6 +54,8 @@ export default function VehicleContent({
   fontsLoaded,
   panelWidth,
   panelLeft,
+  panelPositionLeft,
+  panelPositionTop,
   panelHeight,
   rowHeight,
   canScroll,
@@ -172,15 +177,12 @@ export default function VehicleContent({
       style={[
         {
           position: 'absolute',
-          left: panelLeft,
-          top: unit(58),
+          left: panelPositionLeft,
+          top: panelPositionTop,
           width: panelWidth,
-          zIndex: 30,
-          shadowColor: VEHICLE_MENU_COLORS.shadow,
-          shadowOffset: { width: 0, height: unit(5) },
-          shadowOpacity: 0.14,
-          shadowRadius: unit(10),
+          zIndex: VEHICLE_MENU_PANEL_Z_INDEX,
           elevation: 7,
+
         },
         outerAnimatedStyle,
       ]}
@@ -199,13 +201,15 @@ export default function VehicleContent({
           innerAnimatedStyle,
         ]}
       >
-        <View style={{ height: panelHeight }}>
+            
+        <View style={{ height: panelHeight  }}>
           <AnimatedScrollView
             scrollY={scrollY}
             style={{ height: panelHeight }}
             scrollEnabled={canScroll}
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
+            
           >
             {vehicles.map((vehicle, index) => {
               const isSelected = vehicle.id === selectedVehicleId;
@@ -226,6 +230,7 @@ export default function VehicleContent({
                   onLayout={index === 0 ? onFirstRowLayout : undefined}
                   onSelect={onSelect}
                   onCheckFinish={onCheckFinish}
+
                 />
               );
             })}

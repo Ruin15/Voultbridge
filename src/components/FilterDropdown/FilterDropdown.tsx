@@ -21,7 +21,6 @@ export default function FilterDropdown({
   onClose,
 }: FilterDropdownProps) {
   const { height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const [selectedConnectors, setSelectedConnectors] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [openedOnly, setOpenedOnly] = useState(false);
@@ -106,7 +105,6 @@ export default function FilterDropdown({
           <FilterActions
             fontsLoaded={fontsLoaded}
             unit={unit}
-            bottomInset={insets.bottom}
             onClear={clearAll}
             onApply={onClose}
           />
