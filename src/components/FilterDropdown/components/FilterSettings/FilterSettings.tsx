@@ -27,7 +27,7 @@ export default function FilterSettings({
   } as const;
 
   const switchStyle = {
-    transform: [{ scaleX: 0.64 }, { scaleY: 0.64 }],
+    transform: [{ scaleX: 1 }, { scaleY: 1 }],
     marginHorizontal: unit(-5),
   } as const;
 

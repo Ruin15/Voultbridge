@@ -1,20 +1,19 @@
 import {
   Poppins_400Regular,
+  Poppins_500Medium,
   Poppins_600SemiBold,
+  Poppins_700Bold,
 } from '@expo-google-fonts/poppins';
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
 import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link } from 'expo-router';
-import { Activity } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import {
   Image,
-  Pressable,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
+import { HEADER_HORIZONTAL_UNITS } from '../constants/layout.constants';
 import FilterBtn from '../components/buttons/filterBtn/filterBtn';
 import FilterDropdown from '../components/FilterDropdown';
 import MyLocationBtn from '../components/buttons/myLocationBtn/MyLocationBtn';
@@ -41,9 +40,17 @@ const stations = [
 
 export default function Index() {
   const { unit } = useResponsiveUnit();
+  const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
+  const headerContentPadding = unit(HEADER_HORIZONTAL_UNITS.contentPadding);
+  const headerGutter = headerOuterInset + headerContentPadding;
   const mapBlurTarget = useRef<NonNullable<BlurViewProps['blurTarget']>['current']>(null);
   const registerNavigationBlurTarget = useRegisterNavigationBlurTarget();
-  const [fontsLoaded] = useFonts({ Poppins_400Regular, Poppins_600SemiBold });
+  const [fontsLoaded] = useFonts({
+    Poppins_400Regular,
+    Poppins_500Medium,
+    Poppins_600SemiBold,
+    Poppins_700Bold,
+  });
   const [selectedStation, setSelectedStation] = useState<string | null>(null);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
 
@@ -108,24 +115,29 @@ export default function Index() {
 
 
         <View
+          pointerEvents="box-none"
           style={{
             position: 'absolute',
             top: unit(16),
-            left: unit(12),
-            right: unit(12),
+            left: headerOuterInset,
+            right: headerOuterInset,
             flexDirection: 'row',
-            alignItems: 'center',
-            borderRadius: unit(100),
+            alignItems: 'flex-start',
             paddingTop: unit(16),
             paddingBottom: unit(12),
-            paddingHorizontal: unit(16),
+            paddingHorizontal: headerContentPadding,
             gap: unit(8),
           }}
         >
         
           <Logo unit={unit} />
 
-          <SelectVehicle fontsLoaded={fontsLoaded} mapBlurTarget={mapBlurTarget} unit={unit} />
+          <SelectVehicle
+            fontsLoaded={fontsLoaded}
+            gutter={headerGutter}
+            mapBlurTarget={mapBlurTarget}
+            unit={unit}
+          />
 
 
           <SearchBtn unit={unit} />

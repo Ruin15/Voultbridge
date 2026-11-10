@@ -5,7 +5,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 type FilterActionsProps = {
   fontsLoaded: boolean;
   unit: (value: number) => number;
-  bottomInset: number;
   onClear: () => void;
   onApply: () => void;
 };
@@ -13,7 +12,6 @@ type FilterActionsProps = {
 export default function FilterActions({
   fontsLoaded,
   unit,
-  bottomInset,
   onClear,
   onApply,
 }: FilterActionsProps) {
@@ -21,7 +19,7 @@ export default function FilterActions({
     <View
       style={[
         styles.footer,
-        { padding: unit(16), paddingBottom: unit(16) + bottomInset },
+        { padding: unit(16), paddingBottom: unit(16)},
       ]}
     >
       <BlurView intensity={24} tint="light" style={StyleSheet.absoluteFill} />
@@ -71,7 +69,7 @@ export default function FilterActions({
 
 const styles = StyleSheet.create({
   footer: {
-    minHeight: 85,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

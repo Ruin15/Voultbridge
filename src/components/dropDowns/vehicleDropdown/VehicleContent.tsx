@@ -1,22 +1,48 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Car, Check } from 'lucide-react-native';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import VehicleConnector from '../../Vehicle/VehicleConnector';
+import { View, type LayoutChangeEvent } from 'react-native';
+import Animated, {
+  Extrapolation,
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
+import { AnimatedScrollView } from '@/components/ui/AnimatedScrollView';
+import { VehicleRow, type VehicleOption } from './components/VehicleRow';
+import {
+  ADD_HIDE_THRESHOLD_RATIO,
+  ADD_SLIDE_RATIO,
+  MAX_SLOTS,
+  PANEL_CORNER_RADIUS_UNITS,
+  UNFOLD_PERSPECTIVE,
+  UNFOLD_START_ANGLE_DEG,
+  VEHICLE_MENU_PANEL_Z_INDEX,
+  VEHICLE_MENU_COLORS,
+} from './constants/vehicleMenu.constants';
 import AddVehicle from './AddVehicle';
-
-type VehicleOption = {
-  id: string;
-  name: string;
-  plateNumber: string;
-  connector: string;
-};
 
 type VehicleContentProps = {
   unit: (value: number) => number;
   vehicles: VehicleOption[];
   selectedVehicleId: string;
   fontsLoaded: boolean;
+  panelWidth: number;
+  panelLeft: number;
+  panelPositionLeft: number;
+  panelPositionTop: number;
+  panelHeight: number;
+  rowHeight: number;
+  canScroll: boolean;
+  isReady: boolean;
+  progress: SharedValue<number>;
+  isOpen: boolean;
+  triggerWidth: number;
+  triggerHeight: number;
+  activatingId: string | null;
+  onFirstRowLayout: (event: LayoutChangeEvent) => void;
   onSelect: (vehicleId: string) => void;
+  onCheckFinish: () => void;
   onAddVehicle?: () => void;
 };
 
@@ -26,136 +52,215 @@ export default function VehicleContent({
   vehicles,
   selectedVehicleId,
   fontsLoaded,
+  panelWidth,
+  panelLeft,
+  panelPositionLeft,
+  panelPositionTop,
+  panelHeight,
+  rowHeight,
+  canScroll,
+  isReady,
+  progress,
+  isOpen,
+  triggerWidth,
+  triggerHeight,
+  activatingId,
+  onFirstRowLayout,
   onSelect,
+  onCheckFinish,
   onAddVehicle,
 }: VehicleContentProps) {
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const reducedMotion = useReducedMotion();
+  const scrollY = useSharedValue(0);
+  const panelCornerRadius = unit(PANEL_CORNER_RADIUS_UNITS);
+  const transformOriginX = -panelLeft + triggerWidth / 2;
+  const outerAnimatedStyle = useAnimatedStyle(() => {
+    const clampedProgress = interpolate(
+      progress.get(),
+      [0, 1],
+      [0, 1],
+      Extrapolation.CLAMP
+    );
+
+    return {
+      opacity: isReady
+        ? interpolate(
+            clampedProgress,
+            [0, 0.25],
+            [0, 1],
+            Extrapolation.CLAMP
+          )
+        : 0,
+    };
+  });
+  const innerAnimatedStyle = useAnimatedStyle(() => {
+    const clampedProgress = interpolate(
+      progress.get(),
+      [0, 1],
+      [0, 1],
+      Extrapolation.CLAMP
+    );
+
+    return {
+      transformOrigin: [transformOriginX, 0, 0],
+      transform: [
+        { perspective: UNFOLD_PERSPECTIVE },
+        {
+          rotateX: `${interpolate(
+            clampedProgress,
+            [0, 1],
+            [reducedMotion ? 0 : -UNFOLD_START_ANGLE_DEG, 0],
+            Extrapolation.CLAMP
+          )}deg`,
+        },
+        {
+          scaleX: interpolate(
+            clampedProgress,
+            [0, 1],
+            [reducedMotion ? 1 : triggerWidth / panelWidth, 1],
+            Extrapolation.CLAMP
+          ),
+        },
+      ],
+      borderRadius: interpolate(
+        clampedProgress,
+        [0, 1],
+        [triggerHeight / 2, panelCornerRadius],
+        Extrapolation.CLAMP
+      ),
+      backgroundColor: interpolateColor(
+        clampedProgress,
+        [0, 1],
+        [VEHICLE_MENU_COLORS.glass, VEHICLE_MENU_COLORS.surface]
+      ),
+    };
+  });
+  const addOverlayAnimatedStyle = useAnimatedStyle(() => {
+    if (rowHeight <= 0) {
+      return {
+        opacity: 0,
+        transform: [{ translateY: 0 }],
+        pointerEvents: 'none',
+      };
+    }
+
+    const currentScrollY = scrollY.get();
+    const hideThreshold = ADD_HIDE_THRESHOLD_RATIO * rowHeight;
+
+    return {
+      opacity: interpolate(
+        currentScrollY,
+        [0, hideThreshold],
+        [1, 0],
+        Extrapolation.CLAMP
+      ),
+      transform: [
+        {
+          translateY: interpolate(
+            currentScrollY,
+            [0, hideThreshold],
+            [0, ADD_SLIDE_RATIO * rowHeight],
+            Extrapolation.CLAMP
+          ),
+        },
+      ],
+      pointerEvents: currentScrollY < hideThreshold ? 'auto' : 'none',
+    };
+  });
 
   // Vehicle dropdown panel container.
   return (
-    <View
-      style={{
-        position: 'absolute',
-        left: unit(-58),
-        top: unit(58),
-        width: unit(367),
-        zIndex: 30,
-      }}
+    <Animated.View
+      pointerEvents={
+        isReady && isOpen && activatingId === null ? 'auto' : 'none'
+      }
+      style={[
+        {
+          position: 'absolute',
+          left: panelPositionLeft,
+          top: panelPositionTop,
+          width: panelWidth,
+          zIndex: VEHICLE_MENU_PANEL_Z_INDEX,
+          elevation: 7,
+
+        },
+        outerAnimatedStyle,
+      ]}
     >
       {/* Vehicle options card. */}
-      <View
-        style={{
-          overflow: 'hidden',
-          borderRadius: unit(16),
-          borderWidth: 1,
-          borderColor: '#e3e6e8',
-          backgroundColor: '#ffffff',
-          shadowColor: '#172b3a',
-          shadowOffset: { width: 0, height: unit(5) },
-          shadowOpacity: 0.14,
-          shadowRadius: unit(10),
-          elevation: 7,
-        }}
+      <Animated.View
+        style={[
+          {
+            overflow: 'hidden',
+            height: panelHeight,
+            borderRadius: panelCornerRadius,
+            borderWidth: 1,
+            borderColor: VEHICLE_MENU_COLORS.border,
+            backgroundColor: VEHICLE_MENU_COLORS.surface,
+          },
+          innerAnimatedStyle,
+        ]}
       >
-        {/* Scrollable vehicle options, sized to show the 4 rows. */}
-        <ScrollView
-          style={{ maxHeight: unit(260) }}
-          showsVerticalScrollIndicator={false}
-          nestedScrollEnabled
-        >
-          {vehicles.map((vehicle) => {
-            const isSelected = vehicle.id === selectedVehicleId;
+            
+        <View style={{ height: panelHeight  }}>
+          <AnimatedScrollView
+            scrollY={scrollY}
+            style={{ height: panelHeight }}
+            scrollEnabled={canScroll}
+            showsVerticalScrollIndicator={false}
+            nestedScrollEnabled
+            
+          >
+            {vehicles.map((vehicle, index) => {
+              const isSelected = vehicle.id === selectedVehicleId;
 
-            return (
-              // Vehicle option row.
-              <Pressable
-                key={vehicle.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Select ${vehicle.name}`}
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => onSelect(vehicle.id)}
-                style={{
-                  minHeight: unit(65),
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: unit(12),
-                  paddingHorizontal: unit(12),
-                  borderBottomWidth: 1,
-                  borderBottomColor: '#e7e9eb',
-                  backgroundColor: '#ffffff',
-                }}
-              >
-                <LinearGradient
-                  colors={['#0178cf', '#003870']}
-                  start={{ x: 0, y: 0.15 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{
-                    width: unit(40),
-                    height: unit(40),
-                    borderRadius: unit(20),
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Car size={unit(16)} color="#ffffff" strokeWidth={1.8} />
-                </LinearGradient>
+              return (
+                <VehicleRow
+                  key={vehicle.id}
+                  unit={unit}
+                  vehicle={vehicle}
+                  isSelected={isSelected}
+                  isActivating={vehicle.id === activatingId}
+                  fontsLoaded={fontsLoaded}
+                  scrollY={scrollY}
+                  rowHeight={rowHeight}
+                  viewportHeight={panelHeight}
+                  itemWidth={panelWidth}
+                  index={index}
+                  onLayout={index === 0 ? onFirstRowLayout : undefined}
+                  onSelect={onSelect}
+                  onCheckFinish={onCheckFinish}
 
-                <View style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>
-                  
-                  <Text
-                    numberOfLines={1}
-                    style={{
-                      color: '#323a3f',
-                      fontFamily: semiboldFont,
-                      fontSize: unit(14),
-                      lineHeight: unit(18),
-                    }}
-                  >
-                    {vehicle.name}
-                  </Text>
-
-                  <View style={{ flexDirection: 'row', gap: unit(8), marginTop: unit(2) }}>  
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          marginTop: unit(2),
-                          color: '#92979b',
-                          fontFamily: regularFont,
-                          fontSize: unit(11),
-                          lineHeight: unit(14),
-                        }}
-                      >
-                        {vehicle.plateNumber}
-                      </Text>
-                  
-                    <VehicleConnector
-                      connector={vehicle.connector}
-                      unit={unit}
-                      fontsLoaded={fontsLoaded}
-                    />
-                    
-                  </View>
-                    
-
-
-                </View>
-
-                {isSelected ? (
-                  <Check size={unit(20)} color="#003870" strokeWidth={1.8} />
-                ) : null}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        {/* Add-vehicle action row. */}
-        <AddVehicle
-          unit={unit}
-          fontsLoaded={fontsLoaded}
-          onPress={onAddVehicle}
-        />
-      </View>
-    </View>
+                />
+              );
+            })}
+            {vehicles.length === MAX_SLOTS ? (
+              <View
+                style={{ height: ADD_HIDE_THRESHOLD_RATIO * rowHeight }}
+              />
+            ) : null}
+          </AnimatedScrollView>
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: rowHeight,
+                backgroundColor: VEHICLE_MENU_COLORS.surface,
+              },
+              addOverlayAnimatedStyle,
+            ]}
+          >
+            <AddVehicle
+              unit={unit}
+              fontsLoaded={fontsLoaded}
+              onPress={onAddVehicle}
+            />
+          </Animated.View>
+        </View>
+      </Animated.View>
+    </Animated.View>
   );
 }
