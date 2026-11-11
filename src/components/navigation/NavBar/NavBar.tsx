@@ -18,6 +18,7 @@ import useNavBarGesture from './hooks/useNavBarGesture';
 import useIndicatorPressedAnimation from './hooks/useIndicatorPressedAnimation';
 import useTabCenters from './hooks/useTabCenters';
 import { getNavBarLayout } from './helpers/navBarLayout';
+import useNavigationMetrics from '../../../context/NavigationMetricsContext/useNavigationMetrics';
 import {
   GROW_MAX,
   NAV_BAR_COLORS,
@@ -35,6 +36,7 @@ export default function NavBar({
   visible = true,
 }: NavBarProps) {
   const insets = useSafeAreaInsets();
+  const { setTabBarHeight } = useNavigationMetrics();
   const activeIndex = tabs.findIndex((tab) => tab.label === activeTab);
   const scanIndex = tabs.findIndex((tab) => tab.label === 'Scan');
   const firstStandardTabIndex = tabs.findIndex((tab) => tab.label !== 'Scan');
@@ -148,7 +150,16 @@ export default function NavBar({
     >
       <GestureDetector gesture={panGesture}>
         <View
-          onLayout={(event) => setBarW(event.nativeEvent.layout.width)}
+          onLayout={(event) => {
+            setBarW(event.nativeEvent.layout.width);
+            setTabBarHeight(
+              visible
+                ? event.nativeEvent.layout.height +
+                  unit(16) +
+                  Math.max(0, unit(16) - insets.bottom)
+                : 0,
+            );
+          }}
           style={{
             height: navBarLayout.barH + navBarLayout.overhang,
             overflow: 'visible',

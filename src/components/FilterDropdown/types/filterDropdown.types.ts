@@ -6,6 +6,14 @@ export type FilterDropdownProps = {
   fontsLoaded: boolean;
   unit: (value: number) => number;
   onClose: () => void;
+  onApply?: (values: FilterDropdownValues) => void;
+};
+
+export type FilterDropdownValues = {
+  selectedConnectors: string[];
+  selectedAmenities: string[];
+  openedOnly: boolean;
+  availableOnly: boolean;
 };
 
 export type FilterOption = {

@@ -1,6 +1,7 @@
 import { Pressable, Text } from 'react-native';
 import { Wallet } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { WALLET_BUTTON_LAYOUT } from '../../../constants/layout.constants';
 
 type WalletBtnProps = {
     unit: (value: number) => number;
@@ -8,17 +9,17 @@ type WalletBtnProps = {
 
 export default function WalletBtn({unit} : WalletBtnProps) {
     const insets = useSafeAreaInsets();
-    const bottomOffset = unit(132) + Math.max(0, insets.bottom - unit(16));
+    const bottomOffset = unit(WALLET_BUTTON_LAYOUT.bottom) + Math.max(0, insets.bottom - unit(16));
 
     return (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Wallet balance minus 87 pesos and 50 centavos"
                     style={{
-                      left: unit(16),
+                      left: unit(WALLET_BUTTON_LAYOUT.left),
                       bottom: bottomOffset,
-                      width: unit(102),
-                      height: unit(40),
+                      width: unit(WALLET_BUTTON_LAYOUT.width),
+                      height: unit(WALLET_BUTTON_LAYOUT.height),
                       position: 'absolute',
                       paddingHorizontal: unit(14),
                       gap: unit(6),

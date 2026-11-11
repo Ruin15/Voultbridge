@@ -12,6 +12,7 @@ import { View } from 'react-native';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
 import NavBar from './NavBar';
 import { navigationTabs, type NavigationTabLabel } from './navigationTabs';
+import { NavigationMetricsProvider } from '../../context/NavigationMetricsContext';
 
 type RegisterBlurTarget = (target: BlurViewProps['blurTarget']) => () => void;
 
@@ -52,18 +53,20 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
   }, [pathname, router]);
 
   return (
-    <NavigationBlurTargetContext.Provider value={registerBlurTarget}>
-      <View style={{ flex: 1 }}>
-        {children}
-        <NavBar
-          unit={unit}
-          tabs={navigationTabs}
-          mapBlurTarget={mapBlurTarget}
-          activeTab={routeTab ?? ''}
-          setActiveTab={setActiveTab}
-          visible={routeTab !== undefined}
-        />
-      </View>
-    </NavigationBlurTargetContext.Provider>
+    <NavigationMetricsProvider>
+      <NavigationBlurTargetContext.Provider value={registerBlurTarget}>
+        <View style={{ flex: 1 }}>
+          {children}
+          <NavBar
+            unit={unit}
+            tabs={navigationTabs}
+            mapBlurTarget={mapBlurTarget}
+            activeTab={routeTab ?? ''}
+            setActiveTab={setActiveTab}
+            visible={routeTab !== undefined}
+          />
+        </View>
+      </NavigationBlurTargetContext.Provider>
+    </NavigationMetricsProvider>
   );
 }

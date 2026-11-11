@@ -19,6 +19,7 @@ export default function FilterDropdown({
   fontsLoaded,
   unit,
   onClose,
+  onApply,
 }: FilterDropdownProps) {
   const { height } = useWindowDimensions();
   const [selectedConnectors, setSelectedConnectors] = useState<string[]>([]);
@@ -42,6 +43,16 @@ export default function FilterDropdown({
     setSelectedAmenities([]);
     setOpenedOnly(false);
     setAvailableOnly(false);
+  };
+
+  const applyFilters = () => {
+    onApply?.({
+      selectedConnectors: [...selectedConnectors],
+      selectedAmenities: [...selectedAmenities],
+      openedOnly,
+      availableOnly,
+    });
+    onClose();
   };
 
   return (
@@ -106,7 +117,7 @@ export default function FilterDropdown({
             fontsLoaded={fontsLoaded}
             unit={unit}
             onClear={clearAll}
-            onApply={onClose}
+            onApply={applyFilters}
           />
         </View>
       </View>

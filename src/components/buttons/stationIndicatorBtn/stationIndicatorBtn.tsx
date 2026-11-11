@@ -1,12 +1,18 @@
 import { MapPin } from 'lucide-react-native';
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, useWindowDimensions } from 'react-native';
+import {
+  STATION_PIN_COLORS,
+  STATION_PIN_HEADER_CLEARANCE,
+} from '../../../constants/station.constants';
+import type { Station } from '../../../types/station';
+import {
+  getAvailabilityTone,
+  getPinAccessibilityLabel,
+  getPinLabel,
+} from '../../../utils/station';
 
 type StationIndicatorBtnProps = {
-  station: {
-    id: string;
-    left: number;
-    top: number;
-  };
+  station: Station;
   selected: boolean;
   unit: (value: number) => number;
   onPress: () => void;
@@ -18,42 +24,51 @@ export default function StationIndicatorBtn({
   unit,
   onPress,
 }: StationIndicatorBtnProps) {
+  const { fontScale } = useWindowDimensions();
+  const markerSize = Math.max(unit(52), unit(32 * fontScale));
+  const expansion = markerSize - unit(52);
+  const tone = getAvailabilityTone(station);
+  const label = getPinLabel(station);
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Charging station, one of three ports available"
+      accessibilityLabel={getPinAccessibilityLabel(station)}
       onPress={onPress}
       style={{
         position: 'absolute',
-        left: unit(station.left),
-        top: unit(station.top),
-        width: unit(52),
-        height: unit(62),
+        left: unit(station.left) - expansion / 2,
+        top:
+          Math.max(unit(station.top), unit(STATION_PIN_HEADER_CLEARANCE)) -
+          expansion,
+        width: markerSize,
+        height: markerSize + unit(10),
         alignItems: 'center',
       }}
     >
       <MapPin
-        size={unit(52)}
-        color="#0178cf"
-        fill="#0178cf"
+        size={markerSize}
+        color={STATION_PIN_COLORS[tone]}
+        fill={STATION_PIN_COLORS[tone]}
         strokeWidth={1.6}
-        style={{ position: 'absolute', top: unit(5)}}
+        style={{ position: 'absolute', top: unit(5) }}
       />
       <Text
         style={{
           position: 'absolute',
           left: 0,
-          top: unit(18),
-          width: unit(52),
+          top: markerSize * 0.35,
+          width: markerSize,
           fontSize: unit(12),
-          lineHeight: unit(14),
+          lineHeight: unit(16 * fontScale),
           textAlign: 'center',
+          includeFontPadding: false,
+          color: '#ffffff',
           textShadowColor: selected ? 'rgba(0,0,0,0.25)' : undefined,
           textShadowRadius: selected ? 2 : undefined,
         }}
-        className="text-center font-[sans-serif-condensed] font-bold text-white"
       >
-        1/3
+        {label}
       </Text>
     </Pressable>
   );

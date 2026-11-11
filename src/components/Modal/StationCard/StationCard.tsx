@@ -1,301 +1,195 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { MapPin, X } from 'lucide-react-native';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
+import useNavigationMetrics from '../../../context/NavigationMetricsContext/useNavigationMetrics';
+import {
+  getAvailabilityAccessibilityLabel,
+  getAvailabilityLabel,
+  getAvailabilityTone,
+  getAvailableSlotCount,
+  getStationDistanceLabel,
+  getStationIdleFeeLabel,
+  getStationLowestPriceLabel,
+} from '../../../utils/station';
+import type { Station } from '../../../types/station';
 import ChargersDropdown from './ChargersDropdown';
-import { Divider } from '@/components/ui/divider';
+import ChargersDropdownContent from './ChargersDropdownContent';
+import DirectionConfirmation from './components/DirectionConfirmation';
+import StationCardActions from './components/StationCardActions';
+import StationCardHeader from './components/StationCardHeader';
+import { getStationCardLayout } from './helpers/stationCardLayout';
+import useCardUnfoldMotion from './hooks/useCardUnfoldMotion';
+import useDirectionConfirmation from './hooks/useDirectionConfirmation';
+import useUnfoldMotion from '../../../hooks/useUnfoldMotion';
 
 type StationCardProps = {
+  station: Station;
   unit: (value: number) => number;
   fontsLoaded: boolean;
   onClose: () => void;
   onStartCharging?: () => void;
-  onDirections?: () => void;
+  closeRequestKey?: number;
 };
 
 const noop = () => undefined;
 
 export default function StationCard({
+  station,
   unit,
   fontsLoaded,
   onClose,
   onStartCharging = noop,
-  onDirections = noop,
+  closeRequestKey = 0,
 }: StationCardProps) {
   const { height } = useWindowDimensions();
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const insets = useSafeAreaInsets();
+  const { tabBarHeight } = useNavigationMetrics();
+  const cardMotion = useCardUnfoldMotion(onClose);
+  const dropdown = useUnfoldMotion();
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const [actionsHeight, setActionsHeight] = useState(0);
+  const [chargerContentHeight, setChargerContentHeight] = useState(0);
+  const directions = useDirectionConfirmation(station.coordinate);
+  const { close: closeCard } = cardMotion;
+
+  useEffect(() => {
+    if (closeRequestKey > 0) {
+      closeCard();
+    }
+  }, [closeCard, closeRequestKey]);
+
+  const tone = getAvailabilityTone(station);
+  const availabilityLabel = getAvailabilityLabel(station);
+  const accessibilityLabel = getAvailabilityAccessibilityLabel(station);
+  const maintenance = station.status === 'maintenance';
+  const availableSlots = getAvailableSlotCount(station);
+  const disabledReason = maintenance
+    ? 'maintenance'
+    : availableSlots === 0
+      ? 'unavailable'
+      : null;
+  const cardLayout = getStationCardLayout({
+    availableHeight: height,
+    topInset: insets.top,
+    bottomInset: insets.bottom,
+    tabBarHeight,
+    headerHeight,
+    actionsHeight,
+    contentHeight: chargerContentHeight,
+    expanded: dropdown.isMounted,
+    unit,
+  });
+  const cardMotionStyle = {
+    borderRadius: cardMotion.isOpen ? unit(16) : unit(12),
+  };
 
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: 'absolute',
-        left: unit(12),
-        right: unit(12),
-        bottom: unit(190),
-        alignItems: 'center',
-      }}
-    >
+    <>
       <View
+        pointerEvents="box-none"
         style={{
-          width: '100%',
-          maxWidth: unit(377),
-          minHeight: unit(205),
-          maxHeight: height - unit(215),
-          padding: unit(12),
-          borderRadius: unit(16),
-          borderWidth: 1,
-          borderColor: 'rgba(50,58,63,0.08)',
-          backgroundColor: '#ffffff',
-          shadowColor: '#172b3a',
-          shadowOffset: { width: 0, height: unit(5) },
-          shadowOpacity: 0.16,
-          shadowRadius: unit(12),
-          elevation: 8,
-          gap: unit(8),
+          position: 'absolute',
+          left: unit(12),
+          right: unit(12),
+          bottom: cardLayout.bottomOffset,
+          alignItems: 'center',
         }}
       >
-
-         <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: unit(6),
-          }}
+        <Animated.View
+          onLayout={(event) => cardMotion.setCardHeight(event.nativeEvent.layout.height)}
+          style={[
+            {
+              width: '100%',
+              maxWidth: unit(377),
+              minHeight: cardLayout.minCardHeight,
+              maxHeight: cardLayout.maxCardHeight,
+              paddingHorizontal: unit(12),
+              paddingVertical: cardLayout.verticalPadding,
+              borderWidth: 1,
+              borderColor: 'rgba(50,58,63,0.08)',
+              backgroundColor: '#ffffff',
+              gap: cardLayout.contentGap,
+            },
+            cardMotionStyle,
+            cardMotion.animatedStyle,
+          ]}
         >
           <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: unit(6),
-              flex: 1,
-              minWidth: 0,
-            }}
+            onLayout={(event) =>
+              setHeaderHeight(event.nativeEvent.layout.height)
+            }
           >
+            <StationCardHeader
+              station={station}
+              tone={tone}
+              availabilityLabel={availabilityLabel}
+              accessibilityLabel={accessibilityLabel}
+              distanceLabel={getStationDistanceLabel(station)}
+              lowestPriceLabel={getStationLowestPriceLabel(station)}
+              idleFeeLabel={getStationIdleFeeLabel(station)}
+              fontsLoaded={fontsLoaded}
+              unit={unit}
+              onClose={() => {
+                directions.close();
+                cardMotion.close();
+              }}
+            />
+
             <View
               style={{
-                minHeight: unit(22),
-                paddingHorizontal: unit(8),
-                borderRadius: unit(5),
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#c9ebd0',
+                height: 1,
+                marginTop: unit(8),
+                backgroundColor: 'rgba(50,58,63,0.12)',
               }}
-            >
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: '#323a3f',
-                  fontFamily: regularFont,
-                  fontSize: unit(10),
-                  lineHeight: unit(13),
-                }}
-              >
-                3/6 available
-              </Text>
-            </View>
-            <View
-              style={{
-                minHeight: unit(22),
-                paddingHorizontal: unit(8),
-                borderRadius: unit(5),
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#c7e8f2',
-              }}
-            >
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: '#323a3f',
-                  fontFamily: regularFont,
-                  fontSize: unit(10),
-                  lineHeight: unit(13),
-                }}
-              >
-                22 kW AC
-              </Text>
-            </View>
-            <View
-              style={{
-                minHeight: unit(22),
-                paddingHorizontal: unit(8),
-                borderRadius: unit(5),
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: '#c7e8f2',
-              }}
-            >
-              <Text
-                numberOfLines={1}
-                style={{
-                  color: '#323a3f',
-                  fontFamily: regularFont,
-                  fontSize: unit(10),
-                  lineHeight: unit(13),
-                }}
-              >
-                22 kW DC
-              </Text>
-            </View>
+            />
+
+            <ChargersDropdown
+              expanded={dropdown.isOpen}
+              onExpandedChange={dropdown.setExpanded}
+              unit={unit}
+              fontsLoaded={fontsLoaded}
+              progress={dropdown.progress}
+            />
           </View>
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close station details"
-            onPress={onClose}
-            hitSlop={unit(6)}
-            style={{
-              width: unit(28),
-              height: unit(28),
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.16)',
-              borderRadius: unit(14),
-            }}
+          {dropdown.isMounted ? (
+            <ChargersDropdownContent
+              key={station.id}
+              station={station}
+              unit={unit}
+              fontsLoaded={fontsLoaded}
+              expanded={dropdown.isOpen}
+              progress={dropdown.progress}
+              viewportHeight={cardLayout.scrollViewportHeight}
+              onContentSizeChange={setChargerContentHeight}
+            />
+          ) : null}
+
+          <View
+            onLayout={(event) =>
+              setActionsHeight(event.nativeEvent.layout.height)
+            }
           >
-            <X size={unit(14)} color="#8f9294" strokeWidth={1.5} />
-          </Pressable>
-        </View>
-
-        <Text
-          numberOfLines={1}
-          style={{
-            marginTop: unit(5),
-            color: '#323a3f',
-            fontFamily: semiboldFont,
-            fontSize: unit(16),
-            lineHeight: unit(21),
-          }}
-        >
-          ChargePod – Harbour Rd
-        </Text>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            columnGap: unit(12),
-            rowGap: unit(3),
-            marginTop: unit(4),
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: unit(3) }}>
-            <MapPin size={unit(12)} color="#003870" strokeWidth={2} />
-            <Text
-              style={{
-                color: '#003870',
-                fontFamily: semiboldFont,
-                fontSize: unit(10),
-                lineHeight: unit(14),
-              }}
-            >
-              2.4 km away
-            </Text>
+            <StationCardActions
+              disabledReason={disabledReason}
+              fontsLoaded={fontsLoaded}
+              unit={unit}
+              onStartCharging={onStartCharging}
+              onDirections={directions.open}
+            />
           </View>
-          <Text
-            style={{
-              color: '#5f6366',
-              fontFamily: regularFont,
-              fontSize: unit(10),
-              lineHeight: unit(14),
-            }}
-          >
-            ₱10.80/kWh
-          </Text>
-          <Text
-            style={{
-              color: '#5f6366',
-              fontFamily: regularFont,
-              fontSize: unit(10),
-              lineHeight: unit(14),
-            }}
-          >
-            ₱87.50 idle fee per 5min.
-          </Text>
-        </View>
-
-        <Divider className='bg-gray-300 ' />
-
-        <ChargersDropdown unit={unit} fontsLoaded={fontsLoaded} />
-
-        <View
-          style={{
-            flexDirection: 'row',
-            gap: unit(8),
-            marginTop: unit(4),
-          }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Start charging"
-            accessibilityState={{ disabled: false }}
-            disabled={false}
-            onPress={onStartCharging}
-            style={{ flex: 1 }}
-          >
-            <LinearGradient
-              colors={['#0178cf', '#003870']}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-              style={{
-                height: unit(46),
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: unit(24),
-              }}
-            >
-              <Text
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={{
-                  color: '#ffffff',
-                  fontFamily: semiboldFont,
-                  fontSize: unit(14),
-                  letterSpacing: unit(1),
-                  includeFontPadding: false,
-                }}
-              >
-                START CHARGING
-              </Text>
-            </LinearGradient>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Directions"
-            accessibilityState={{ disabled: false }}
-            disabled={false}
-            onPress={onDirections}
-            style={{
-              flex: 1,
-              height: unit(46),
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.22)',
-              borderRadius: unit(24),
-            }}
-          >
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{
-                color: '#0076b8',
-                fontFamily: semiboldFont,
-                fontSize: unit(14),
-                letterSpacing: unit(1),
-                includeFontPadding: false,
-              }}
-            >
-              DIRECTIONS
-            </Text>
-          </Pressable>
-        </View>
-
+        </Animated.View>
       </View>
-    </View>
+
+      <DirectionConfirmation
+        visible={directions.visible}
+        confirming={directions.confirming}
+        fontsLoaded={fontsLoaded}
+        unit={unit}
+        onConfirm={directions.confirm}
+        onCancel={directions.close}
+      />
+    </>
   );
 }
