@@ -80,7 +80,11 @@ The StationCard design uses Poppins for its station name and supporting details.
 - [ ] Prefer `.get()` and `.set()` on shared values, as in the rest of the codebase. Do not use React state for per-frame values.
 
 ### Workflow
-- [ ] Do one task per prompt. Do not refactor unrelated files or rename/move files outside the task.
+- [ ] A prompt may contain several tasks. Do them one at a time, in the order given. Finish and verify the current task completely before starting the next one. Do not start the next task while the current one has errors, failing checks, or unverified behavior.
+- [ ] After each task, test it before moving on: run `timeout 180 npx tsc -p tsconfig.check.json` and `npx expo lint`, and confirm the error count did not rise above the baseline. If the project has an automated test setup, run the tests for the files you changed, and add or update tests for new logic (helpers and hooks). If there is no test setup, do not add one; instead check the behavior by reading the code paths and list a manual device checklist for what you could not verify.
+- [ ] If a check fails because of your changes, stop and report the error. Do not continue to the next task, and do not hide, skip, or silence the error.
+- [ ] Do not refactor unrelated files or rename/move files outside the current task.
+- [ ] After the last task, give one report: what each task changed, the result of each check, anything you could not verify, and every file you changed.
 - [ ] Do not add dependencies or edit `app.json` unless requested.
 - [ ] Refactors must preserve behavior; do not add features.
 - [ ] After every task, run `timeout 180 npx tsc -p tsconfig.check.json` and `npx expo lint`. Report errors caused by your changes and stop if any occur.

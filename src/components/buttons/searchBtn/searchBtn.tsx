@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Search } from 'lucide-react-native';
 import { Pressable } from 'react-native';
 
@@ -10,6 +11,7 @@ export default function SearchBtn({ unit }: SearchBtnProps) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Search charging stations"
+      onPress={() => router.push('/search')}
       style={{
         width: unit(50),
         height: unit(50),
