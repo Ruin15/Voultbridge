@@ -22,20 +22,11 @@ import StationIndicatorBtn from '../components/buttons/stationIndicatorBtn/stati
 import WalletBtn from '../components/buttons/walletBtn/WalletBtn';
 import SelectVehicle from '../components/dropDowns/vehicleDropdown/selectVehicle';
 import Logo from '../components/logoV/Logo';
-import StationCard from '../components/Modal/StationCard/StationCard';
+import StationCard from '../components/Modal/StationCard';
 import { useRegisterNavigationBlurTarget } from '../components/navigation/NavigationShell';
 import TabScreen from '../components/navigation/TabScreen';
 import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
-
-
-const stations = [
-  { id: 'north-west', left: 59.33, top: 154.66 },
-  { id: 'north', left: 198.96, top: 50.38 },
-  { id: 'east', left: 253.27, top: 265.47 },
-  { id: 'south-west', left: 121.39, top: 363.23 },
-  { id: 'south-east', left: 292.05, top: 181.53 },
-];
-
+import { MOCK_STATIONS } from '../constants/station.constants';
 
 
 export default function Index() {
@@ -51,8 +42,40 @@ export default function Index() {
     Poppins_600SemiBold,
     Poppins_700Bold,
   });
-  const [selectedStation, setSelectedStation] = useState<string | null>(null);
+  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
+  const [queuedStationId, setQueuedStationId] = useState<string | null>(null);
+  const [closeRequestKey, setCloseRequestKey] = useState(0);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
+  const selectedStation = MOCK_STATIONS.find(
+    (station) => station.id === selectedStationId,
+  );
+
+  const handleStationSelection = (stationId: string) => {
+    if (selectedStationId === stationId) {
+      return;
+    }
+
+    if (selectedStationId !== null) {
+      setQueuedStationId(stationId);
+      setCloseRequestKey((current) => current + 1);
+      return;
+    }
+
+    setSelectedStationId(stationId);
+  };
+
+  const handleStationClose = () => {
+    const nextStationId = queuedStationId;
+    setQueuedStationId(null);
+    setCloseRequestKey(0);
+
+    if (nextStationId) {
+      setSelectedStationId(nextStationId);
+      return;
+    }
+
+    setSelectedStationId(null);
+  };
 
   useEffect(() => registerNavigationBlurTarget(mapBlurTarget), [
     mapBlurTarget,
@@ -83,13 +106,13 @@ export default function Index() {
             }}
           />
 
-          {stations.map((station) => (
+          {MOCK_STATIONS.map((station) => (
             <StationIndicatorBtn
               key={station.id}
               station={station}
-              selected={selectedStation === station.id}
+              selected={selectedStationId === station.id}
               unit={unit}
-              onPress={() => setSelectedStation(station.id)}
+              onPress={() => handleStationSelection(station.id)}
             />
           ))}
 
@@ -149,15 +172,17 @@ export default function Index() {
         <WalletBtn unit={unit} />
         <MyLocationBtn unit={unit} />
 
-        {selectedStation !== null && (
+        {selectedStation ? (
           <StationCard
+            key={selectedStation.id}
+            station={selectedStation}
             unit={unit}
             fontsLoaded={fontsLoaded}
-            onClose={() => setSelectedStation(null)}
+            onClose={handleStationClose}
             onStartCharging={() => { }}
-            onDirections={() => { }}
+            closeRequestKey={closeRequestKey}
           />
-        )}
+        ) : null}
 
         <FilterDropdown
           visible={isFilterVisible}

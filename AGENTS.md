@@ -16,7 +16,6 @@ Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
 npx expo start              # start the dev server
 npx expo lint               # lint
-npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
@@ -45,8 +44,6 @@ Docs: https://docs.expo.dev/eas/index.md
 Load Poppins through `@expo-google-fonts/poppins` and `expo-font` at the screen or app entry point with `useFonts`. The current app registers `Poppins_400Regular` and `Poppins_600SemiBold` in `src/app/index.tsx`; pass the loaded state to typography-heavy components and use system text while fonts are loading.
 
 The StationCard design uses Poppins for its station name and supporting details. Its action labels use the custom Brave81 display face in Figma, but no Brave81 font file is currently included in this repository. Until a licensed `.ttf` or `.otf` is added under `assets/fonts/`, keep the Poppins semibold fallback with increased letter spacing. Once the asset is available, register it with Expo Font (for example, `useFonts({ Brave81: require('../../assets/fonts/Brave81.ttf') })` from the importing file) and use the resulting `Brave81` family for the action labels. Native projects should embed the font using the `expo-font` config plugin when appropriate.
-<<<<<<< Updated upstream
-=======
 
 ### Icons
 - Use `lucide-react-native` for all icons.
@@ -74,6 +71,7 @@ The StationCard design uses Poppins for its station name and supporting details.
 - [ ] Contexts go in `src/context/<Name>Context/` with provider, hook, and types; never put them inside a screen or shell file.
 - [ ] `index.ts` files re-export only that folder's public items; do not create giant barrel files.
 - [ ] Use PascalCase folders for new components. Do not rename existing folders unless the task requires it.
+- [ ] Shared hooks (used by more than one feature) go in `src/hooks/<useName>.ts`. Hooks used by only one feature stay in `<Feature>/hooks/`. When a feature hook becomes shared, move it to `src/hooks/` and update every import in the same task.
 
 ### Size and cleanliness
 - [ ] Keep files to a soft limit of 150 lines. If a file exceeds about 200 lines, propose a split before adding more.
@@ -85,8 +83,15 @@ The StationCard design uses Poppins for its station name and supporting details.
 - [ ] Do one task per prompt. Do not refactor unrelated files or rename/move files outside the task.
 - [ ] Do not add dependencies or edit `app.json` unless requested.
 - [ ] Refactors must preserve behavior; do not add features.
-- [ ] After every task, run `npx tsc --noEmit` and `npx expo lint`. Report errors caused by your changes and stop if any occur.
+- [ ] After every task, run `timeout 180 npx tsc -p tsconfig.check.json` and `npx expo lint`. Report errors caused by your changes and stop if any occur.
 - [ ] Type-check with `timeout 180 npx tsc -p tsconfig.check.json`; report only errors from files you changed; never wait longer than 3 minutes.
 - [ ] If TypeScript errors exist beforehand, record the baseline count and ensure it does not increase.
 - [ ] `npx expo lint` intentionally skips the root `components` folder. Do not fix, configure, or un-ignore it; do not touch `node_modules`, ESLint config, or `dist`.
->>>>>>> Stashed changes
+
+### StationCard Feature (Figma-driven work)
+- Figma is the source of truth for the VISUAL design only (colors, spacing, typography, layout). Code structure still follows the Structure rules above.
+- Never edit AGENTS.md. If it conflicts with a task, stop and ask me.
+- Station counts: the card and the pin show the same value (free slots / total slots), produced only by helpers. No hard-coded counts, prices, distances, or fees in components.
+- ChargerStatusBadge has exactly four pill tones: blue (all free), green (some free), gray (none free or offline), red (maintenance). Tone logic lives in helpers, not in the component.
+- DIRECTIONS opens a confirmation first; Continue opens Google Maps at the station coordinate.
+- Start Charging is disabled when no slot is free or the station is under maintenance.
