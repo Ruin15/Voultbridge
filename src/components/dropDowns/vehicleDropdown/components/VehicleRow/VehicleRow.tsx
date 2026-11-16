@@ -66,7 +66,7 @@ export default function VehicleRow({
   const labelFont = fontsLoaded
     ? isSelected
       ? 'Poppins_700Bold'
-      : 'Poppins_500Medium'
+      : 'Poppins_500Medium' 
     : undefined;
 
   return (

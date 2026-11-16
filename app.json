@@ -4,7 +4,7 @@
     "slug": "voltbridge",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/voltbridge/logo.png",
+    "icon": "./assets/voltbridge/Logo.svg",
     "scheme": "voltbridge",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -18,7 +18,7 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/voltbridge/logo.png",
+      "favicon": "./assets/voltbridge/Logo.svg",
       "bundler": "metro"
     },
     "plugins": [
