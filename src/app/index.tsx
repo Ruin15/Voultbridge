@@ -30,6 +30,8 @@ import { MOCK_STATIONS } from '../constants/station.constants';
 
 
 export default function Index() {
+
+
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
   const headerContentPadding = unit(HEADER_HORIZONTAL_UNITS.contentPadding);
