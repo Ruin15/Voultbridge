@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { FONT_FAMILIES } from '@/constants/fonts';
 import { RefreshControl, Text, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
@@ -13,6 +14,7 @@ import SearchEmptyState from '../SearchEmptyState';
 type SearchStationListProps = {
   data: SearchStationViewModel[];
   scrollY: SharedValue<number>;
+  maxScrollY: SharedValue<number>;
   topInset: number;
   bottomInset: number;
   headerHeight: number;
@@ -30,6 +32,7 @@ type SearchStationListProps = {
 export default function SearchStationList({
   data,
   scrollY,
+  maxScrollY,
   topInset,
   bottomInset,
   headerHeight,
@@ -43,10 +46,32 @@ export default function SearchStationList({
   onRetry,
   onStationPress,
 }: SearchStationListProps) {
+  const scrollMetrics = useRef({ contentHeight: 0, viewportHeight: 0 });
+
   return (
     <AnimatedScrollView
       scrollY={scrollY}
+      onContentSizeChange={(_, contentHeight) => {
+        scrollMetrics.current.contentHeight = contentHeight;
+        maxScrollY.set(
+          Math.max(
+            0,
+            contentHeight - scrollMetrics.current.viewportHeight,
+          ),
+        );
+      }}
+      onLayout={(event) => {
+        const viewportHeight = event.nativeEvent.layout.height;
+        scrollMetrics.current.viewportHeight = viewportHeight;
+        maxScrollY.set(
+          Math.max(
+            0,
+            scrollMetrics.current.contentHeight - viewportHeight,
+          ),
+        );
+      }}
       keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl
           refreshing={isRefreshing}

@@ -19,9 +19,6 @@ export const SEARCH_STATION_LAYOUT = {
   filterButtonSize: 40,
   metricGap: 8,
   headerHeight: 187,
-  scrollDirectionThreshold: 8,
-  topRevealThreshold: 2,
-  headerAnimationDurationMs: 180,
 } as const;
 
 export const SEARCH_STATION_COLORS = {
@@ -31,4 +28,5 @@ export const SEARCH_STATION_COLORS = {
   border: 'rgba(50,58,63,0.12)',
   divider: 'rgba(50,58,63,0.12)',
   accent: '#0076b8',
+  test: '#ff000049',
 } as const;

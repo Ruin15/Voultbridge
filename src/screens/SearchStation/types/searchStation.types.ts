@@ -3,6 +3,7 @@ import type {
   StationAvailabilityAccessibilityLabel,
   StationAvailabilityLabel,
 } from '../../../types/station';
+import type { SharedValue } from 'react-native-reanimated';
 
 export type SearchStationViewModel = {
   id: string;
@@ -25,6 +26,9 @@ export type SearchHeaderProps = {
   onQueryChange: (value: string) => void;
   onBack: () => void;
   onOpenFilters: () => void;
+  collapseOffset: SharedValue<number>;
+  collapseDistance: SharedValue<number>;
+  onSearchRowLayout: (y: number) => void;
 };
 
 export type DefaultStationCardProps = {

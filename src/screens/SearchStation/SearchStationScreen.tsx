@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated from 'react-native-reanimated';
@@ -32,10 +32,19 @@ export default function SearchStationScreen() {
   const { data, isLoading, error, refetch } = useSearchStations(query, filters);
   const headerHeight =
     measuredHeaderHeight || unit(SEARCH_STATION_LAYOUT.headerHeight);
-  const { scrollY, headerAnimatedStyle } = useSearchScrollMotion({
-    headerHeight,
-    unit,
-  });
+  const {
+    scrollY,
+    maxScrollY,
+    collapseDistance,
+    collapseOffset,
+    headerAnimatedStyle,
+  } = useSearchScrollMotion();
+  const handleSearchRowLayout = useCallback(
+    (y: number) => {
+      collapseDistance.set(Math.max(0, y - unit(12)));
+    },
+    [collapseDistance, unit],
+  );
   const refreshStations = async () => {
     setIsRefreshing(true);
     try {
@@ -55,6 +64,7 @@ export default function SearchStationScreen() {
       <SearchStationList
         data={data}
         scrollY={scrollY}
+        maxScrollY={maxScrollY}
         topInset={insets.top}
         bottomInset={insets.bottom}
         headerHeight={headerHeight}
@@ -70,6 +80,19 @@ export default function SearchStationScreen() {
           router.push({ pathname: '/station/[id]', params: { id } })
         }
       />
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top,
+          zIndex: 11,
+          elevation: 11,
+          backgroundColor: SEARCH_STATION_COLORS.text,
+        }}
+      />
       <Animated.View
         onLayout={(event) =>
           setMeasuredHeaderHeight(event.nativeEvent.layout.height)
@@ -81,7 +104,7 @@ export default function SearchStationScreen() {
             left: 0,
             right: 0,
             zIndex: 10,
-            elevation: 10,
+            // elevation: 10, 
             backgroundColor: SEARCH_STATION_COLORS.background,
           },
           headerAnimatedStyle,
@@ -94,6 +117,9 @@ export default function SearchStationScreen() {
           onQueryChange={setQuery}
           onBack={() => router.back()}
           onOpenFilters={() => setFiltersVisible(true)}
+          collapseOffset={collapseOffset}
+          collapseDistance={collapseDistance}
+          onSearchRowLayout={handleSearchRowLayout}
         />
       </Animated.View>
       <FilterDropdown
