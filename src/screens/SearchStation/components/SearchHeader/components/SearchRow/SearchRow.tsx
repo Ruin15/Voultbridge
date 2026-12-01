@@ -2,6 +2,7 @@ import { FONT_FAMILIES } from '@/constants/fonts';
 import { ListFilter, Search } from 'lucide-react-native';
 import { Pressable, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import useFilterTriggerMeasurement from '../../../../../../hooks/useFilterTriggerMeasurement';
 import {
   SEARCH_STATION_COLORS,
   SEARCH_STATION_LAYOUT,
@@ -33,6 +34,7 @@ export default function SearchRow({
   const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
   const filterSize = unit(SEARCH_STATION_LAYOUT.filterButtonSize);
   const filterGap = unit(8);
+  const { triggerRef, measureAndOpen } = useFilterTriggerMeasurement(onOpenFilters);
   const filterAnimatedStyle = useAnimatedStyle(() => {
     const distance = collapseDistance.get();
     const progress =
@@ -105,9 +107,10 @@ export default function SearchRow({
       </View>
       <Animated.View style={filterAnimatedStyle}>
         <Pressable
+          ref={triggerRef}
           accessibilityRole="button"
           accessibilityLabel="Open station filters"
-          onPress={onOpenFilters}
+          onPress={measureAndOpen}
           style={{
             width: '100%',
             height: '100%',

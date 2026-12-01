@@ -1,18 +1,23 @@
 import { ListFilter } from "lucide-react-native";
 import { Pressable } from "react-native";
+import useFilterTriggerMeasurement from '../../../hooks/useFilterTriggerMeasurement';
+import type { FilterDropdownTriggerBounds } from '../../FilterDropdown/types/filterDropdown.types';
 
 
 type FilterBtnProps = {
     unit: (value: number) => number;
-    onPress: () => void;
+    onPress: (bounds: FilterDropdownTriggerBounds) => void;
 };
 
 export default function FilterBtn({ unit, onPress }: FilterBtnProps) {
+    const { triggerRef, measureAndOpen } = useFilterTriggerMeasurement(onPress);
+
     return (
         <Pressable
+            ref={triggerRef}
             accessibilityRole="button"
             accessibilityLabel="Filter charging stations"
-            onPress={onPress}
+            onPress={measureAndOpen}
             style={{
                 width: unit(50),
                 height: unit(50),

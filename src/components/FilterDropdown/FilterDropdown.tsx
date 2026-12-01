@@ -1,27 +1,38 @@
+import { BlurView } from 'expo-blur';
 import { useState } from 'react';
 import {
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AMENITY_OPTIONS, CONNECTOR_OPTIONS } from './constants/filterDropdown.constants';
-import FilterActions from './components/FilterActions';
-import FilterSection from './components/FilterSection';
-import FilterSettings from './components/FilterSettings';
+import Animated from 'react-native-reanimated';
+import FilterDropdownSheet from './components/FilterDropdownSheet';
+import styles from './constants/filterDropdown.styles';
+import useFilterDropdownMotion from './hooks/useFilterDropdownMotion';
+import useFilterDropdownViewport from './hooks/useFilterDropdownViewport';
 import type { FilterDropdownProps } from './types/filterDropdown.types';
 
 export default function FilterDropdown({
   visible,
+  triggerBounds,
   fontsLoaded,
   unit,
   onClose,
   onApply,
+  backgroundVariant = 'glass',
+  blurTarget,
 }: FilterDropdownProps) {
   const { height } = useWindowDimensions();
+  const { viewport, viewportRef, measureViewport } =
+    useFilterDropdownViewport(triggerBounds);
+  const motion = useFilterDropdownMotion(
+    visible,
+    triggerBounds,
+    viewport,
+    onClose,
+  );
   const [selectedConnectors, setSelectedConnectors] = useState<string[]>([]);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [openedOnly, setOpenedOnly] = useState(false);
@@ -52,103 +63,68 @@ export default function FilterDropdown({
       openedOnly,
       availableOnly,
     });
-    onClose();
+    motion.requestClose();
   };
 
   return (
     <Modal
-      animationType="slide"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={motion.requestClose}
+      onShow={measureViewport}
       statusBarTranslucent
       transparent
-      visible={visible}
+      visible={motion.isMounted}
     >
-      <View style={styles.overlay}>
+      <View
+        ref={viewportRef}
+        onLayout={measureViewport}
+        style={styles.overlay}
+      >
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.backdrop, motion.backdropAnimatedStyle]}
+        >
+          <BlurView
+            blurMethod="dimezisBlurViewSdk31Plus"
+            blurTarget={blurTarget}
+            intensity={40}
+            tint="dark"
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={[StyleSheet.absoluteFill, styles.backdropTint]} />
+        </Animated.View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close filters"
-          onPress={onClose}
+          onPress={motion.requestClose}
           style={StyleSheet.absoluteFill}
         />
-        <View
+        <Animated.View
+          pointerEvents={motion.isClosing ? 'none' : 'auto'}
           style={[
             styles.sheet,
-            { maxHeight: Math.min(unit(615), height) },
+            backgroundVariant === 'solid' && styles.solidSheet,
+            { maxHeight: Math.min(unit(615), viewport?.height ?? height) },
+            motion.sheetAnimatedStyle,
           ]}
         >
-          <View style={styles.handleArea}>
-            <View style={styles.handle} />
-          </View>
-          <ScrollView
-            contentContainerStyle={{
-              paddingHorizontal: unit(16),
-              paddingBottom: unit(8),
-            }}
-            showsVerticalScrollIndicator={false}
-          >
-            <FilterSection
-              title="Plug type"
-              options={CONNECTOR_OPTIONS}
-              selectedOptions={selectedConnectors}
-              onToggle={(optionId) => toggleOption(optionId, setSelectedConnectors)}
-              variant="connector"
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-            />
-            <FilterSection
-              title="Amenities"
-              options={AMENITY_OPTIONS}
-              selectedOptions={selectedAmenities}
-              onToggle={(optionId) => toggleOption(optionId, setSelectedAmenities)}
-              variant="amenity"
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-            />
-            <FilterSettings
-              openedOnly={openedOnly}
-              availableOnly={availableOnly}
-              onOpenedOnlyChange={setOpenedOnly}
-              onAvailableOnlyChange={setAvailableOnly}
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-            />
-          </ScrollView>
-          <FilterActions
+          <FilterDropdownSheet
+            backgroundVariant={backgroundVariant}
             fontsLoaded={fontsLoaded}
             unit={unit}
+            selectedConnectors={selectedConnectors}
+            selectedAmenities={selectedAmenities}
+            openedOnly={openedOnly}
+            availableOnly={availableOnly}
+            onToggleConnector={(id) => toggleOption(id, setSelectedConnectors)}
+            onToggleAmenity={(id) => toggleOption(id, setSelectedAmenities)}
+            onOpenedOnlyChange={setOpenedOnly}
+            onAvailableOnlyChange={setAvailableOnly}
             onClear={clearAll}
             onApply={applyFilters}
           />
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.28)',
-  },
-  sheet: {
-    overflow: 'hidden',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#ffffff',
-    backgroundColor: 'rgba(255,255,255,0.72)',
-  },
-  handleArea: {
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 4,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 100,
-    backgroundColor: 'rgba(50,58,63,0.5)',
-  },
-});

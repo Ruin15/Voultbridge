@@ -4,6 +4,7 @@ import type {
   StationAvailabilityLabel,
 } from '../../../types/station';
 import type { SharedValue } from 'react-native-reanimated';
+import type { FilterDropdownTriggerBounds } from '../../../components/FilterDropdown/types/filterDropdown.types';
 
 export type SearchStationViewModel = {
   id: string;
@@ -25,7 +26,7 @@ export type SearchHeaderProps = {
   unit: (value: number) => number;
   onQueryChange: (value: string) => void;
   onBack: () => void;
-  onOpenFilters: () => void;
+  onOpenFilters: (bounds: FilterDropdownTriggerBounds) => void;
   collapseOffset: SharedValue<number>;
   collapseDistance: SharedValue<number>;
   onSearchRowLayout: (y: number) => void;
