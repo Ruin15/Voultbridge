@@ -4,7 +4,7 @@
     "slug": "voltbridge",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/voltbridge/Logo.svg",
+    "icon": "./assets/voltbridge/logo-navy.svg",
     "scheme": "voltbridge",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -18,7 +18,7 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/voltbridge/Logo.svg",
+      "favicon": "./assets/voltbridge/logo-navy.svg",
       "bundler": "metro"
     },
     "plugins": [
@@ -27,7 +27,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/voltbridge/splash-icon.png",
           "imageWidth": 76
         }
       ],
