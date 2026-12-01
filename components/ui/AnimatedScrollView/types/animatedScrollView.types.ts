@@ -14,4 +14,5 @@ export type UseScrollItemEntranceOptions = {
   distanceRatio?: number;
   minOpacity?: number;
   enabled?: boolean;
+  exitAtTop?: boolean;
 };

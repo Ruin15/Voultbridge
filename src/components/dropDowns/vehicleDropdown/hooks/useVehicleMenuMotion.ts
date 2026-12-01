@@ -13,7 +13,7 @@ import {
   REDUCED_MOTION_DURATION_MS,
 } from '../constants/vehicleMenu.constants';
 
-export default function useVehicleMenuMotion() {
+export default function useVehicleMenuMotion(onExitComplete?: () => void) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const progress = useSharedValue(0);
@@ -21,7 +21,8 @@ export default function useVehicleMenuMotion() {
 
   const handleUnmount = useCallback(() => {
     setIsMounted(false);
-  }, []);
+    onExitComplete?.();
+  }, [onExitComplete]);
 
   const open = useCallback(() => {
     setIsMounted(true);

@@ -40,9 +40,10 @@ type VehicleContentProps = {
   triggerWidth: number;
   triggerHeight: number;
   activatingId: string | null;
+  activationGeneration: number;
   onFirstRowLayout: (event: LayoutChangeEvent) => void;
   onSelect: (vehicleId: string) => void;
-  onCheckFinish: () => void;
+  onCheckFinish: (generation: number) => void;
   onAddVehicle?: () => void;
 };
 
@@ -65,6 +66,7 @@ export default function VehicleContent({
   triggerWidth,
   triggerHeight,
   activatingId,
+  activationGeneration,
   onFirstRowLayout,
   onSelect,
   onCheckFinish,
@@ -171,9 +173,7 @@ export default function VehicleContent({
   // Vehicle dropdown panel container.
   return (
     <Animated.View
-      pointerEvents={
-        isReady && isOpen && activatingId === null ? 'auto' : 'none'
-      }
+      pointerEvents={isReady && isOpen ? 'auto' : 'none'}
       style={[
         {
           position: 'absolute',
@@ -221,6 +221,7 @@ export default function VehicleContent({
                   vehicle={vehicle}
                   isSelected={isSelected}
                   isActivating={vehicle.id === activatingId}
+                  activationGeneration={activationGeneration}
                   fontsLoaded={fontsLoaded}
                   scrollY={scrollY}
                   rowHeight={rowHeight}

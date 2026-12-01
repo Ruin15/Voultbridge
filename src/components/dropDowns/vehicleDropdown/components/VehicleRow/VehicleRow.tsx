@@ -1,6 +1,7 @@
 import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Car } from 'lucide-react-native';
+import { useCallback } from 'react';
 import {
   Pressable,
   Text,
@@ -35,7 +36,8 @@ type VehicleRowProps = {
   itemWidth: number;
   index: number;
   onSelect: (vehicleId: string) => void;
-  onCheckFinish?: () => void;
+  activationGeneration: number;
+  onCheckFinish?: (generation: number) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
@@ -51,6 +53,7 @@ export default function VehicleRow({
   itemWidth,
   index,
   onSelect,
+  activationGeneration,
   onCheckFinish,
   onLayout,
 }: VehicleRowProps) {
@@ -62,7 +65,12 @@ export default function VehicleRow({
     viewportHeight,
     itemWidth,
     enabled: !reducedMotion,
+    exitAtTop: true,
   });
+  const handleCheckFinish = useCallback(
+    () => onCheckFinish?.(activationGeneration),
+    [activationGeneration, onCheckFinish]
+  );
   const labelFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
   const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
 
@@ -145,9 +153,10 @@ export default function VehicleRow({
 
         {isSelected ? (
           <AnimatedCheck
+            key={activationGeneration}
             size={unit(20)}
             animate={isActivating}
-            onFinish={onCheckFinish}
+            onFinish={handleCheckFinish}
           />
         ) : null}
       </Pressable>
