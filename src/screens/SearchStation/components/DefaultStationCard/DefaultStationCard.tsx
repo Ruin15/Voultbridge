@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { MapPin } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import ChargerStatusBadge from '../../../../components/Modal/StationCard/components/ChargerStatusBadge';
@@ -14,9 +15,11 @@ export default function DefaultStationCard({
   unit,
   onPress,
 }: DefaultStationCardProps) {
-  const mediumFont = fontsLoaded ? 'Poppins_500Medium' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
+  const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
+  const displayFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
   const outputLabel = station.powerOutputs.join(' / ') || 'Unavailable';
+  const distanceParts = station.distanceLabel.match(/^(\S+)(\s.+)$/);
 
   return (
     <Pressable
@@ -60,9 +63,21 @@ export default function DefaultStationCard({
             color: SEARCH_STATION_COLORS.mutedText,
             fontFamily: mediumFont,
             fontSize: unit(12),
+            lineHeight: unit(20),
           }}
         >
-          {station.distanceLabel}
+          {distanceParts ? (
+            <>
+              <Text style={{ fontFamily: displayFont }}>
+                {distanceParts[1]}
+              </Text>
+              <Text style={{ fontFamily: mediumFont }}>
+                {distanceParts[2]}
+              </Text>
+            </>
+          ) : (
+            station.distanceLabel
+          )}
         </Text>
       </View>
 
@@ -81,9 +96,9 @@ export default function DefaultStationCard({
             ellipsizeMode="tail"
             style={{
               color: SEARCH_STATION_COLORS.text,
-              fontFamily: semiboldFont,
-              fontSize: unit(11),
-              lineHeight: unit(16),
+              fontFamily: displayFont,
+              fontSize: unit(12),
+              lineHeight: unit(20),
             }}
           >
             {station.lowestPriceValueLabel ?? 'Unavailable'}
@@ -96,6 +111,7 @@ export default function DefaultStationCard({
             accessibilityLabel={station.availabilityAccessibilityLabel}
             fontsLoaded={fontsLoaded}
             unit={unit}
+            displayCount
           />
         </StationMetric>
         <StationMetric label="Power output" fontsLoaded={fontsLoaded} unit={unit}>
@@ -104,9 +120,9 @@ export default function DefaultStationCard({
             ellipsizeMode="tail"
             style={{
               color: SEARCH_STATION_COLORS.text,
-              fontFamily: semiboldFont,
-              fontSize: unit(11),
-              lineHeight: unit(16),
+              fontFamily: displayFont,
+              fontSize: unit(12),
+              lineHeight: unit(20),
             }}
           >
             {outputLabel}

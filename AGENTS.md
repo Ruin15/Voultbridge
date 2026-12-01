@@ -40,13 +40,21 @@ Docs: https://docs.expo.dev/eas/index.md
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 ## Fonts
+[ ] Primary font: BraveEightyoneRegular (Brave81). Use it to display the brand.
+[ ] Secondary font: Poppins_400Regular and Poppins_600SemiBold.
+[ ] Before choosing a font for any component or text, check the design through the Figma MCP server. Do not assume where Brave81 applies. If the Figma MCP server is unavailable or the design is unclear, ask me first.
+[ ] Access fonts through the global font context and its role-specific classes. Read the existing code first; do not invent context, hook, or class names.
+[ ] Load fonts with expo-font (useFonts), using @expo-google-fonts/poppins for Poppins. Use system text while fonts are loading.
+[ ] Check text fit and button hit areas at the target screen sizes.
 
-Load Poppins through `@expo-google-fonts/poppins` and `expo-font` at the screen or app entry point with `useFonts`. The current app registers `BraveEightyoneRegular` `Poppins_400Regular` and `Poppins_600SemiBold` in `src/app/index.tsx`; pass the loaded state to typography-heavy components and use system text while fonts are loading.
+Native projects should embed fonts using the expo-font config plugin when appropriate. This does not override the rule against editing app.json unless requested.
 
-- [ ] Primary font `BraveEightyoneRegular`.
-- [ ] Secondary font `Poppins_400Regular` and `Poppins_600SemiBold`.
-
-The StationCard design uses Poppins for its station name and supporting details. Its action labels use the custom Brave81 display face in Figma, but no Brave81 font file is currently included in this repository. Until a licensed `.ttf` or `.otf` is added under `assets/fonts/`, keep the Poppins semibold fallback with increased letter spacing. Once the asset is available, register it with Expo Font (for example, `useFonts({ Brave81: require('../../assets/fonts/BraveEightyoneRegular.ttf') })` from the importing file) and use the resulting `BraveEightyoneRegular` family for the action labels. Native projects should embed the font using the `expo-font` config plugin when appropriate.
+- Brave81 file: `assets/fonts/BraveEightyoneRegular.ttf`. If it is missing, stop and ask me. Do not download or substitute another font.
+- Use font family constants through the global font context. No hard-coded `fontFamily` strings in components.
+- Check each text layer's font in the Figma MCP server before styling it.
+- Do not add `fontWeight` or `fontStyle` to Brave81 text; only the Regular file is provided.
+- After implementing, list each text element, its Figma font, and the font used in code. Report any mismatch.
+- Verify on a device or emulator. If you cannot, say so and give me a checklist.
 
 ### Icons
 - Use `lucide-react-native` for all icons.
@@ -84,7 +92,7 @@ The StationCard design uses Poppins for its station name and supporting details.
 
 ### Workflow
 - [ ] A prompt may contain several tasks. Do them one at a time, in the order given. Finish and verify the current task completely before starting the next one. Do not start the next task while the current one has errors, failing checks, or unverified behavior.
-- [ ] After each task, test it before moving on: run `timeout 180 npx tsc -p tsconfig.check.json` and `npx expo lint`, and confirm the error count did not rise above the baseline. If the project has an automated test setup, run the tests for the files you changed, and add or update tests for new logic (helpers and hooks). If there is no test setup, do not add one; instead check the behavior by reading the code paths and list a manual device checklist for what you could not verify.
+- [ ] ==After each task, test it before moving on: run timeout 180 npx tsc -p tsconfig.check.json and npx expo lint, and confirm the error count did not rise above the baseline. If the project has an automated test setup, run the tests for the files you changed, and add or update tests for new logic (helpers and hooks). If there is no test setup, do not add one; instead check the behavior by reading the code paths and list a manual device checklist for what you could not verify.==
 - [ ] If a check fails because of your changes, stop and report the error. Do not continue to the next task, and do not hide, skip, or silence the error.
 - [ ] Do not refactor unrelated files or rename/move files outside the current task.
 - [ ] After the last task, give one report: what each task changed, the result of each check, anything you could not verify, and every file you changed.

@@ -1,3 +1,4 @@
+import { FONT_CLASSES } from '@/constants/fonts';
 import { BlurView, type BlurViewProps } from 'expo-blur';
 import { CarFront, ChevronDown } from 'lucide-react-native';
 import type { ComponentRef } from 'react';
@@ -310,7 +311,7 @@ export default function SelectVehicle({
             <Text
               numberOfLines={1}
               style={{ fontSize: unit(14), lineHeight: unit(20) }}
-              className={`flex-1 font-semibold text-[#323a3f] ${fontsLoaded ? 'font-[Poppins_600SemiBold]' : ''
+              className={`flex-1 text-[#323a3f] ${fontsLoaded ? FONT_CLASSES.secondarySemibold : ''
                 }`}
             >
               {selectedVehicle.name}

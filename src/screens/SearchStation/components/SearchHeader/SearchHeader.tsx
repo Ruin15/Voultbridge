@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { ArrowLeft, Headphones, ListFilter, Search } from 'lucide-react-native';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import SelectVehicle from '../../../../components/dropDowns/vehicleDropdown/selectVehicle';
@@ -15,8 +16,8 @@ export default function SearchHeader({
   onBack,
   onOpenFilters,
 }: SearchHeaderProps) {
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
+  const displayFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
+  const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
   const controlSize = unit(34);
 
   return (
@@ -50,8 +51,9 @@ export default function SearchHeader({
           style={{
             flex: 1,
             color: SEARCH_STATION_COLORS.text,
-            fontFamily: semiboldFont,
+            fontFamily: displayFont,
             fontSize: unit(14),
+            lineHeight: unit(20),
             letterSpacing: unit(1),
             textAlign: 'center',
             textTransform: 'uppercase',

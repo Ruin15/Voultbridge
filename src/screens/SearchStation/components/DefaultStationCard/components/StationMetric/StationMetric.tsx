@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { SEARCH_STATION_COLORS } from '../../../../constants/searchStation.constants';
@@ -21,7 +22,7 @@ export default function StationMetric({
         numberOfLines={1}
         style={{
           color: SEARCH_STATION_COLORS.mutedText,
-          fontFamily: fontsLoaded ? 'Poppins_400Regular' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
           fontSize: unit(10),
           lineHeight: unit(15),
         }}

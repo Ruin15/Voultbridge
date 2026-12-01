@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import {
   Image,
   Modal,
@@ -29,8 +30,8 @@ export default function DirectionConfirmation({
 }: DirectionConfirmationProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
+  const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
 
   return (
     <Modal

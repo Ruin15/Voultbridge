@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Car } from 'lucide-react-native';
 import {
@@ -62,12 +63,8 @@ export default function VehicleRow({
     itemWidth,
     enabled: !reducedMotion,
   });
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const labelFont = fontsLoaded
-    ? isSelected
-      ? 'Poppins_700Bold'
-      : 'Poppins_500Medium' 
-    : undefined;
+  const labelFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
+  const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
 
   return (
     <Animated.View style={entranceAnimatedStyle}>
@@ -116,7 +113,7 @@ export default function VehicleRow({
                 : VEHICLE_MENU_COLORS.textPrimary,
               fontFamily: labelFont,
               fontSize: unit(14),
-              lineHeight: unit(18),
+              lineHeight: unit(20),
             }}
           >
             {vehicle.name}
@@ -130,9 +127,9 @@ export default function VehicleRow({
               style={{
                 marginTop: unit(2),
                 color: VEHICLE_MENU_COLORS.textMuted,
-                fontFamily: regularFont,
-                fontSize: unit(11),
-                lineHeight: unit(14),
+                fontFamily: mediumFont,
+                fontSize: unit(12),
+                lineHeight: unit(20),
               }}
             >
               {vehicle.plateNumber}

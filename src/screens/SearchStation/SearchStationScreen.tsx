@@ -1,9 +1,3 @@
-import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-} from '@expo-google-fonts/poppins';
-import { useFonts } from 'expo-font';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -13,6 +7,7 @@ import FilterDropdown, {
   type FilterDropdownValues,
 } from '../../components/FilterDropdown';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
+import { useFontsContext } from '../../context/FontsContext';
 import { SEARCH_STATION_COLORS, SEARCH_STATION_LAYOUT } from './constants/searchStation.constants';
 import SearchHeader from './components/SearchHeader';
 import SearchStationList from './components/SearchStationList';
@@ -23,11 +18,7 @@ export default function SearchStationScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { unit } = useResponsiveUnit();
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_500Medium,
-    Poppins_600SemiBold,
-  });
+  const { fontsLoaded } = useFontsContext();
   const [query, setQuery] = useState('');
   const [measuredHeaderHeight, setMeasuredHeaderHeight] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);

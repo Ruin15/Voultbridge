@@ -1,3 +1,5 @@
+import { FONT_CLASSES } from '@/constants/fonts';
+import { useFontsContext } from '@/context/FontsContext';
 import { Text } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
@@ -29,6 +31,7 @@ export default function GrowLabel({
   letterSpacing,
   isActive,
 }: GrowLabelProps) {
+  const { fontsLoaded } = useFontsContext();
   const scale = useDerivedValue(() => {
     if (!center) return 1;
 
@@ -56,7 +59,9 @@ export default function GrowLabel({
           letterSpacing,
           color: isActive ? NAV_BAR_COLORS.icon : NAV_BAR_COLORS.muted,
         }}
-        className="text-center font-[sans-serif-condensed] font-medium uppercase leading-[10px]"
+        className={`text-center uppercase leading-[10px] ${
+          fontsLoaded ? FONT_CLASSES.primaryDisplay : ''
+        }`}
       >
         {label}
       </Text>

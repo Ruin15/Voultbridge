@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Plus } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 
@@ -13,7 +14,7 @@ export default function AddVehicle({
   fontsLoaded,
   onPress,
 }: AddVehicleProps) {
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
 
   return (
     <Pressable

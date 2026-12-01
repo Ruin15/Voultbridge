@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Switch } from '@/components/ui/switch';
 import { Text, View } from 'react-native';
 
@@ -21,7 +22,7 @@ export default function FilterSettings({
   const labelStyle = {
     color: '#323a3f',
     flex: 1,
-    fontFamily: fontsLoaded ? 'Poppins_400Regular' : undefined,
+    fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined,
     fontSize: unit(14),
     lineHeight: unit(20),
   } as const;
@@ -36,7 +37,7 @@ export default function FilterSettings({
       <Text
         style={{
           color: '#323a3f',
-          fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
           fontSize: unit(14),
           lineHeight: unit(20),
           letterSpacing: unit(1),

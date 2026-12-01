@@ -1,11 +1,4 @@
-import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-  Poppins_700Bold,
-} from '@expo-google-fonts/poppins';
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
-import { useFonts } from 'expo-font';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -27,6 +20,7 @@ import { useRegisterNavigationBlurTarget } from '../components/navigation/Naviga
 import TabScreen from '../components/navigation/TabScreen';
 import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
 import { MOCK_STATIONS } from '../constants/station.constants';
+import { useFontsContext } from '../context/FontsContext';
 
 
 export default function Index() {
@@ -36,14 +30,9 @@ export default function Index() {
   const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
   const headerContentPadding = unit(HEADER_HORIZONTAL_UNITS.contentPadding);
   const headerGutter = headerOuterInset + headerContentPadding;
+  const { fontsLoaded } = useFontsContext();
   const mapBlurTarget = useRef<NonNullable<BlurViewProps['blurTarget']>['current']>(null);
   const registerNavigationBlurTarget = useRegisterNavigationBlurTarget();
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_500Medium,
-    Poppins_600SemiBold,
-    Poppins_700Bold,
-  });
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [queuedStationId, setQueuedStationId] = useState<string | null>(null);
   const [closeRequestKey, setCloseRequestKey] = useState(0);

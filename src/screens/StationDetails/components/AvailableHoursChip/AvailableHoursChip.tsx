@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Clock3 } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import {
@@ -40,7 +41,7 @@ export default function AvailableHoursChip({
       <Text
         style={{
           color: STATION_DETAILS_COLORS.infoText,
-          fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
           fontSize: unit(STATION_DETAILS_LAYOUT.availableHoursFontSize),
           lineHeight: unit(STATION_DETAILS_LAYOUT.availableHoursLineHeight),
         }}
@@ -55,7 +56,7 @@ export default function AvailableHoursChip({
         style={{
           flexShrink: 1,
           color: STATION_DETAILS_COLORS.accent,
-          fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
           fontSize: unit(STATION_DETAILS_LAYOUT.availableHoursFontSize),
           lineHeight: unit(STATION_DETAILS_LAYOUT.availableHoursLineHeight),
         }}

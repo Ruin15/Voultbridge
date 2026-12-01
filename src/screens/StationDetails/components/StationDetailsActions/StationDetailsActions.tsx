@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -22,7 +23,7 @@ export default function StationDetailsActions({
   onDirections,
 }: StationDetailsActionsProps) {
   const disabled = station.startChargingDisabledReason !== null;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const actionFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
 
   return (
     <View
@@ -89,7 +90,7 @@ export default function StationDetailsActions({
           <Text
             style={{
               color: STATION_DETAILS_COLORS.actionGradientText,
-              fontFamily: semiboldFont,
+              fontFamily: actionFont,
               fontSize: unit(STATION_DETAILS_LAYOUT.actionFontSize),
               lineHeight: unit(STATION_DETAILS_LAYOUT.actionLineHeight),
               letterSpacing: unit(STATION_DETAILS_LAYOUT.actionLetterSpacing),
@@ -133,7 +134,7 @@ export default function StationDetailsActions({
         <Text
           style={{
             color: STATION_DETAILS_COLORS.accent,
-            fontFamily: semiboldFont,
+            fontFamily: actionFont,
             fontSize: unit(STATION_DETAILS_LAYOUT.actionFontSize),
             lineHeight: unit(STATION_DETAILS_LAYOUT.actionLineHeight),
             letterSpacing: unit(STATION_DETAILS_LAYOUT.actionLetterSpacing),

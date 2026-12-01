@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import '../../global.css';
 import IntroOverlay from '../components/IntroOverlay';
 import NavigationShell from '../components/navigation/NavigationShell';
+import { FontsProvider } from '../context/FontsContext';
 import { introState } from '../lib/introState';
 
 SplashScreen.preventAutoHideAsync(); // hipuson ang native splash hasta handa ang overlay
@@ -23,21 +24,22 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
-      <GluestackUIProvider>
-        <NavigationShell>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              animation: 'none',
-              contentStyle: { backgroundColor: BG },
-            }}
-          />
-        </NavigationShell>
-      </GluestackUIProvider>
+    <FontsProvider>
+      <GestureHandlerRootView style={{ flex: 1, backgroundColor: BG }}>
+        <GluestackUIProvider>
+          <NavigationShell>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'none',
+                contentStyle: { backgroundColor: BG },
+              }}
+            />
+          </NavigationShell>
+        </GluestackUIProvider>
 
-      
-      {!introDone && <IntroOverlay onDone={handleDone} />}
-    </GestureHandlerRootView>
+        {!introDone && <IntroOverlay onDone={handleDone} />}
+      </GestureHandlerRootView>
+    </FontsProvider>
   );
 }

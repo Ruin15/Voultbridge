@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { RefreshControl, Text, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { AnimatedScrollView } from '@/components/ui/AnimatedScrollView';
@@ -69,7 +70,7 @@ export default function SearchStationList({
             marginTop: unit(12),
             marginBottom: unit(8),
             color: SEARCH_STATION_COLORS.mutedText,
-            fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+            fontFamily: fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined,
             fontSize: unit(10),
             letterSpacing: unit(1),
             textTransform: 'uppercase',

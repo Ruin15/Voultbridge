@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { MapPin } from 'lucide-react-native';
 import {
   ImageBackground,
@@ -21,7 +22,7 @@ export default function MapPreview({
   unit,
   onCheckInMaps,
 }: MapPreviewProps) {
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
+  const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
 
   return (
     <ImageBackground

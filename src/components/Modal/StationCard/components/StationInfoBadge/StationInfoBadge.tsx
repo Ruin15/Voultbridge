@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text, View } from 'react-native';
 
 type StationInfoBadgeProps = {
@@ -27,7 +28,7 @@ export default function StationInfoBadge({
         style={{
           flexShrink: 1,
           color: '#323a3f',
-          fontFamily: fontsLoaded ? 'Poppins_400Regular' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined,
           fontSize: unit(10),
           lineHeight: unit(15),
         }}

@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { PlugZap, Zap } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import type {
@@ -20,8 +21,8 @@ export default function ChargerPointCard({
   fontsLoaded,
   unit,
 }: ChargerPointCardProps) {
-  const mediumFont = fontsLoaded ? 'Poppins_500Medium' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
+  const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
 
   return (
     <View
@@ -59,7 +60,7 @@ export default function ChargerPointCard({
           style={{
             marginTop: unit(1),
             color: '#07517b',
-            fontFamily: semiboldFont,
+            fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
             fontSize: unit(12),
             lineHeight: unit(16),
           }}
@@ -76,18 +77,26 @@ export default function ChargerPointCard({
           paddingTop: unit(7),
         }}
       >
-        <ChargerSpecColumn label="OUTPUT" value={charger.output} unit={unit} font={semiboldFont} />
+        <ChargerSpecColumn
+          label="OUTPUT"
+          value={charger.output}
+          unit={unit}
+          labelFont={mediumFont}
+          font={semiboldFont}
+        />
         <ChargerSpecColumn
           label="PRICE/KWH"
           value={`₱${charger.pricePerKwh.toFixed(2)}`}
           unit={unit}
-          font={semiboldFont}
+          labelFont={mediumFont}
+          font={fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined}
         />
         <ChargerSpecColumn
           label="SLOTS"
           value={`${charger.availableSlots}/${charger.totalSlots}`}
           unit={unit}
-          font={semiboldFont}
+          labelFont={mediumFont}
+          font={fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined}
         />
         <View style={{ flex: 1.35, minWidth: 0 }}>
           <Text
@@ -96,7 +105,7 @@ export default function ChargerPointCard({
               color: '#42494d',
               fontFamily: mediumFont,
               fontSize: unit(8),
-              lineHeight: unit(11),
+              lineHeight: unit(15),
             }}
           >
             CONNECTOR
@@ -115,9 +124,9 @@ export default function ChargerPointCard({
               style={{
                 flexShrink: 1,
                 color: '#164e73',
-                fontFamily: semiboldFont,
+                fontFamily: mediumFont,
                 fontSize: unit(10),
-                lineHeight: unit(14),
+                lineHeight: unit(15),
               }}
             >
               {charger.connector}

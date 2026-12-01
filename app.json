@@ -4,21 +4,22 @@
     "slug": "voltbridge",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/voltbridge/logo-navy.svg",
+    "icon": "./assets/voltbridge/logo.png",
     "scheme": "voltbridge",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/voltbridge/logo.png"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE"
+        "foregroundImage": "./assets/voltbridge/logo.png",
+        "backgroundColor": "#0B1F3A"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/voltbridge/logo-navy.svg",
+      "favicon": "./assets/voltbridge/logo.png",
       "bundler": "metro"
     },
     "plugins": [

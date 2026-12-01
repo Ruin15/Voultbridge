@@ -1,28 +1,15 @@
-import StyleSheet from 'react-native';
+export const FONT_FAMILIES = {
+  primaryDisplay: 'BraveEightyoneRegular',
+  secondaryRegular: 'Poppins_400Regular',
+  secondaryMedium: 'Poppins_500Medium',
+  secondarySemibold: 'Poppins_600SemiBold',
+  secondaryBold: 'Poppins_700Bold',
+} as const;
 
-
-
-export const PrimaryFont = 'font-face';
-
-StyleSheet.create({
-  '@font-face': {
-    fontFamily: PrimaryFont,
-    src: "url('./assets/fonts/BraveEightyone-Regular.ttf') format('truetype')",
-    fontWeight: 'normal',
-    fontStyle: 'normal',
-    fontDisplay: 'swap',
-  },
-  '@font-face-2': {
-    fontFamily: 'poppins-bold',
-    fontWeight: 'bold',
-    fontStyle: 'normal',
-    fontDisplay: 'swap',
-  },
-   '@font-face-3': {
-    fontFamily: 'poppins-regular',
-    fontWeight: 'regular',
-    fontStyle: 'regular',
-    fontDisplay: 'swap',
-  } 
-});
-
+export const FONT_CLASSES = {
+  primaryDisplay: 'font-[BraveEightyoneRegular]',
+  secondaryRegular: 'font-[Poppins_400Regular]',
+  secondaryMedium: 'font-[Poppins_500Medium]',
+  secondarySemibold: 'font-[Poppins_600SemiBold]',
+  secondaryBold: 'font-[Poppins_700Bold]',
+} as const;

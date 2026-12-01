@@ -1,14 +1,9 @@
-import {
-  Poppins_400Regular,
-  Poppins_500Medium,
-  Poppins_600SemiBold,
-} from '@expo-google-fonts/poppins';
-import { useFonts } from 'expo-font';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StationNotFoundError } from '../../services/stationService';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
+import { useFontsContext } from '../../context/FontsContext';
 import {
   STATION_DETAILS_COLORS,
   STATION_DETAILS_LAYOUT,
@@ -25,11 +20,7 @@ export default function StationDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { unit } = useResponsiveUnit();
-  const [fontsLoaded] = useFonts({
-    Poppins_400Regular,
-    Poppins_500Medium,
-    Poppins_600SemiBold,
-  });
+  const { fontsLoaded } = useFontsContext();
   const { data, isLoading, error, refetch } = useStationDetails(stationId);
   const isNotFound = error instanceof StationNotFoundError;
   const headerTitle =

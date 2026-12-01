@@ -1,3 +1,5 @@
+import { FONT_CLASSES } from '@/constants/fonts';
+import { useFontsContext } from '@/context/FontsContext';
 import { Pressable, Text } from 'react-native';
 import { Wallet } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +11,7 @@ type WalletBtnProps = {
 
 export default function WalletBtn({unit} : WalletBtnProps) {
     const insets = useSafeAreaInsets();
+    const { fontsLoaded } = useFontsContext();
     const bottomOffset = unit(WALLET_BUTTON_LAYOUT.bottom) + Math.max(0, insets.bottom - unit(16));
 
     return (
@@ -34,7 +37,9 @@ export default function WalletBtn({unit} : WalletBtnProps) {
                     <Wallet size={unit(12)} />
                     <Text
                       style={{ fontSize: unit(12) }}
-                      className="font-[sans-serif-condensed] font-bold tracking-[1px] text-[#d4183d]"
+                      className={`tracking-[1px] text-[#d4183d] ${
+                        fontsLoaded ? FONT_CLASSES.primaryDisplay : ''
+                      }`}
                     >
                       -₱87.50
                     </Text>

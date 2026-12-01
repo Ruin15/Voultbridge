@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text, View } from 'react-native';
 import ChargerStatusBadge from '../../../../components/Modal/StationCard/components/ChargerStatusBadge';
 import {
@@ -48,7 +49,7 @@ export default function StationAvailabilitySummary({
           <Text
             style={{
               color: STATION_DETAILS_COLORS.text,
-              fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+              fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
               fontSize: unit(STATION_DETAILS_LAYOUT.labelFontSize),
             }}
           >

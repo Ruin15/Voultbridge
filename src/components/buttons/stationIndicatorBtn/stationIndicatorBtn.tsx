@@ -1,3 +1,5 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
+import { useFontsContext } from '@/context/FontsContext';
 import { MapPin } from 'lucide-react-native';
 import { Pressable, Text, useWindowDimensions } from 'react-native';
 import {
@@ -24,6 +26,7 @@ export default function StationIndicatorBtn({
   unit,
   onPress,
 }: StationIndicatorBtnProps) {
+  const { fontsLoaded } = useFontsContext();
   const { fontScale } = useWindowDimensions();
   const markerSize = Math.max(unit(52), unit(32 * fontScale));
   const expansion = markerSize - unit(52);
@@ -61,6 +64,7 @@ export default function StationIndicatorBtn({
           width: markerSize,
           fontSize: unit(12),
           lineHeight: unit(16 * fontScale),
+          fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
           textAlign: 'center',
           includeFontPadding: false,
           color: '#ffffff',

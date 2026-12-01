@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -38,7 +39,7 @@ export default function FilterActions({
           style={[
             styles.actionText,
             styles.clearText,
-            { fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined, fontSize: unit(14) },
+            { fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined, fontSize: unit(14) },
           ]}
         >
           Clear all
@@ -57,7 +58,7 @@ export default function FilterActions({
           style={[
             styles.actionText,
             styles.applyText,
-            { fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined, fontSize: unit(14) },
+            { fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined, fontSize: unit(14) },
           ]}
         >
           Apply

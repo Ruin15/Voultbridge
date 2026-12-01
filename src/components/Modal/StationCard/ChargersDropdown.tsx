@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { ChevronDown } from 'lucide-react-native';
 import { Pressable, Text } from 'react-native';
 import Animated, {
@@ -22,7 +23,7 @@ export default function ChargersDropdown({
   fontsLoaded,
   progress,
 }: ChargersDropdownProps) {
-  const mediumFont = fontsLoaded ? 'Poppins_500Medium' : undefined;
+  const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
   const iconStyle = useAnimatedStyle(
     () => ({
       transform: [

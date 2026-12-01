@@ -1,3 +1,5 @@
+import { FONT_CLASSES } from '@/constants/fonts';
+import { useFontsContext } from '@/context/FontsContext';
 import { BlurView } from 'expo-blur';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -35,6 +37,7 @@ export default function NavBar({
   setActiveTab,
   visible = true,
 }: NavBarProps) {
+  const { fontsLoaded } = useFontsContext();
   const insets = useSafeAreaInsets();
   const { setTabBarHeight } = useNavigationMetrics();
   const activeIndex = tabs.findIndex((tab) => tab.label === activeTab);
@@ -322,7 +325,9 @@ export default function NavBar({
                             letterSpacing: unit(1),
                             color: isActive ? NAV_BAR_COLORS.icon : NAV_BAR_COLORS.muted,
                           }}
-                          className="text-center font-[sans-serif-condensed] font-medium uppercase leading-[10px]"
+                          className={`text-center uppercase leading-[10px] ${
+                            fontsLoaded ? FONT_CLASSES.primaryDisplay : ''
+                          }`}
                         >
                           {label}
                         </Text>
