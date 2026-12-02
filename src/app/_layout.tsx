@@ -11,9 +11,9 @@ import { FontsProvider } from '../context/FontsContext';
 import { introState } from '../lib/introState';
 
 SplashScreen.preventAutoHideAsync(); // hipuson ang native splash hasta handa ang overlay
-SystemUI.setBackgroundColorAsync('#001829');
+SystemUI.setBackgroundColorAsync('#f5f5f5');
 
-const BG = '#001829';
+const BG = '#f5f5f5';
 
 export default function RootLayout() {
   const [introDone, setIntroDone] = useState(introState.shown);

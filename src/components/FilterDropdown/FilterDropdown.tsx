@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur';
-import { useState } from 'react';
+import { useCallback } from 'react';
 import {
   Modal,
   Pressable,
@@ -10,6 +10,7 @@ import {
 import Animated from 'react-native-reanimated';
 import FilterDropdownSheet from './components/FilterDropdownSheet';
 import styles from './constants/filterDropdown.styles';
+import useFilterDropdownValues from './hooks/useFilterDropdownValues';
 import useFilterDropdownMotion from './hooks/useFilterDropdownMotion';
 import useFilterDropdownViewport from './hooks/useFilterDropdownViewport';
 import type { FilterDropdownProps } from './types/filterDropdown.types';
@@ -20,6 +21,7 @@ export default function FilterDropdown({
   fontsLoaded,
   unit,
   onClose,
+  appliedValues,
   onApply,
   backgroundVariant = 'glass',
   blurTarget,
@@ -27,42 +29,25 @@ export default function FilterDropdown({
   const { height } = useWindowDimensions();
   const { viewport, viewportRef, measureViewport } =
     useFilterDropdownViewport(triggerBounds);
+  const filterValues = useFilterDropdownValues(
+    visible,
+    appliedValues,
+    onApply,
+  );
+  const { discardChanges } = filterValues;
+  const handleClose = useCallback(() => {
+    discardChanges();
+    onClose();
+  }, [discardChanges, onClose]);
   const motion = useFilterDropdownMotion(
     visible,
     triggerBounds,
     viewport,
-    onClose,
+    handleClose,
   );
-  const [selectedConnectors, setSelectedConnectors] = useState<string[]>([]);
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [openedOnly, setOpenedOnly] = useState(false);
-  const [availableOnly, setAvailableOnly] = useState(false);
-
-  const toggleOption = (
-    optionId: string,
-    setSelectedOptions: (update: (current: string[]) => string[]) => void,
-  ) => {
-    setSelectedOptions((current) =>
-      current.includes(optionId)
-        ? current.filter((value) => value !== optionId)
-        : [...current, optionId],
-    );
-  };
-
-  const clearAll = () => {
-    setSelectedConnectors([]);
-    setSelectedAmenities([]);
-    setOpenedOnly(false);
-    setAvailableOnly(false);
-  };
 
   const applyFilters = () => {
-    onApply?.({
-      selectedConnectors: [...selectedConnectors],
-      selectedAmenities: [...selectedAmenities],
-      openedOnly,
-      availableOnly,
-    });
+    filterValues.applyChanges();
     motion.requestClose();
   };
 
@@ -107,21 +92,29 @@ export default function FilterDropdown({
             { maxHeight: Math.min(unit(615), viewport?.height ?? height) },
             motion.sheetAnimatedStyle,
           ]}
+          onLayout={(event) =>
+            motion.setSheetHeight(event.nativeEvent.layout.height)
+          }
         >
           <FilterDropdownSheet
             backgroundVariant={backgroundVariant}
             fontsLoaded={fontsLoaded}
             unit={unit}
-            selectedConnectors={selectedConnectors}
-            selectedAmenities={selectedAmenities}
-            openedOnly={openedOnly}
-            availableOnly={availableOnly}
-            onToggleConnector={(id) => toggleOption(id, setSelectedConnectors)}
-            onToggleAmenity={(id) => toggleOption(id, setSelectedAmenities)}
-            onOpenedOnlyChange={setOpenedOnly}
-            onAvailableOnlyChange={setAvailableOnly}
-            onClear={clearAll}
+            selectedConnectors={filterValues.draftValues.selectedConnectors}
+            selectedAmenities={filterValues.draftValues.selectedAmenities}
+            openedOnly={filterValues.draftValues.openedOnly}
+            availableOnly={filterValues.draftValues.availableOnly}
+            onToggleConnector={(id) =>
+              filterValues.toggleOption(id, 'selectedConnectors')
+            }
+            onToggleAmenity={(id) =>
+              filterValues.toggleOption(id, 'selectedAmenities')
+            }
+            onOpenedOnlyChange={filterValues.setOpenedOnly}
+            onAvailableOnlyChange={filterValues.setAvailableOnly}
+            onClear={filterValues.clearAll}
             onApply={applyFilters}
+            dragGesture={motion.dragGesture}
           />
         </Animated.View>
       </View>

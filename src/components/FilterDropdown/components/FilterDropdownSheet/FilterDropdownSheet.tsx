@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import FilterActions from '../FilterActions';
 import FilterSection from '../FilterSection';
 import FilterSettings from '../FilterSettings';
@@ -19,6 +20,7 @@ type FilterDropdownSheetProps = {
   onAvailableOnlyChange: (value: boolean) => void;
   onClear: () => void;
   onApply: () => void;
+  dragGesture: PanGesture;
 };
 
 export default function FilterDropdownSheet({
@@ -35,12 +37,15 @@ export default function FilterDropdownSheet({
   onAvailableOnlyChange,
   onClear,
   onApply,
+  dragGesture,
 }: FilterDropdownSheetProps) {
   return (
     <>
-      <View style={styles.handleArea}>
-        <View style={styles.handle} />
-      </View>
+      <GestureDetector gesture={dragGesture}>
+        <View style={styles.handleArea}>
+          <View style={styles.handle} />
+        </View>
+      </GestureDetector>
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: unit(16),

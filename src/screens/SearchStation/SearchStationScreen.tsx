@@ -137,6 +137,7 @@ export default function SearchStationScreen() {
         triggerBounds={filterState.triggerBounds}
         fontsLoaded={fontsLoaded}
         unit={unit}
+        appliedValues={filters}
         onClose={() =>
           setFilterState((current) => ({ ...current, visible: false }))
         }

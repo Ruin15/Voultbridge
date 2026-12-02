@@ -19,6 +19,7 @@ export type FilterDropdownProps = {
   fontsLoaded: boolean;
   unit: (value: number) => number;
   onClose: () => void;
+  appliedValues?: FilterDropdownValues;
   backgroundVariant?: FilterDropdownBackgroundVariant;
   blurTarget?: BlurViewProps['blurTarget'];
   onApply?: (values: FilterDropdownValues) => void;

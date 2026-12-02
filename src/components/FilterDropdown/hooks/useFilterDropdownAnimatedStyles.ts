@@ -12,6 +12,7 @@ export default function useFilterDropdownAnimatedStyles(
   viewport: FilterDropdownViewportBounds | null,
   backdropProgress: SharedValue<number>,
   sheetProgress: SharedValue<number>,
+  dragOffset: SharedValue<number>,
 ) {
   const backdropAnimatedStyle = useAnimatedStyle(() => {
     const progress = backdropProgress.get();
@@ -48,7 +49,11 @@ export default function useFilterDropdownAnimatedStyles(
   const sheetAnimatedStyle = useAnimatedStyle(() => ({
     opacity: viewport ? 1 : 0,
     transform: [
-      { translateY: (viewport?.height ?? 0) * (1 - sheetProgress.get()) },
+      {
+        translateY:
+          (viewport?.height ?? 0) * (1 - sheetProgress.get()) +
+          dragOffset.get(),
+      },
     ],
   }), [viewport]);
 
