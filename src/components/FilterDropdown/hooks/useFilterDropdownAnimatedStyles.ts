@@ -1,4 +1,5 @@
 import {
+  useAnimatedProps,
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -13,7 +14,7 @@ export default function useFilterDropdownAnimatedStyles(
   backdropProgress: SharedValue<number>,
   sheetProgress: SharedValue<number>,
   dragOffset: SharedValue<number>,
-  sheetHeight: SharedValue<number>,
+  isClosing: SharedValue<boolean>,
 ) {
   const backdropAnimatedStyle = useAnimatedStyle(() => {
     const progress = backdropProgress.get();
@@ -47,16 +48,23 @@ export default function useFilterDropdownAnimatedStyles(
     };
   }, [triggerBounds, viewport]);
 
-  const sheetAnimatedStyle = useAnimatedStyle(() => ({
-    opacity: viewport ? 1 : 0,
-    height:
-      sheetHeight.get() > 0
-        ? Math.max(0, sheetHeight.get() - dragOffset.get())
-        : undefined,
-    transform: [
-      { translateY: (viewport?.height ?? 0) * (1 - sheetProgress.get()) },
-    ],
-  }), [viewport]);
+  const sheetAnimatedStyle = useAnimatedStyle(
+    () => ({
+      opacity: viewport ? 1 : 0,
+      transform: [
+        {
+          translateY:
+            (viewport?.height ?? 0) * (1 - sheetProgress.get()) +
+            dragOffset.get(),
+        },
+      ],
+    }),
+    [viewport],
+  );
+  const sheetAnimatedProps = useAnimatedProps(() => {
+    const pointerEvents: 'none' | 'auto' = isClosing.get() ? 'none' : 'auto';
+    return { pointerEvents };
+  });
 
-  return { backdropAnimatedStyle, sheetAnimatedStyle };
+  return { backdropAnimatedStyle, sheetAnimatedProps, sheetAnimatedStyle };
 }

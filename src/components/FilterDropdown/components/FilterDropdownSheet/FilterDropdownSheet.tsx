@@ -1,9 +1,21 @@
+import { memo } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  type NativeGesture,
+} from 'react-native-gesture-handler';
+import {
+  useAnimatedScrollHandler,
+  type SharedValue,
+} from 'react-native-reanimated';
 import FilterActions from '../FilterActions';
 import FilterSection from '../FilterSection';
 import FilterSettings from '../FilterSettings';
-import { AMENITY_OPTIONS, CONNECTOR_OPTIONS } from '../../constants/filterDropdown.constants';
+import {
+  AMENITY_OPTIONS,
+  CONNECTOR_OPTIONS,
+  FILTER_DROPDOWN_HANDLE_HEIGHT,
+} from '../../constants/filterDropdown.constants';
 import type { FilterDropdownBackgroundVariant } from '../../types/filterDropdown.types';
 
 type FilterDropdownSheetProps = {
@@ -20,10 +32,11 @@ type FilterDropdownSheetProps = {
   onAvailableOnlyChange: (value: boolean) => void;
   onClear: () => void;
   onApply: () => void;
-  dragGesture: PanGesture;
+  scrollGesture: NativeGesture;
+  scrollY: SharedValue<number>;
 };
 
-export default function FilterDropdownSheet({
+function FilterDropdownSheet({
   backgroundVariant,
   fontsLoaded,
   unit,
@@ -37,50 +50,56 @@ export default function FilterDropdownSheet({
   onAvailableOnlyChange,
   onClear,
   onApply,
-  dragGesture,
+  scrollGesture,
+  scrollY,
 }: FilterDropdownSheetProps) {
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.set(event.contentOffset.y);
+  });
+
   return (
     <>
-      <GestureDetector gesture={dragGesture}>
-        {/* // the handleArea should be the thing that should be "pan gesture" and drag down to close the sheet. */}
-        <View style={styles.handleArea}>
-          <View style={styles.handle} />
-        </View>
+      <View style={styles.handleArea}>
+        <View style={styles.handle} />
+      </View>
+      <GestureDetector gesture={scrollGesture}>
+        <ScrollView
+          contentContainerStyle={{
+            paddingHorizontal: unit(16),
+            paddingBottom: unit(8),
+          }}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+        >
+          <FilterSection
+            title="Plug type"
+            options={CONNECTOR_OPTIONS}
+            selectedOptions={selectedConnectors}
+            onToggle={onToggleConnector}
+            variant="connector"
+            fontsLoaded={fontsLoaded}
+            unit={unit}
+          />
+          <FilterSection
+            title="Amenities"
+            options={AMENITY_OPTIONS}
+            selectedOptions={selectedAmenities}
+            onToggle={onToggleAmenity}
+            variant="amenity"
+            fontsLoaded={fontsLoaded}
+            unit={unit}
+          />
+          <FilterSettings
+            openedOnly={openedOnly}
+            availableOnly={availableOnly}
+            onOpenedOnlyChange={onOpenedOnlyChange}
+            onAvailableOnlyChange={onAvailableOnlyChange}
+            fontsLoaded={fontsLoaded}
+            unit={unit}
+          />
+        </ScrollView>
       </GestureDetector>
-      <ScrollView
-        contentContainerStyle={{
-          paddingHorizontal: unit(16),
-          paddingBottom: unit(8),
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        <FilterSection
-          title="Plug type"
-          options={CONNECTOR_OPTIONS}
-          selectedOptions={selectedConnectors}
-          onToggle={onToggleConnector}
-          variant="connector"
-          fontsLoaded={fontsLoaded}
-          unit={unit}
-        />
-        <FilterSection
-          title="Amenities"
-          options={AMENITY_OPTIONS}
-          selectedOptions={selectedAmenities}
-          onToggle={onToggleAmenity}
-          variant="amenity"
-          fontsLoaded={fontsLoaded}
-          unit={unit}
-        />
-        <FilterSettings
-          openedOnly={openedOnly}
-          availableOnly={availableOnly}
-          onOpenedOnlyChange={onOpenedOnlyChange}
-          onAvailableOnlyChange={onAvailableOnlyChange}
-          fontsLoaded={fontsLoaded}
-          unit={unit}
-        />
-      </ScrollView>
       <FilterActions
         fontsLoaded={fontsLoaded}
         unit={unit}
@@ -94,7 +113,7 @@ export default function FilterDropdownSheet({
 
 const styles = StyleSheet.create({
   handleArea: {
-    height: 32,
+    height: FILTER_DROPDOWN_HANDLE_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 4,
@@ -106,3 +125,5 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(50,58,63,0.5)',
   },
 });
+
+export default memo(FilterDropdownSheet);

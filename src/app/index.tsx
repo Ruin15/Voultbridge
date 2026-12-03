@@ -1,5 +1,5 @@
 import type { BlurViewProps } from 'expo-blur';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { HEADER_HORIZONTAL_UNITS } from '../constants/layout.constants';
 import FilterBtn from '../components/buttons/filterBtn/filterBtn';
@@ -40,10 +40,8 @@ export default function Index() {
     (station) => station.id === selectedStationId,
   );
 
-  const handleStationSelection = (stationId: string) => {
-    if (selectedStationId === stationId) {
-      return;
-    }
+  const handleStationSelection = useCallback((stationId: string) => {
+    if (selectedStationId === stationId) return;
 
     if (selectedStationId !== null) {
       setQueuedStationId(stationId);
@@ -52,9 +50,9 @@ export default function Index() {
     }
 
     setSelectedStationId(stationId);
-  };
+  }, [selectedStationId]);
 
-  const handleStationClose = () => {
+  const handleStationClose = useCallback(() => {
     const nextStationId = queuedStationId;
     setQueuedStationId(null);
     setCloseRequestKey(0);
@@ -65,7 +63,15 @@ export default function Index() {
     }
 
     setSelectedStationId(null);
-  };
+  }, [queuedStationId]);
+  const handleOpenFilters = useCallback(
+    (triggerBounds: FilterDropdownTriggerBounds) =>
+      setFilterState({ visible: true, triggerBounds }),
+    [],
+  );
+  const handleFilterClose = useCallback(() => {
+    setFilterState((current) => ({ ...current, visible: false }));
+  }, []);
 
   useEffect(() => registerNavigationBlurTarget(mapBlurTarget), [
     mapBlurTarget,
@@ -112,9 +118,7 @@ export default function Index() {
       
           <FilterBtn
             unit={unit}
-            onPress={(triggerBounds) =>
-              setFilterState({ visible: true, triggerBounds })
-            }
+            onPress={handleOpenFilters}
           />
         </View>
 
@@ -138,9 +142,7 @@ export default function Index() {
           triggerBounds={filterState.triggerBounds}
           fontsLoaded={fontsLoaded}
           unit={unit}
-          onClose={() =>
-            setFilterState((current) => ({ ...current, visible: false }))
-          }
+          onClose={handleFilterClose}
           blurTarget={mapBlurTarget}
         />
 

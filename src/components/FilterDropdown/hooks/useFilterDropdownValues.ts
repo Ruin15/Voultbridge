@@ -39,10 +39,6 @@ export default function useFilterDropdownValues(
     wasVisible.current = visible;
   }, [currentAppliedValues, visible]);
 
-  const discardChanges = useCallback(() => {
-    setDraftValues(copyFilterValues(currentAppliedValues));
-  }, [currentAppliedValues]);
-
   const toggleOption = useCallback(
     (optionId: string, key: FilterOptionKey) => {
       setDraftValues((current) => {
@@ -60,9 +56,9 @@ export default function useFilterDropdownValues(
 
   const applyChanges = useCallback(() => {
     const values = copyFilterValues(draftValues);
-    setInternalAppliedValues(values);
+    if (appliedValues === undefined) setInternalAppliedValues(values);
     onApply?.(copyFilterValues(values));
-  }, [draftValues, onApply]);
+  }, [appliedValues, draftValues, onApply]);
 
   const clearAll = useCallback(() => {
     setDraftValues(copyFilterValues(EMPTY_FILTER_VALUES));
@@ -81,7 +77,6 @@ export default function useFilterDropdownValues(
     toggleOption,
     applyChanges,
     clearAll,
-    discardChanges,
     setOpenedOnly,
     setAvailableOnly,
   };

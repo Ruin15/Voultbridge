@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur';
-import { useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import {
   Modal,
   Pressable,
@@ -7,6 +7,10 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import FilterDropdownSheet from './components/FilterDropdownSheet';
 import styles from './constants/filterDropdown.styles';
@@ -15,7 +19,7 @@ import useFilterDropdownMotion from './hooks/useFilterDropdownMotion';
 import useFilterDropdownViewport from './hooks/useFilterDropdownViewport';
 import type { FilterDropdownProps } from './types/filterDropdown.types';
 
-export default function FilterDropdown({
+function FilterDropdown({
   visible,
   triggerBounds,
   fontsLoaded,
@@ -34,90 +38,103 @@ export default function FilterDropdown({
     appliedValues,
     onApply,
   );
-  const { discardChanges } = filterValues;
-  const handleClose = useCallback(() => {
-    discardChanges();
-    onClose();
-  }, [discardChanges, onClose]);
+  const {
+    applyChanges,
+    clearAll,
+    draftValues,
+    setAvailableOnly,
+    setOpenedOnly,
+    toggleOption,
+  } = filterValues;
   const motion = useFilterDropdownMotion(
     visible,
     triggerBounds,
     viewport,
-    handleClose,
+    onClose,
   );
+  const { requestClose } = motion;
 
-  const applyFilters = () => {
-    filterValues.applyChanges();
-    motion.requestClose();
-  };
+  const toggleConnector = useCallback((id: string) => {
+    toggleOption(id, 'selectedConnectors');
+  }, [toggleOption]);
+  const toggleAmenity = useCallback((id: string) => {
+    toggleOption(id, 'selectedAmenities');
+  }, [toggleOption]);
+  const applyFilters = useCallback(() => {
+    applyChanges();
+    requestClose();
+  }, [applyChanges, requestClose]);
 
   return (
     <Modal
       animationType="none"
-      onRequestClose={motion.requestClose}
+      onRequestClose={requestClose}
       onShow={measureViewport}
       statusBarTranslucent
       transparent
       visible={motion.isMounted}
     >
-      <View
-        ref={viewportRef}
-        onLayout={measureViewport}
-        style={styles.overlay}
-      >
-        <Animated.View
-          pointerEvents="none"
-          style={[styles.backdrop, motion.backdropAnimatedStyle]}
+      <GestureHandlerRootView style={styles.gestureRoot}>
+        <View
+          ref={viewportRef}
+          onLayout={measureViewport}
+          style={styles.overlay}
         >
-          <BlurView
-            blurMethod="dimezisBlurViewSdk31Plus"
-            blurTarget={blurTarget}
-            intensity={40}
-            tint="dark"
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.backdrop, motion.backdropAnimatedStyle]}
+          >
+            <BlurView
+              blurMethod="dimezisBlurViewSdk31Plus"
+              blurTarget={blurTarget}
+              intensity={40}
+              tint="dark"
+              style={StyleSheet.absoluteFill}
+            />
+            <View style={[StyleSheet.absoluteFill, styles.backdropTint]} />
+          </Animated.View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close filters"
+            onPress={requestClose}
             style={StyleSheet.absoluteFill}
           />
-          <View style={[StyleSheet.absoluteFill, styles.backdropTint]} />
-        </Animated.View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close filters"
-          onPress={motion.requestClose}
-          style={StyleSheet.absoluteFill}
-        />
-        <Animated.View
-          pointerEvents={motion.isClosing ? 'none' : 'auto'}
-          style={[
-            styles.sheet,
-            backgroundVariant === 'solid' && styles.solidSheet,
-            { maxHeight: Math.min(unit(615), viewport?.height ?? height) },
-            motion.sheetAnimatedStyle,
-          ]}
-          onLayout={(event) =>
-            motion.setSheetHeight(event.nativeEvent.layout.height)
-          }
-        >
-          <FilterDropdownSheet
-            backgroundVariant={backgroundVariant}
-            fontsLoaded={fontsLoaded}
-            unit={unit}
-            selectedConnectors={filterValues.draftValues.selectedConnectors}
-            selectedAmenities={filterValues.draftValues.selectedAmenities}
-            openedOnly={filterValues.draftValues.openedOnly}
-            availableOnly={filterValues.draftValues.availableOnly}
-            onToggleConnector={(id) =>
-              filterValues.toggleOption(id, 'selectedConnectors')
-            }
-            onToggleAmenity={(id) =>
-              filterValues.toggleOption(id, 'selectedAmenities')
-            }
-            onOpenedOnlyChange={filterValues.setOpenedOnly}
-            onAvailableOnlyChange={filterValues.setAvailableOnly}
-            onClear={filterValues.clearAll}
-            onApply={applyFilters}
-            dragGesture={motion.dragGesture}
-          />
-        </Animated.View>
-      </View>
+          <GestureDetector gesture={motion.dragGesture}>
+            <Animated.View
+              animatedProps={motion.sheetAnimatedProps}
+              style={[
+                styles.sheet,
+                backgroundVariant === 'solid' && styles.solidSheet,
+                { maxHeight: Math.min(unit(615), viewport?.height ?? height) },
+                motion.sheetAnimatedStyle,
+              ]}
+              onLayout={(event) =>
+                motion.setSheetHeight(event.nativeEvent.layout.height)
+              }
+            >
+              <FilterDropdownSheet
+                backgroundVariant={backgroundVariant}
+                fontsLoaded={fontsLoaded}
+                unit={unit}
+                selectedConnectors={draftValues.selectedConnectors}
+                selectedAmenities={draftValues.selectedAmenities}
+                openedOnly={draftValues.openedOnly}
+                availableOnly={draftValues.availableOnly}
+                onToggleConnector={toggleConnector}
+                onToggleAmenity={toggleAmenity}
+                onOpenedOnlyChange={setOpenedOnly}
+                onAvailableOnlyChange={setAvailableOnly}
+                onClear={clearAll}
+                onApply={applyFilters}
+                scrollGesture={motion.scrollGesture}
+                scrollY={motion.scrollY}
+              />
+            </Animated.View>
+          </GestureDetector>
+        </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
+
+export default memo(FilterDropdown);

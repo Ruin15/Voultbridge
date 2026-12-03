@@ -35,6 +35,9 @@ export default function SearchStationScreen() {
     visible: boolean;
     triggerBounds: FilterDropdownTriggerBounds | null;
   }>({ visible: false, triggerBounds: null });
+  const handleFilterClose = useCallback(() => {
+    setFilterState((current) => ({ ...current, visible: false }));
+  }, []);
   const { data, isLoading, error, refetch } = useSearchStations(query, filters);
   const headerHeight =
     measuredHeaderHeight || unit(SEARCH_STATION_LAYOUT.headerHeight);
@@ -138,9 +141,7 @@ export default function SearchStationScreen() {
         fontsLoaded={fontsLoaded}
         unit={unit}
         appliedValues={filters}
-        onClose={() =>
-          setFilterState((current) => ({ ...current, visible: false }))
-        }
+        onClose={handleFilterClose}
         onApply={setFilters}
         backgroundVariant="solid"
         blurTarget={searchBlurTarget}

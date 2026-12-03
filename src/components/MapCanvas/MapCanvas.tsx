@@ -1,4 +1,5 @@
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
+import { memo } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image, StyleSheet } from 'react-native';
 import { MOCK_STATIONS } from '../../constants/station.constants';
@@ -11,7 +12,7 @@ type MapCanvasProps = {
   onStationPress: (stationId: string) => void;
 };
 
-export default function MapCanvas({
+function MapCanvas({
   blurTarget,
   selectedStationId,
   unit,
@@ -60,3 +61,5 @@ export default function MapCanvas({
     </BlurTargetView>
   );
 }
+
+export default memo(MapCanvas);

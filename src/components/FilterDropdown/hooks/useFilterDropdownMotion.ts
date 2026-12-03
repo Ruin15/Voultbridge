@@ -9,13 +9,14 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 import useFilterDropdownDrag from './useFilterDropdownDrag';
 import useFilterDropdownAnimatedStyles from './useFilterDropdownAnimatedStyles';
+import {
+  BACKDROP_OPEN_DURATION_MS,
+  MOTION_DURATION_MS,
+} from '../constants/filterDropdown.constants';
 import type {
   FilterDropdownTriggerBounds,
   FilterDropdownViewportBounds,
 } from '../types/filterDropdown.types';
-
-const MOTION_DURATION_MS = 360;
-const BACKDROP_OPEN_DURATION_MS = 300;
 
 export default function useFilterDropdownMotion(
   visible: boolean,
@@ -24,19 +25,24 @@ export default function useFilterDropdownMotion(
   onClose: () => void,
 ) {
   const reducedMotion = useReducedMotion();
-  const [isClosing, setIsClosing] = useState(false);
+  const [isMounted, setIsMounted] = useState(visible);
   const backdropProgress = useSharedValue(0);
   const sheetProgress = useSharedValue(0);
   const dragOffset = useSharedValue(0);
   const sheetHeight = useSharedValue(0);
-  const { backdropAnimatedStyle, sheetAnimatedStyle } =
+  const isClosing = useSharedValue(false);
+  const {
+    backdropAnimatedStyle,
+    sheetAnimatedProps,
+    sheetAnimatedStyle,
+  } =
     useFilterDropdownAnimatedStyles(
       triggerBounds,
       viewport,
       backdropProgress,
       sheetProgress,
       dragOffset,
-      sheetHeight,
+      isClosing,
     );
   const previousVisible = useRef(false);
   const mounted = useRef(false);
@@ -44,7 +50,6 @@ export default function useFilterDropdownMotion(
   const closing = useRef(false);
   const closeSequence = useRef(0);
   const finishedAnimations = useRef(0);
-  const notifyOnClose = useRef(false);
   const onCloseRef = useRef(onClose);
 
   useEffect(() => {
@@ -59,28 +64,22 @@ export default function useFilterDropdownMotion(
     closing.current = false;
     mounted.current = false;
     previousVisible.current = false;
-    cancelAnimation(dragOffset);
-    dragOffset.set(0);
-    setIsClosing(false);
-    if (notifyOnClose.current) onCloseRef.current();
-  }, [dragOffset]);
+    setIsMounted(false);
+    onCloseRef.current();
+  }, []);
 
-  const animateClose = useCallback((notifyParent: boolean) => {
-    if (!mounted.current || closing.current) {
-      if (!notifyParent) notifyOnClose.current = false;
-      return;
-    }
+  const animateClose = useCallback((requestedDuration = MOTION_DURATION_MS) => {
+    if (!mounted.current || closing.current) return;
 
     opening.current = false;
     closing.current = true;
+    isClosing.set(true);
     cancelAnimation(dragOffset);
     cancelAnimation(backdropProgress);
     cancelAnimation(sheetProgress);
-    notifyOnClose.current = notifyParent;
     finishedAnimations.current = 0;
-    setIsClosing(true);
     const sequence = ++closeSequence.current;
-    const duration = reducedMotion ? 0 : MOTION_DURATION_MS;
+    const duration = reducedMotion ? 0 : requestedDuration;
     const onAnimationFinish = (finished?: boolean) => {
       'worklet';
       if (finished) scheduleOnRN(finishClose, sequence);
@@ -99,6 +98,7 @@ export default function useFilterDropdownMotion(
     backdropProgress,
     dragOffset,
     finishClose,
+    isClosing,
     reducedMotion,
     sheetHeight,
     sheetProgress,
@@ -115,14 +115,31 @@ export default function useFilterDropdownMotion(
     closing.current = false;
     opening.current = true;
     mounted.current = true;
-    notifyOnClose.current = false;
+    setIsMounted(true);
+    isClosing.set(false);
     cancelAnimation(backdropProgress);
     cancelAnimation(sheetProgress);
     cancelAnimation(dragOffset);
     backdropProgress.set(0);
     sheetProgress.set(0);
     dragOffset.set(0);
-  }, [backdropProgress, dragOffset, sheetProgress, triggerBounds, visible]);
+  }, [
+    backdropProgress,
+    dragOffset,
+    isClosing,
+    sheetProgress,
+    triggerBounds,
+    visible,
+  ]);
+
+  useEffect(() => {
+    if (visible || closing.current || !mounted.current) return;
+    mounted.current = false;
+    previousVisible.current = false;
+    opening.current = false;
+    closeSequence.current += 1;
+    setIsMounted(false);
+  }, [visible]);
 
   useEffect(() => {
     if (!visible || !mounted.current || !opening.current || !viewport) return;
@@ -143,28 +160,31 @@ export default function useFilterDropdownMotion(
   }, [backdropProgress, reducedMotion, sheetProgress, viewport, visible]);
 
   const closeFromGesture = useCallback(
-    () => animateClose(true),
+    (duration: number) => animateClose(duration),
     [animateClose],
   );
-  const dragGesture = useFilterDropdownDrag(
+  const drag = useFilterDropdownDrag(
     dragOffset,
     sheetHeight,
     closeFromGesture,
+    reducedMotion,
   );
   const setSheetHeight = useCallback(
-    (height: number) => {
-      if (dragOffset.get() === 0) sheetHeight.set(height);
-    },
-    [dragOffset, sheetHeight],
+    (height: number) => sheetHeight.set(height),
+    [sheetHeight],
+  );
+  const requestClose = useCallback(
+    () => animateClose(),
+    [animateClose],
   );
 
   return {
-    isMounted: visible || isClosing,
-    isClosing,
-    requestClose: () => animateClose(true),
-    dragGesture,
+    isMounted: visible || isMounted,
+    requestClose,
+    ...drag,
     setSheetHeight,
     backdropAnimatedStyle,
+    sheetAnimatedProps,
     sheetAnimatedStyle,
   };
 }
