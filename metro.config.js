@@ -15,4 +15,21 @@ config.resolver = {
   sourceExts: [...resolver.sourceExts, 'svg'],
 };
 
-module.exports = withNativewind(config, { inlineRem: 16 });
+const nativewindConfig = withNativewind(config, { inlineRem: 16 });
+
+const previousResolve = nativewindConfig.resolver.resolveRequest;
+const fromExpoAsset = /[\\/]node_modules[\\/]expo-asset[\\/]/;
+
+nativewindConfig.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (
+    moduleName === 'react-native' &&
+    platform !== 'web' &&
+    fromExpoAsset.test(context.originModulePath)
+  ) {
+    return context.resolveRequest(context, moduleName, platform);
+  }
+  const resolve = previousResolve ?? context.resolveRequest;
+  return resolve(context, moduleName, platform);
+};
+
+module.exports = nativewindConfig;

@@ -16,3 +16,13 @@ export function entranceProgress(
   const progress = (viewportHeight - itemTop) / itemHeight;
   return clamp(progress, 0, 1);
 }
+
+export function exitProgress(
+  scrollY: number,
+  index: number,
+  itemHeight: number
+): number {
+  'worklet';
+  const itemBottom = (index + 1) * itemHeight - scrollY;
+  return clamp(itemBottom / itemHeight, 0, 1);
+}

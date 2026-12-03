@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { SEARCH_STATION_COLORS } from '../../constants/searchStation.constants';
 
@@ -40,7 +41,7 @@ export default function SearchEmptyState({
         <Text
           style={{
             color: SEARCH_STATION_COLORS.mutedText,
-            fontFamily: fontsLoaded ? 'Poppins_400Regular' : undefined,
+            fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined,
             fontSize: unit(14),
             textAlign: 'center',
           }}
@@ -53,7 +54,7 @@ export default function SearchEmptyState({
           <Text
             style={{
               color: SEARCH_STATION_COLORS.accent,
-              fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+              fontFamily: fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined,
               fontSize: unit(14),
             }}
           >

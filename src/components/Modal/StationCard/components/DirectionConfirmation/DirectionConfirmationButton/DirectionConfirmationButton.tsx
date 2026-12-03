@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View } from 'react-native';
 
@@ -20,7 +21,7 @@ export default function DirectionConfirmationButton({
   unit,
   onPress,
 }: DirectionConfirmationButtonProps) {
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const actionFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
   const buttonStyle = {
     minHeight: unit(50),
     paddingVertical: unit(14),
@@ -50,7 +51,7 @@ export default function DirectionConfirmationButton({
           <ButtonLabel
             label={label}
             color="#ffffff"
-            font={semiboldFont}
+            font={actionFont}
             unit={unit}
           />
         </LinearGradient>
@@ -59,7 +60,7 @@ export default function DirectionConfirmationButton({
           <ButtonLabel
             label={label}
             color="rgba(50,58,63,0.5)"
-            font={semiboldFont}
+            font={actionFont}
             unit={unit}
           />
         </View>

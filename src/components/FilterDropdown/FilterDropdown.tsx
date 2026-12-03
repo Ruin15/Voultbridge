@@ -1,154 +1,140 @@
-import { useState } from 'react';
+import { BlurView } from 'expo-blur';
+import { memo, useCallback } from 'react';
 import {
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AMENITY_OPTIONS, CONNECTOR_OPTIONS } from './constants/filterDropdown.constants';
-import FilterActions from './components/FilterActions';
-import FilterSection from './components/FilterSection';
-import FilterSettings from './components/FilterSettings';
+import {
+  GestureDetector,
+  GestureHandlerRootView,
+} from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
+import FilterDropdownSheet from './components/FilterDropdownSheet';
+import styles from './constants/filterDropdown.styles';
+import useFilterDropdownValues from './hooks/useFilterDropdownValues';
+import useFilterDropdownMotion from './hooks/useFilterDropdownMotion';
+import useFilterDropdownViewport from './hooks/useFilterDropdownViewport';
 import type { FilterDropdownProps } from './types/filterDropdown.types';
 
-export default function FilterDropdown({
+function FilterDropdown({
   visible,
+  triggerBounds,
   fontsLoaded,
   unit,
   onClose,
+  appliedValues,
   onApply,
+  backgroundVariant = 'glass',
+  blurTarget,
 }: FilterDropdownProps) {
   const { height } = useWindowDimensions();
-  const [selectedConnectors, setSelectedConnectors] = useState<string[]>([]);
-  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
-  const [openedOnly, setOpenedOnly] = useState(false);
-  const [availableOnly, setAvailableOnly] = useState(false);
+  const { viewport, viewportRef, measureViewport } =
+    useFilterDropdownViewport(triggerBounds);
+  const filterValues = useFilterDropdownValues(
+    visible,
+    appliedValues,
+    onApply,
+  );
+  const {
+    applyChanges,
+    clearAll,
+    draftValues,
+    setAvailableOnly,
+    setOpenedOnly,
+    toggleOption,
+  } = filterValues;
+  const motion = useFilterDropdownMotion(
+    visible,
+    triggerBounds,
+    viewport,
+    onClose,
+  );
+  const { requestClose } = motion;
 
-  const toggleOption = (
-    optionId: string,
-    setSelectedOptions: (update: (current: string[]) => string[]) => void,
-  ) => {
-    setSelectedOptions((current) =>
-      current.includes(optionId)
-        ? current.filter((value) => value !== optionId)
-        : [...current, optionId],
-    );
-  };
-
-  const clearAll = () => {
-    setSelectedConnectors([]);
-    setSelectedAmenities([]);
-    setOpenedOnly(false);
-    setAvailableOnly(false);
-  };
-
-  const applyFilters = () => {
-    onApply?.({
-      selectedConnectors: [...selectedConnectors],
-      selectedAmenities: [...selectedAmenities],
-      openedOnly,
-      availableOnly,
-    });
-    onClose();
-  };
+  const toggleConnector = useCallback((id: string) => {
+    toggleOption(id, 'selectedConnectors');
+  }, [toggleOption]);
+  const toggleAmenity = useCallback((id: string) => {
+    toggleOption(id, 'selectedAmenities');
+  }, [toggleOption]);
+  const applyFilters = useCallback(() => {
+    applyChanges();
+    requestClose();
+  }, [applyChanges, requestClose]);
 
   return (
     <Modal
-      animationType="slide"
-      onRequestClose={onClose}
+      animationType="none"
+      onRequestClose={requestClose}
+      onShow={measureViewport}
       statusBarTranslucent
       transparent
-      visible={visible}
+      visible={motion.isMounted}
     >
-      <View style={styles.overlay}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Close filters"
-          onPress={onClose}
-          style={StyleSheet.absoluteFill}
-        />
+      <GestureHandlerRootView style={styles.gestureRoot}>
         <View
-          style={[
-            styles.sheet,
-            { maxHeight: Math.min(unit(615), height) },
-          ]}
+          ref={viewportRef}
+          onLayout={measureViewport}
+          style={styles.overlay}
         >
-          <View style={styles.handleArea}>
-            <View style={styles.handle} />
-          </View>
-          <ScrollView
-            contentContainerStyle={{
-              paddingHorizontal: unit(16),
-              paddingBottom: unit(8),
-            }}
-            showsVerticalScrollIndicator={false}
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.backdrop, motion.backdropAnimatedStyle]}
           >
-            <FilterSection
-              title="Plug type"
-              options={CONNECTOR_OPTIONS}
-              selectedOptions={selectedConnectors}
-              onToggle={(optionId) => toggleOption(optionId, setSelectedConnectors)}
-              variant="connector"
-              fontsLoaded={fontsLoaded}
-              unit={unit}
+            <BlurView
+              blurMethod="dimezisBlurViewSdk31Plus"
+              blurTarget={blurTarget}
+              intensity={40}
+              tint="dark"
+              style={StyleSheet.absoluteFill}
             />
-            <FilterSection
-              title="Amenities"
-              options={AMENITY_OPTIONS}
-              selectedOptions={selectedAmenities}
-              onToggle={(optionId) => toggleOption(optionId, setSelectedAmenities)}
-              variant="amenity"
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-            />
-            <FilterSettings
-              openedOnly={openedOnly}
-              availableOnly={availableOnly}
-              onOpenedOnlyChange={setOpenedOnly}
-              onAvailableOnlyChange={setAvailableOnly}
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-            />
-          </ScrollView>
-          <FilterActions
-            fontsLoaded={fontsLoaded}
-            unit={unit}
-            onClear={clearAll}
-            onApply={applyFilters}
+            <View style={[StyleSheet.absoluteFill, styles.backdropTint]} />
+          </Animated.View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close filters"
+            onPress={requestClose}
+            style={StyleSheet.absoluteFill}
           />
+          <GestureDetector gesture={motion.dragGesture}>
+            <Animated.View
+              animatedProps={motion.sheetAnimatedProps}
+              style={[
+                styles.sheet,
+                backgroundVariant === 'solid' && styles.solidSheet,
+                { maxHeight: Math.min(unit(615), viewport?.height ?? height) },
+                motion.sheetAnimatedStyle,
+              ]}
+              onLayout={(event) =>
+                motion.setSheetHeight(event.nativeEvent.layout.height)
+              }
+            >
+              <FilterDropdownSheet
+                backgroundVariant={backgroundVariant}
+                fontsLoaded={fontsLoaded}
+                unit={unit}
+                selectedConnectors={draftValues.selectedConnectors}
+                selectedAmenities={draftValues.selectedAmenities}
+                openedOnly={draftValues.openedOnly}
+                availableOnly={draftValues.availableOnly}
+                onToggleConnector={toggleConnector}
+                onToggleAmenity={toggleAmenity}
+                onOpenedOnlyChange={setOpenedOnly}
+                onAvailableOnlyChange={setAvailableOnly}
+                onClear={clearAll}
+                onApply={applyFilters}
+                scrollGesture={motion.scrollGesture}
+                scrollY={motion.scrollY}
+              />
+            </Animated.View>
+          </GestureDetector>
         </View>
-      </View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.28)',
-  },
-  sheet: {
-    overflow: 'hidden',
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#ffffff',
-    backgroundColor: 'rgba(255,255,255,0.72)',
-  },
-  handleArea: {
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: 4,
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 100,
-    backgroundColor: 'rgba(50,58,63,0.5)',
-  },
-});
+export default memo(FilterDropdown);

@@ -1,8 +1,10 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, Text, View } from 'react-native';
 
 type StationCardActionsProps = {
   disabledReason: 'maintenance' | 'unavailable' | null;
+  expanded: boolean;
   fontsLoaded: boolean;
   unit: (value: number) => number;
   onStartCharging: () => void;
@@ -11,12 +13,13 @@ type StationCardActionsProps = {
 
 export default function StationCardActions({
   disabledReason,
+  expanded,
   fontsLoaded,
   unit,
   onStartCharging,
   onDirections,
 }: StationCardActionsProps) {
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const actionFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
   const disabled = disabledReason !== null;
 
   return (
@@ -57,8 +60,8 @@ export default function StationCardActions({
           <Text
             style={{
               color: '#ffffff',
-              fontFamily: semiboldFont,
-              fontSize: unit(14),
+              fontFamily: actionFont,
+              fontSize: unit(expanded ? 12 : 14),
               lineHeight: unit(20),
               letterSpacing: unit(1),
               textAlign: 'center',
@@ -87,8 +90,8 @@ export default function StationCardActions({
         <Text
           style={{
             color: '#0076b8',
-            fontFamily: semiboldFont,
-            fontSize: unit(14),
+            fontFamily: actionFont,
+            fontSize: unit(expanded ? 12 : 14),
             lineHeight: unit(20),
             letterSpacing: unit(1),
             textAlign: 'center',

@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Pressable, Text, View } from 'react-native';
 import type { FilterSectionProps } from '../../types/filterDropdown.types';
 
@@ -17,7 +18,7 @@ export default function FilterSection({
       <Text
         style={{
           color: '#323a3f',
-          fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
           fontSize: unit(14),
           lineHeight: unit(20),
           letterSpacing: unit(1),
@@ -66,7 +67,7 @@ export default function FilterSection({
               <Text
                 style={{
                   color: selected ? '#0178cf' : '#323a3f',
-                  fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+                  fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
                   fontSize: unit(isConnectorSection ? 10 : 12),
                   lineHeight: unit(isConnectorSection ? 15 : 20),
                   textAlign: isConnectorSection ? 'center' : 'left',

@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text } from 'react-native';
 import {
   STATION_DETAILS_COLORS,
@@ -19,7 +20,7 @@ export default function StationDetailsSectionHeading({
     <Text
       style={{
         color: STATION_DETAILS_COLORS.mutedText,
-        fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+        fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
         fontSize: unit(STATION_DETAILS_LAYOUT.sectionHeadingFontSize),
         lineHeight: unit(STATION_DETAILS_LAYOUT.sectionHeadingLineHeight),
       }}

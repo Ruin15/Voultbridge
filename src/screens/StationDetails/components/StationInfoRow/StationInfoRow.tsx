@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { MapPin } from 'lucide-react-native';
 import { Text, View } from 'react-native';
 import {
@@ -73,7 +74,7 @@ function infoValueStyle(
   return {
     flexShrink: 1,
     color: STATION_DETAILS_COLORS.infoText,
-    fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+    fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
     fontSize: unit(STATION_DETAILS_LAYOUT.infoValueFontSize),
     lineHeight: unit(STATION_DETAILS_LAYOUT.infoValueLineHeight),
   };

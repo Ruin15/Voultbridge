@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text, View } from 'react-native';
 import {
   AVAILABILITY_BADGE_COLORS,
@@ -16,6 +17,7 @@ type ChargerStatusBadgeProps = {
   fontsLoaded: boolean;
   unit: (value: number) => number;
   size?: number;
+  displayCount?: boolean;
 };
 
 export default function ChargerStatusBadge({
@@ -25,8 +27,12 @@ export default function ChargerStatusBadge({
   fontsLoaded,
   unit,
   size = 10,
+  displayCount = false,
 }: ChargerStatusBadgeProps) {
   const scale = size / 10;
+  const availabilityParts = displayCount
+    ? label.match(/^(\S+)\s+(available)$/i)
+    : null;
 
   return (
     <View
@@ -49,12 +55,31 @@ export default function ChargerStatusBadge({
         style={{
           flexShrink: 1,
           color: AVAILABILITY_BADGE_TEXT_COLORS[tone],
-          fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+          fontFamily: fontsLoaded
+            ? availabilityParts
+              ? FONT_FAMILIES.primaryDisplay
+              : FONT_FAMILIES.secondaryMedium
+            : undefined,
           fontSize: unit(size),
           lineHeight: unit(size * 1.5),
         }}
       >
-        {label}
+        {availabilityParts ? (
+          <>
+            <Text>{availabilityParts[1]} </Text>
+            <Text
+              style={{
+                fontFamily: fontsLoaded
+                  ? FONT_FAMILIES.secondarySemibold
+                  : undefined,
+              }}
+            >
+              {availabilityParts[2]}
+            </Text>
+          </>
+        ) : (
+          label
+        )}
       </Text>
     </View>
   );

@@ -1,2 +1,5 @@
 export { default } from './FilterDropdown';
-export type { FilterDropdownValues } from './types/filterDropdown.types';
+export type {
+  FilterDropdownTriggerBounds,
+  FilterDropdownValues,
+} from './types/filterDropdown.types';

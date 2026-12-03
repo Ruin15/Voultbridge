@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import {
@@ -51,8 +52,9 @@ export default function StationDetailsHeader({
           flex: 1,
           flexShrink: 1,
           color: STATION_DETAILS_COLORS.text,
-          fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
           fontSize: unit(STATION_DETAILS_LAYOUT.titleFontSize),
+          lineHeight: unit(20),
           letterSpacing: unit(STATION_DETAILS_LAYOUT.titleLetterSpacing),
           textAlign: 'center',
           textTransform: 'uppercase',

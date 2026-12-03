@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 type ChargerSpecColumnProps = {
   label: string;
   value: string;
+  labelFont: string | undefined;
   font: string | undefined;
   unit: (value: number) => number;
 };
@@ -10,6 +11,7 @@ type ChargerSpecColumnProps = {
 export default function ChargerSpecColumn({
   label,
   value,
+  labelFont,
   font,
   unit,
 }: ChargerSpecColumnProps) {
@@ -19,8 +21,9 @@ export default function ChargerSpecColumn({
         numberOfLines={1}
         style={{
           color: '#42494d',
+          fontFamily: labelFont,
           fontSize: unit(8),
-          lineHeight: unit(11),
+          lineHeight: unit(15),
         }}
       >
         {label}
@@ -31,8 +34,8 @@ export default function ChargerSpecColumn({
           marginTop: unit(3),
           color: '#164e73',
           fontFamily: font,
-          fontSize: unit(13),
-          lineHeight: unit(17),
+          fontSize: unit(14),
+          lineHeight: unit(20),
         }}
       >
         {value}

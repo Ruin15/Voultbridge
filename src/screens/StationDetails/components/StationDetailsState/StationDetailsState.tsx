@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Pressable, Text, View } from 'react-native';
 import {
   STATION_DETAILS_COLORS,
@@ -36,7 +37,7 @@ export default function StationDetailsState({
       <Text
         style={{
           color: STATION_DETAILS_COLORS.text,
-          fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined,
           fontSize: unit(STATION_DETAILS_LAYOUT.titleFontSize),
           textAlign: 'center',
         }}
@@ -50,7 +51,7 @@ export default function StationDetailsState({
           <Text
             style={{
               color: STATION_DETAILS_COLORS.mutedText,
-              fontFamily: fontsLoaded ? 'Poppins_400Regular' : undefined,
+              fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined,
               fontSize: unit(STATION_DETAILS_LAYOUT.bodyFontSize),
               textAlign: 'center',
             }}
@@ -68,7 +69,7 @@ export default function StationDetailsState({
             <Text
               style={{
                 color: STATION_DETAILS_COLORS.accent,
-                fontFamily: fontsLoaded ? 'Poppins_600SemiBold' : undefined,
+                fontFamily: fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined,
                 fontSize: unit(STATION_DETAILS_LAYOUT.bodyFontSize),
               }}
             >

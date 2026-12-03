@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text } from 'react-native';
 
 type VehicleConnectorProps = {
@@ -12,7 +13,7 @@ export default function VehicleConnector({
   unit,
   fontsLoaded,
 }: VehicleConnectorProps) {
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const displayFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
 
   return (
     <Text
@@ -20,9 +21,9 @@ export default function VehicleConnector({
       style={{
         color: '#323A3F',
         opacity: 0.5,
-        fontFamily: semiboldFont,
-        fontSize: unit(14),
-        lineHeight: unit(18),
+        fontFamily: displayFont,
+        fontSize: unit(12),
+        lineHeight: unit(15),
       }}
     >
       {connector}

@@ -1,5 +1,7 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Car } from 'lucide-react-native';
+import { useCallback } from 'react';
 import {
   Pressable,
   Text,
@@ -34,7 +36,8 @@ type VehicleRowProps = {
   itemWidth: number;
   index: number;
   onSelect: (vehicleId: string) => void;
-  onCheckFinish?: () => void;
+  activationGeneration: number;
+  onCheckFinish?: (generation: number) => void;
   onLayout?: (event: LayoutChangeEvent) => void;
 };
 
@@ -50,6 +53,7 @@ export default function VehicleRow({
   itemWidth,
   index,
   onSelect,
+  activationGeneration,
   onCheckFinish,
   onLayout,
 }: VehicleRowProps) {
@@ -61,13 +65,14 @@ export default function VehicleRow({
     viewportHeight,
     itemWidth,
     enabled: !reducedMotion,
+    exitAtTop: true,
   });
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const labelFont = fontsLoaded
-    ? isSelected
-      ? 'Poppins_700Bold'
-      : 'Poppins_500Medium' 
-    : undefined;
+  const handleCheckFinish = useCallback(
+    () => onCheckFinish?.(activationGeneration),
+    [activationGeneration, onCheckFinish]
+  );
+  const labelFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
+  const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
 
   return (
     <Animated.View style={entranceAnimatedStyle}>
@@ -116,7 +121,7 @@ export default function VehicleRow({
                 : VEHICLE_MENU_COLORS.textPrimary,
               fontFamily: labelFont,
               fontSize: unit(14),
-              lineHeight: unit(18),
+              lineHeight: unit(20),
             }}
           >
             {vehicle.name}
@@ -130,9 +135,9 @@ export default function VehicleRow({
               style={{
                 marginTop: unit(2),
                 color: VEHICLE_MENU_COLORS.textMuted,
-                fontFamily: regularFont,
-                fontSize: unit(11),
-                lineHeight: unit(14),
+                fontFamily: mediumFont,
+                fontSize: unit(12),
+                lineHeight: unit(20),
               }}
             >
               {vehicle.plateNumber}
@@ -148,9 +153,10 @@ export default function VehicleRow({
 
         {isSelected ? (
           <AnimatedCheck
+            key={activationGeneration}
             size={unit(20)}
             animate={isActivating}
-            onFinish={onCheckFinish}
+            onFinish={handleCheckFinish}
           />
         ) : null}
       </Pressable>

@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { Text, View } from 'react-native';
 import { CHARGER_POINT_STATUS_COLORS } from '../../../../../constants/station.constants';
 import type { ChargerPointAvailabilityStatus } from '../../../../../types/station';
@@ -49,7 +50,7 @@ export default function ChargerPointStatus({
         style={{
           flexShrink: 1,
           color: '#323a3f',
-          fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+          fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
           fontSize: unit(8),
           lineHeight: unit(15),
           textTransform: 'uppercase',

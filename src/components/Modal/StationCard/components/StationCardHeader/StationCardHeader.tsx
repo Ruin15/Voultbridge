@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import { MapPin, X } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import type {
@@ -34,8 +35,8 @@ export default function StationCardHeader({
   unit,
   onClose,
 }: StationCardHeaderProps) {
-  const regularFont = fontsLoaded ? 'Poppins_400Regular' : undefined;
-  const semiboldFont = fontsLoaded ? 'Poppins_600SemiBold' : undefined;
+  const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
+  const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
 
   return (
     <>

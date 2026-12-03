@@ -1,3 +1,4 @@
+import { FONT_FAMILIES } from '@/constants/fonts';
 import DirectionConfirmation from '../../../../components/Modal/StationCard/components/DirectionConfirmation';
 import ChargerPointCard from '../../../../components/Modal/StationCard/components/ChargerPointCard';
 import useDirectionConfirmation from '../../../../components/Modal/StationCard/hooks/useDirectionConfirmation';
@@ -97,7 +98,7 @@ export default function StationDetailsContent({
               <Text
                 style={{
                   color: STATION_DETAILS_COLORS.infoText,
-                  fontFamily: fontsLoaded ? 'Poppins_500Medium' : undefined,
+                  fontFamily: fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined,
                   fontSize: unit(STATION_DETAILS_LAYOUT.addressFontSize),
                   lineHeight: unit(STATION_DETAILS_LAYOUT.addressLineHeight),
                   textAlign: 'center',
