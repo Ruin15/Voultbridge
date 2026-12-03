@@ -1,10 +1,10 @@
 import { memo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   GestureDetector,
   type NativeGesture,
 } from 'react-native-gesture-handler';
-import {
+import Animated, {
   useAnimatedScrollHandler,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -63,7 +63,7 @@ function FilterDropdownSheet({
         <View style={styles.handle} />
       </View>
       <GestureDetector gesture={scrollGesture}>
-        <ScrollView
+        <Animated.ScrollView
           contentContainerStyle={{
             paddingHorizontal: unit(16),
             paddingBottom: unit(8),
@@ -98,7 +98,7 @@ function FilterDropdownSheet({
             fontsLoaded={fontsLoaded}
             unit={unit}
           />
-        </ScrollView>
+        </Animated.ScrollView>
       </GestureDetector>
       <FilterActions
         fontsLoaded={fontsLoaded}
