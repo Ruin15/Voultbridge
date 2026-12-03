@@ -163,6 +163,9 @@ export default function StationCard({
               progress={dropdown.progress}
               viewportHeight={cardLayout.scrollViewportHeight}
               onContentSizeChange={setChargerContentHeight}
+              onCollapse={(durationMs) =>
+                dropdown.setExpanded(false, durationMs)
+              }
             />
           ) : null}
 
