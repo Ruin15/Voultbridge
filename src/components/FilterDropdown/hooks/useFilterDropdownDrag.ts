@@ -24,7 +24,9 @@ export default function useFilterDropdownDrag(
       dragOffset.set(0);
     },
     onUpdate: (event) => {
-      dragOffset.set(Math.max(0, event.translationY));
+      dragOffset.set(
+        Math.min(sheetHeight.get(), Math.max(0, event.translationY)),
+      );
     },
     onDeactivate: (event) => {
       const dismissalDistance = sheetHeight.get() * DISMISS_DRAG_HEIGHT_RATIO;

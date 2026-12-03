@@ -42,6 +42,7 @@ export default function FilterDropdownSheet({
   return (
     <>
       <GestureDetector gesture={dragGesture}>
+        {/* // the handleArea should be the thing that should be "pan gesture" and drag down to close the sheet. */}
         <View style={styles.handleArea}>
           <View style={styles.handle} />
         </View>
