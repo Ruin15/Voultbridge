@@ -4,7 +4,6 @@ import { Pressable, Text, View } from 'react-native';
 
 type StationCardActionsProps = {
   disabledReason: 'maintenance' | 'unavailable' | null;
-  expanded: boolean;
   fontsLoaded: boolean;
   unit: (value: number) => number;
   onStartCharging: () => void;
@@ -13,7 +12,6 @@ type StationCardActionsProps = {
 
 export default function StationCardActions({
   disabledReason,
-  expanded,
   fontsLoaded,
   unit,
   onStartCharging,
@@ -61,7 +59,7 @@ export default function StationCardActions({
             style={{
               color: '#ffffff',
               fontFamily: actionFont,
-              fontSize: unit(expanded ? 12 : 14),
+              fontSize: unit(12),
               lineHeight: unit(20),
               letterSpacing: unit(1),
               textAlign: 'center',
@@ -91,7 +89,7 @@ export default function StationCardActions({
           style={{
             color: '#0076b8',
             fontFamily: actionFont,
-            fontSize: unit(expanded ? 12 : 14),
+            fontSize: unit(12),
             lineHeight: unit(20),
             letterSpacing: unit(1),
             textAlign: 'center',

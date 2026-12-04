@@ -176,7 +176,6 @@ export default function StationCard({
           >
             <StationCardActions
               disabledReason={disabledReason}
-              expanded={dropdown.isOpen}
               fontsLoaded={fontsLoaded}
               unit={unit}
               onStartCharging={onStartCharging}
