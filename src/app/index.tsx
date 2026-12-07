@@ -17,6 +17,7 @@ import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
 import { MOCK_STATIONS } from '../constants/station.constants';
 import { useFontsContext } from '../context/FontsContext';
 import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
+import TerrainMap from '@/components/ui/terrain-map/TerrainMap.native';
 
 
 export default function Index() {
@@ -82,12 +83,13 @@ export default function Index() {
   return (
     <TabScreen>
       <View className="bg-[#f5f5f5]" style={{ flex: 1, overflow: 'hidden' }}>
-        <MapCanvas
+        {/* <MapCanvas
           blurTarget={mapBlurTarget}
           selectedStationId={selectedStationId}
           unit={unit}
           onStationPress={handleStationSelection}
-        />
+        /> */}
+        <TerrainMap />
         <View
           pointerEvents="box-none"
           style={{
