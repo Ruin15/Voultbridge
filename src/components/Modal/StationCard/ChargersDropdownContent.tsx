@@ -129,6 +129,7 @@ export default function ChargersDropdownContent({
                   {station.chargers.map((charger) => (
                     <ChargerPointCard
                       key={charger.id}
+                      variant="card"
                       charger={charger}
                       status={getChargerPointStatus(charger)}
                       fontsLoaded={fontsLoaded}

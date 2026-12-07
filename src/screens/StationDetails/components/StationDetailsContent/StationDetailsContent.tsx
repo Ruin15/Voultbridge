@@ -6,7 +6,7 @@ import { getChargerPointStatus } from '../../../../utils/station';
 import AvailableHoursChip from '../AvailableHoursChip';
 import ChargerGallery from '../ChargerGallery';
 import MapPreview from '../MapPreview';
-import StationDetailsActions from '../StationDetailsActions';
+import StationActions from '../../../../components/Station/shared/components/StationActions';
 import StationAvailabilitySummary from '../StationAvailabilitySummary';
 import StationDetailsSectionHeading from '../StationDetailsSectionHeading';
 import StationInfoRow from '../StationInfoRow';
@@ -123,6 +123,7 @@ export default function StationDetailsContent({
           {station.chargers.map((charger) => (
             <ChargerPointCard
               key={charger.id}
+              variant="screen"
               charger={charger}
               status={getChargerPointStatus(charger)}
               fontsLoaded={fontsLoaded}
@@ -148,11 +149,12 @@ export default function StationDetailsContent({
             alignSelf: 'center',
           }}
         >
-          <StationDetailsActions
-            station={station}
+          <StationActions
+            variant="screen"
+            disabledReason={station.startChargingDisabledReason}
             fontsLoaded={fontsLoaded}
             unit={unit}
-            onStartCharging={onStartCharging}
+            onStartCharging={() => onStartCharging(station.id)}
             onDirections={direction.open}
           />
         </View>

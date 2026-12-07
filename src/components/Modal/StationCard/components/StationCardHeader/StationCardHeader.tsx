@@ -53,6 +53,7 @@ export default function StationCardHeader({
         >
           <ChargerStatusBadge
             tone={tone}
+            variant="card"
             label={availabilityLabel}
             accessibilityLabel={accessibilityLabel}
             fontsLoaded={fontsLoaded}

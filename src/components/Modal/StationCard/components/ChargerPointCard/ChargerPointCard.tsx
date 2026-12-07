@@ -5,6 +5,8 @@ import type {
   ChargerPoint,
   ChargerPointAvailabilityStatus,
 } from '../../../../../types/station';
+import type { StationVariant } from '../../../../Station/shared/types/stationShared.types';
+import { STATION_VARIANT_LAYOUT } from '../../../../Station/shared/constants/stationVariant.constants';
 import ChargerSpecColumn from '../ChargerSpecColumn';
 import ChargerPointStatus from '../ChargerPointStatus';
 
@@ -13,6 +15,7 @@ type ChargerPointCardProps = {
   status: ChargerPointAvailabilityStatus | null;
   fontsLoaded: boolean;
   unit: (value: number) => number;
+  variant?: StationVariant;
 };
 
 export default function ChargerPointCard({
@@ -20,14 +23,16 @@ export default function ChargerPointCard({
   status,
   fontsLoaded,
   unit,
+  variant = 'card',
 }: ChargerPointCardProps) {
   const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
   const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
+  const layout = STATION_VARIANT_LAYOUT[variant];
 
   return (
     <View
       style={{
-        minHeight: unit(108),
+        minHeight: unit(layout.chargerCardMinHeight),
         paddingHorizontal: unit(12),
         paddingVertical: unit(9),
         borderRadius: unit(10),

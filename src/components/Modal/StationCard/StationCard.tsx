@@ -16,7 +16,7 @@ import type { Station } from '../../../types/station';
 import ChargersDropdown from './ChargersDropdown';
 import ChargersDropdownContent from './ChargersDropdownContent';
 import DirectionConfirmation from './components/DirectionConfirmation';
-import StationCardActions from './components/StationCardActions';
+import StationActions from '../../Station/shared/components/StationActions';
 import StationCardHeader from './components/StationCardHeader';
 import { getStationCardLayout } from './helpers/stationCardLayout';
 import useCardUnfoldMotion from './hooks/useCardUnfoldMotion';
@@ -174,7 +174,8 @@ export default function StationCard({
               setActionsHeight(event.nativeEvent.layout.height)
             }
           >
-            <StationCardActions
+            <StationActions
+              variant="card"
               disabledReason={disabledReason}
               fontsLoaded={fontsLoaded}
               unit={unit}
