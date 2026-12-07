@@ -1,17 +1,19 @@
-import { MIN_CLOSE_DURATION_MS, MOTION_DURATION_MS } from '../constants/filterDropdown.constants';
+import * as defaultConstants from '../constants/filterDropdown.constants';
+import type { FilterDropdownConstants } from '../types/filterDropdown.types';
 
 export function getFilterDropdownDragCloseDuration(
   remaining: number,
   sheetHeight: number,
   reducedMotion: boolean,
+  constants: FilterDropdownConstants = defaultConstants,
 ) {
   'worklet';
 
   if (reducedMotion) return 0;
-  if (sheetHeight <= 0) return MOTION_DURATION_MS;
+  if (sheetHeight <= 0) return constants.MOTION_DURATION_MS;
 
   return Math.max(
-    MIN_CLOSE_DURATION_MS,
-    MOTION_DURATION_MS * Math.max(0, remaining) / sheetHeight,
+    constants.MIN_CLOSE_DURATION_MS,
+    constants.MOTION_DURATION_MS * Math.max(0, remaining) / sheetHeight,
   );
 }

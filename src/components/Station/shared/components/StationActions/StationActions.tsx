@@ -1,6 +1,8 @@
 import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Navigation } from 'lucide-react-native';
 import { STATION_VARIANT_LAYOUT } from '../../constants/stationVariant.constants';
 import type { StationVariant } from '../../types/stationShared.types';
 
@@ -11,6 +13,8 @@ type StationActionsProps = {
   unit: (value: number) => number;
   onStartCharging: () => void;
   onDirections: () => void;
+  selected?: boolean;
+  selectedChargerPointId?: string | null;
 };
 
 export default function StationActions({
@@ -20,11 +24,27 @@ export default function StationActions({
   unit,
   onStartCharging,
   onDirections,
+  selected = false,
+  selectedChargerPointId,
 }: StationActionsProps) {
+  const [connecting, setConnecting] = useState(false);
   const layout = STATION_VARIANT_LAYOUT[variant];
   const actionFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
   const disabled = disabledReason !== null;
   const isScreen = variant === 'screen';
+  const startActionVisible = selected;
+
+  const handleStartCharging = async () => {
+    if (connecting || disabled || !selectedChargerPointId) return;
+    setConnecting(true);
+    try {
+      await onStartCharging();
+      // TODO(CHARGING_TRANSACTION): navigate to the charging transaction page here,
+      // passing stationId and chargerPointId. The page is not implemented yet.
+    } finally {
+      setConnecting(false);
+    }
+  };
 
   return (
     <View
@@ -34,7 +54,7 @@ export default function StationActions({
         marginTop: unit(layout.actionsMarginTop),
       }}
     >
-      <Pressable
+      {startActionVisible ? <Pressable
         accessibilityRole="button"
         accessibilityLabel={
           disabledReason === 'maintenance'
@@ -50,9 +70,9 @@ export default function StationActions({
               : 'Start charging is unavailable because no charging slots are available.'
             : undefined
         }
-        accessibilityState={{ disabled }}
-        disabled={disabled}
-        onPress={onStartCharging}
+        accessibilityState={{ disabled: disabled || connecting || !selectedChargerPointId }}
+        disabled={disabled || connecting || !selectedChargerPointId}
+        onPress={() => void handleStartCharging()}
         style={{
           flex: 1,
           minWidth: 0,
@@ -81,6 +101,9 @@ export default function StationActions({
             borderRadius: unit(layout.actionBorderRadius),
           }}
         >
+          {connecting ? (
+            <ActivityIndicator size="small" color="#ffffff" />
+          ) : (
           <Text
             style={{
               color: '#ffffff',
@@ -94,15 +117,17 @@ export default function StationActions({
           >
             {isScreen ? 'Start Charging' : 'START CHARGING'}
           </Text>
+          )}
         </LinearGradient>
-      </Pressable>
+      </Pressable> : null}
 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Directions"
+        hitSlop={unit(4)}
         onPress={onDirections}
         style={{
-          flex: 1,
+          flex: selected ? 0.55 : 1,
           minWidth: 0,
           minHeight: unit(layout.actionMinHeight),
           paddingHorizontal: unit(layout.actionPaddingHorizontal),
@@ -121,8 +146,10 @@ export default function StationActions({
           elevation: isScreen ? 3 : 0,
         }}
       >
-        <Text
-          style={{
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: unit(4) }}>
+          <Navigation size={unit(12)} color="#0076b8" />
+          <Text
+            style={{
             color: '#0076b8',
             fontFamily: actionFont,
             fontSize: unit(layout.actionFontSize),
@@ -130,10 +157,11 @@ export default function StationActions({
             letterSpacing: unit(1),
             textAlign: 'center',
             textTransform: 'uppercase',
-          }}
-        >
-          {isScreen ? 'Directions' : 'DIRECTIONS'}
-        </Text>
+            }}
+          >
+            {isScreen ? 'Directions' : 'DIRECTIONS'}
+          </Text>
+        </View>
       </Pressable>
     </View>
   );

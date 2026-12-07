@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import StationSkeleton from '../../components/Station/shared/components/StationSkeleton';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StationNotFoundError } from '../../services/stationService';
 import { useResponsiveUnit } from '../../responsiveDesign/responsiveDesign';
@@ -56,12 +57,8 @@ export default function StationDetailsScreen() {
       </View>
 
       {isLoading ? (
-        <View
-          accessible
-          accessibilityLabel="Loading station details"
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
-        >
-          <ActivityIndicator color={STATION_DETAILS_COLORS.accent} />
+        <View style={{ flex: 1, paddingHorizontal: unit(12) }}>
+          <StationSkeleton variant="screen" unit={unit} />
         </View>
       ) : data ? (
         <StationDetailsContent

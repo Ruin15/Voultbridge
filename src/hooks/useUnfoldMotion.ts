@@ -63,5 +63,5 @@ export default function useUnfoldMotion() {
     [close, isOpen, open],
   );
 
-  return { isOpen, isMounted, progress, setExpanded };
+  return { isOpen, isMounted, progress, open, close, setExpanded };
 }

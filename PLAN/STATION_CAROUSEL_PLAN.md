@@ -188,6 +188,7 @@ The example uses the `Carousel` component from `react-native-reanimated-carousel
 
 - The photo gallery inside each card also swipes sideways. A swipe that starts on the gallery belongs to the gallery. A swipe that starts anywhere else on the card moves between stations.
 - Vertical scrolling inside the card must keep working.
+- The card also has a vertical drag (collapse, open, and swipe down to close) from `STATION_CARD_DRAG_PLAN.md`. Follow the gesture table and the one-axis-per-touch rule in its Part 3, so a horizontal swipe changes the station, a vertical drag never does, and a diagonal drag does only one of them.
 
 ### Performance and loading
 

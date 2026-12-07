@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -12,7 +11,7 @@ import Animated, {
 import type { Station } from '../../../types/station';
 import { getChargerPointStatus } from '../../../utils/station';
 import ChargerPointCard from './components/ChargerPointCard';
-import StationPhotos from './components/StationPhotos';
+import StationGallery from '../../Station/shared/components/StationGallery';
 import useChargersDropdownDrag from './hooks/useChargersDropdownDrag';
 
 type ChargersDropdownContentProps = {
@@ -24,6 +23,8 @@ type ChargersDropdownContentProps = {
   viewportHeight: number;
   onContentSizeChange: (height: number) => void;
   onCollapse: (durationMs: number) => void;
+  selectedChargerId: string | null;
+  onSelectedChargerChange: (chargerId: string | null) => void;
 };
 
 export default function ChargersDropdownContent({
@@ -35,9 +36,11 @@ export default function ChargersDropdownContent({
   viewportHeight,
   onContentSizeChange,
   onCollapse,
+  selectedChargerId,
+  onSelectedChargerChange,
 }: ChargersDropdownContentProps) {
-  const [contentWidth, setContentWidth] = useState(0);
   const reducedMotion = useReducedMotion();
+  const slideDistance = unit(24);
   const { dragGesture, scrollGesture, scrollY } =
     useChargersDropdownDrag({
       progress,
@@ -74,21 +77,19 @@ export default function ChargersDropdownContent({
           [0, 1],
           Extrapolation.CLAMP,
         ),
-        transformOrigin: [contentWidth / 2, 0, 0],
         transform: [
-          { perspective: 1000 },
           {
-            rotateX: `${interpolate(
+            translateY: interpolate(
               currentProgress,
               [0, 1],
-              [reducedMotion ? 0 : -80, 0],
+              [reducedMotion ? 0 : slideDistance, 0],
               Extrapolation.CLAMP,
-            )}deg`,
+            ),
           },
         ],
       };
     },
-    [contentWidth, progress, reducedMotion],
+    [progress, reducedMotion, slideDistance],
   );
 
   return (
@@ -103,7 +104,6 @@ export default function ChargersDropdownContent({
       ]}
     >
       <Animated.View
-        onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
         style={[{ flex: 1 }, unfoldStyle]}
       >
         <GestureDetector gesture={dragGesture}>
@@ -123,7 +123,7 @@ export default function ChargersDropdownContent({
                 }}
                 style={{ flex: 1 }}
               >
-                <StationPhotos stationId={station.id} unit={unit} />
+                <StationGallery stationId={station.id} unit={unit} />
 
                 <View style={{ gap: unit(8) }}>
                   {station.chargers.map((charger) => (
@@ -134,6 +134,12 @@ export default function ChargersDropdownContent({
                       status={getChargerPointStatus(charger)}
                       fontsLoaded={fontsLoaded}
                       unit={unit}
+                      selected={selectedChargerId === charger.id}
+                      onSelectedChange={(chargerId) =>
+                        onSelectedChargerChange(
+                          selectedChargerId === chargerId ? null : chargerId,
+                        )
+                      }
                     />
                   ))}
                 </View>
