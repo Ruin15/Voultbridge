@@ -37,7 +37,7 @@ export default function useUnfoldMotion() {
     );
   }, [progress, reducedMotion]);
 
-  const close = useCallback(() => {
+  const close = useCallback((durationMs?: number) => {
     setIsOpen(false);
     progress.set(
       withTiming(
@@ -45,7 +45,7 @@ export default function useUnfoldMotion() {
         {
           duration: reducedMotion
             ? REDUCED_MOTION_DURATION_MS
-            : OPEN_DURATION_MS * CLOSE_DURATION_RATIO,
+            : durationMs ?? OPEN_DURATION_MS * CLOSE_DURATION_RATIO,
         },
         (finished) => {
           if (finished) scheduleOnRN(handleUnmount);
@@ -55,13 +55,13 @@ export default function useUnfoldMotion() {
   }, [handleUnmount, progress, reducedMotion]);
 
   const setExpanded = useCallback(
-    (expanded: boolean) => {
+    (expanded: boolean, durationMs?: number) => {
       if (expanded === isOpen) return;
       if (expanded) open();
-      else close();
+      else close(durationMs);
     },
     [close, isOpen, open],
   );
 
-  return { isOpen, isMounted, progress, setExpanded };
+  return { isOpen, isMounted, progress, open, close, setExpanded };
 }

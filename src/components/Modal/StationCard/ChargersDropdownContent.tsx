@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
   interpolate,
+  useAnimatedScrollHandler,
   useAnimatedStyle,
   useReducedMotion,
   type SharedValue,
@@ -10,7 +11,8 @@ import Animated, {
 import type { Station } from '../../../types/station';
 import { getChargerPointStatus } from '../../../utils/station';
 import ChargerPointCard from './components/ChargerPointCard';
-import StationPhotos from './components/StationPhotos';
+import StationGallery from '../../Station/shared/components/StationGallery';
+import useChargersDropdownDrag from './hooks/useChargersDropdownDrag';
 
 type ChargersDropdownContentProps = {
   station: Station;
@@ -20,6 +22,9 @@ type ChargersDropdownContentProps = {
   progress: SharedValue<number>;
   viewportHeight: number;
   onContentSizeChange: (height: number) => void;
+  onCollapse: (durationMs: number) => void;
+  selectedChargerId: string | null;
+  onSelectedChargerChange: (chargerId: string | null) => void;
 };
 
 export default function ChargersDropdownContent({
@@ -30,9 +35,21 @@ export default function ChargersDropdownContent({
   progress,
   viewportHeight,
   onContentSizeChange,
+  onCollapse,
+  selectedChargerId,
+  onSelectedChargerChange,
 }: ChargersDropdownContentProps) {
-  const [contentWidth, setContentWidth] = useState(0);
   const reducedMotion = useReducedMotion();
+  const slideDistance = unit(24);
+  const { dragGesture, scrollGesture, scrollY } =
+    useChargersDropdownDrag({
+      progress,
+      viewportHeight,
+      onCollapse,
+    });
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.set(event.contentOffset.y);
+  });
   const viewportStyle = useAnimatedStyle(
     () => ({
       height: interpolate(
@@ -60,21 +77,19 @@ export default function ChargersDropdownContent({
           [0, 1],
           Extrapolation.CLAMP,
         ),
-        transformOrigin: [contentWidth / 2, 0, 0],
         transform: [
-          { perspective: 1000 },
           {
-            rotateX: `${interpolate(
+            translateY: interpolate(
               currentProgress,
               [0, 1],
-              [reducedMotion ? 0 : -80, 0],
+              [reducedMotion ? 0 : slideDistance, 0],
               Extrapolation.CLAMP,
-            )}deg`,
+            ),
           },
         ],
       };
     },
-    [contentWidth, progress, reducedMotion],
+    [progress, reducedMotion, slideDistance],
   );
 
   return (
@@ -89,33 +104,49 @@ export default function ChargersDropdownContent({
       ]}
     >
       <Animated.View
-        onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
         style={[{ flex: 1 }, unfoldStyle]}
       >
-        <ScrollView
-          key={station.id}
-          showsVerticalScrollIndicator={false}
-          onContentSizeChange={(_, height) => onContentSizeChange(height)}
-          contentContainerStyle={{
-            paddingBottom: unit(16),
-            gap: unit(8),
-          }}
-          style={{ flex: 1 }}
-        >
-          <StationPhotos stationId={station.id} unit={unit} />
+        <GestureDetector gesture={dragGesture}>
+          <Animated.View style={{ flex: 1 }}>
+            <GestureDetector gesture={scrollGesture}>
+              <Animated.ScrollView
+                key={station.id}
+                showsVerticalScrollIndicator={false}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                onContentSizeChange={(_, height) =>
+                  onContentSizeChange(height)
+                }
+                contentContainerStyle={{
+                  paddingBottom: unit(16),
+                  gap: unit(8),
+                }}
+                style={{ flex: 1 }}
+              >
+                <StationGallery stationId={station.id} unit={unit} />
 
-          <View style={{ gap: unit(8) }}>
-            {station.chargers.map((charger) => (
-              <ChargerPointCard
-                key={charger.id}
-                charger={charger}
-                status={getChargerPointStatus(charger)}
-                fontsLoaded={fontsLoaded}
-                unit={unit}
-              />
-            ))}
-          </View>
-        </ScrollView>
+                <View style={{ gap: unit(8) }}>
+                  {station.chargers.map((charger) => (
+                    <ChargerPointCard
+                      key={charger.id}
+                      variant="card"
+                      charger={charger}
+                      status={getChargerPointStatus(charger)}
+                      fontsLoaded={fontsLoaded}
+                      unit={unit}
+                      selected={selectedChargerId === charger.id}
+                      onSelectedChange={(chargerId) =>
+                        onSelectedChargerChange(
+                          selectedChargerId === chargerId ? null : chargerId,
+                        )
+                      }
+                    />
+                  ))}
+                </View>
+              </Animated.ScrollView>
+            </GestureDetector>
+          </Animated.View>
+        </GestureDetector>
       </Animated.View>
     </Animated.View>
   );

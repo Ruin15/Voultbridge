@@ -4,9 +4,9 @@ import ChargerPointCard from '../../../../components/Modal/StationCard/component
 import useDirectionConfirmation from '../../../../components/Modal/StationCard/hooks/useDirectionConfirmation';
 import { getChargerPointStatus } from '../../../../utils/station';
 import AvailableHoursChip from '../AvailableHoursChip';
-import ChargerGallery from '../ChargerGallery';
+import StationGallery from '../../../../components/Station/shared/components/StationGallery';
 import MapPreview from '../MapPreview';
-import StationDetailsActions from '../StationDetailsActions';
+import StationActions from '../../../../components/Station/shared/components/StationActions';
 import StationAvailabilitySummary from '../StationAvailabilitySummary';
 import StationDetailsSectionHeading from '../StationDetailsSectionHeading';
 import StationInfoRow from '../StationInfoRow';
@@ -16,6 +16,7 @@ import {
 } from '../../constants/stationDetails.constants';
 import type { StationDetailsViewModel } from '../../types/stationDetails.types';
 import { ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
 
 type StationDetailsContentProps = {
   station: StationDetailsViewModel;
@@ -33,7 +34,12 @@ export default function StationDetailsContent({
   onStartCharging,
 }: StationDetailsContentProps) {
   const direction = useDirectionConfirmation(station.coordinate);
+  const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const outputs = [...new Set(station.chargers.map((charger) => charger.output))];
+
+  useEffect(() => {
+    setSelectedChargerId(null);
+  }, [station.id]);
 
   return (
     <>
@@ -116,17 +122,24 @@ export default function StationDetailsContent({
             fontsLoaded={fontsLoaded}
             unit={unit}
           />
-          <ChargerGallery unit={unit} imageUrls={station.imageUrls} />
+          <StationGallery stationId={station.id} unit={unit} imageUrls={station.imageUrls} />
         </View>
 
         <View style={{ gap: unit(STATION_DETAILS_LAYOUT.ticketGap) }}>
           {station.chargers.map((charger) => (
             <ChargerPointCard
               key={charger.id}
+              variant="screen"
               charger={charger}
               status={getChargerPointStatus(charger)}
               fontsLoaded={fontsLoaded}
               unit={unit}
+              selected={selectedChargerId === charger.id}
+              onSelectedChange={(chargerId) =>
+                setSelectedChargerId((current) =>
+                  current === chargerId ? null : chargerId,
+                )
+              }
             />
           ))}
         </View>
@@ -148,12 +161,15 @@ export default function StationDetailsContent({
             alignSelf: 'center',
           }}
         >
-          <StationDetailsActions
-            station={station}
+          <StationActions
+            variant="screen"
+            disabledReason={station.startChargingDisabledReason}
             fontsLoaded={fontsLoaded}
             unit={unit}
-            onStartCharging={onStartCharging}
+            onStartCharging={() => onStartCharging(station.id)}
             onDirections={direction.open}
+            selected={selectedChargerId !== null}
+            selectedChargerPointId={selectedChargerId}
           />
         </View>
       </View>

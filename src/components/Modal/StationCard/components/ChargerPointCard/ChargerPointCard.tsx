@@ -1,10 +1,12 @@
 import { FONT_FAMILIES } from '@/constants/fonts';
 import { PlugZap, Zap } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import type {
   ChargerPoint,
   ChargerPointAvailabilityStatus,
 } from '../../../../../types/station';
+import type { StationVariant } from '../../../../Station/shared/types/stationShared.types';
+import { STATION_VARIANT_LAYOUT } from '../../../../Station/shared/constants/stationVariant.constants';
 import ChargerSpecColumn from '../ChargerSpecColumn';
 import ChargerPointStatus from '../ChargerPointStatus';
 
@@ -13,6 +15,9 @@ type ChargerPointCardProps = {
   status: ChargerPointAvailabilityStatus | null;
   fontsLoaded: boolean;
   unit: (value: number) => number;
+  variant?: StationVariant;
+  selected?: boolean;
+  onSelectedChange?: (chargerId: string) => void;
 };
 
 export default function ChargerPointCard({
@@ -20,20 +25,28 @@ export default function ChargerPointCard({
   status,
   fontsLoaded,
   unit,
+  variant = 'card',
+  selected = false,
+  onSelectedChange,
 }: ChargerPointCardProps) {
   const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
   const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
+  const layout = STATION_VARIANT_LAYOUT[variant];
 
   return (
-    <View
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${charger.name}${selected ? ', selected' : ''}`}
+      accessibilityState={{ selected, disabled: false }}
+      onPress={() => onSelectedChange?.(charger.id)}
       style={{
-        minHeight: unit(108),
+        minHeight: unit(layout.chargerCardMinHeight),
         paddingHorizontal: unit(12),
         paddingVertical: unit(9),
         borderRadius: unit(10),
         borderWidth: 1,
         borderColor: '#e1e5e8',
-        backgroundColor: '#ffffff',
+        backgroundColor: selected ? '#d8e7f1' : '#ffffff',
         shadowColor: '#17384d',
         shadowOffset: { width: 0, height: unit(1) },
         shadowOpacity: 0.06,
@@ -135,6 +148,6 @@ export default function ChargerPointCard({
           </View>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }

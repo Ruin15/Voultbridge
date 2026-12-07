@@ -16,12 +16,13 @@ import type { Station } from '../../../types/station';
 import ChargersDropdown from './ChargersDropdown';
 import ChargersDropdownContent from './ChargersDropdownContent';
 import DirectionConfirmation from './components/DirectionConfirmation';
-import StationCardActions from './components/StationCardActions';
+import StationActions from '../../Station/shared/components/StationActions';
 import StationCardHeader from './components/StationCardHeader';
 import { getStationCardLayout } from './helpers/stationCardLayout';
-import useCardUnfoldMotion from './hooks/useCardUnfoldMotion';
+import useCardSlideMotion from './hooks/useCardSlideMotion';
 import useDirectionConfirmation from './hooks/useDirectionConfirmation';
 import useUnfoldMotion from '../../../hooks/useUnfoldMotion';
+import StationSkeleton from '../../Station/shared/components/StationSkeleton';
 
 type StationCardProps = {
   station: Station;
@@ -30,6 +31,7 @@ type StationCardProps = {
   onClose: () => void;
   onStartCharging?: () => void;
   closeRequestKey?: number;
+  isLoading?: boolean;
 };
 
 const noop = () => undefined;
@@ -41,23 +43,34 @@ export default function StationCard({
   onClose,
   onStartCharging = noop,
   closeRequestKey = 0,
+  isLoading = false,
 }: StationCardProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tabBarHeight } = useNavigationMetrics();
-  const cardMotion = useCardUnfoldMotion(onClose);
+  const cardMotion = useCardSlideMotion(onClose);
   const dropdown = useUnfoldMotion();
   const [headerHeight, setHeaderHeight] = useState(0);
   const [actionsHeight, setActionsHeight] = useState(0);
   const [chargerContentHeight, setChargerContentHeight] = useState(0);
+  const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const directions = useDirectionConfirmation(station.coordinate);
   const { close: closeCard } = cardMotion;
 
   useEffect(() => {
+    dropdown.open();
+  }, [dropdown.open, station.id]);
+
+  useEffect(() => {
     if (closeRequestKey > 0) {
+      setSelectedChargerId(null);
       closeCard();
     }
   }, [closeCard, closeRequestKey]);
+
+  useEffect(() => {
+    setSelectedChargerId(null);
+  }, [station.id]);
 
   const tone = getAvailabilityTone(station);
   const availabilityLabel = getAvailabilityLabel(station);
@@ -83,6 +96,14 @@ export default function StationCard({
   const cardMotionStyle = {
     borderRadius: cardMotion.isOpen ? unit(16) : unit(12),
   };
+
+  if (isLoading) {
+    return (
+      <View style={{ position: 'absolute', left: unit(12), right: unit(12), bottom: cardLayout.bottomOffset }}>
+        <StationSkeleton variant="card" unit={unit} />
+      </View>
+    );
+  }
 
   return (
     <>
@@ -132,6 +153,7 @@ export default function StationCard({
               unit={unit}
               onClose={() => {
                 directions.close();
+                setSelectedChargerId(null);
                 cardMotion.close();
               }}
             />
@@ -163,6 +185,11 @@ export default function StationCard({
               progress={dropdown.progress}
               viewportHeight={cardLayout.scrollViewportHeight}
               onContentSizeChange={setChargerContentHeight}
+              onCollapse={(durationMs) =>
+                dropdown.setExpanded(false, durationMs)
+              }
+              selectedChargerId={selectedChargerId}
+              onSelectedChargerChange={setSelectedChargerId}
             />
           ) : null}
 
@@ -171,13 +198,15 @@ export default function StationCard({
               setActionsHeight(event.nativeEvent.layout.height)
             }
           >
-            <StationCardActions
+            <StationActions
+              variant="card"
               disabledReason={disabledReason}
-              expanded={dropdown.isOpen}
               fontsLoaded={fontsLoaded}
               unit={unit}
               onStartCharging={onStartCharging}
               onDirections={directions.open}
+              selected={selectedChargerId !== null}
+              selectedChargerPointId={selectedChargerId}
             />
           </View>
         </Animated.View>

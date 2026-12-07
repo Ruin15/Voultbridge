@@ -13,6 +13,18 @@ export type FilterDropdownTriggerBounds = {
 
 export type FilterDropdownViewportBounds = FilterDropdownTriggerBounds;
 
+export type FilterDropdownConstants = {
+  MOTION_DURATION_MS: number;
+  BACKDROP_OPEN_DURATION_MS: number;
+  DISMISS_DRAG_HEIGHT_RATIO: number;
+  DISMISS_DRAG_VELOCITY_THRESHOLD: number;
+  DRAG_RETURN_DURATION_MS: number;
+  MIN_CLOSE_DURATION_MS: number;
+  DRAG_ACTIVATION_DISTANCE: number;
+  DRAG_FAIL_OFFSET_X: number;
+  FILTER_DROPDOWN_HANDLE_HEIGHT: number;
+};
+
 export type FilterDropdownProps = {
   visible: boolean;
   triggerBounds: FilterDropdownTriggerBounds | null;

@@ -40,7 +40,7 @@ const createChargers = (slots: [number, number, number]) => [
   {
     id: 'point-2',
     name: 'POINT 2',
-    availableSlots: slots[0],
+    availableSlots: slots[1],
     totalSlots: 2,
     output: '22 kW',
     pricePerKwh: 19.8,
@@ -49,7 +49,7 @@ const createChargers = (slots: [number, number, number]) => [
   {
     id: 'point-1',
     name: 'POINT 1',
-    availableSlots: slots[1],
+    availableSlots: slots[0],
     totalSlots: 2,
     output: '22 kW',
     pricePerKwh: 20.8,

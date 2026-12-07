@@ -11,21 +11,16 @@ import {
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import {
-  DISMISS_DRAG_HEIGHT_RATIO,
-  DISMISS_DRAG_VELOCITY_THRESHOLD,
-  DRAG_ACTIVATION_DISTANCE,
-  DRAG_FAIL_OFFSET_X,
-  DRAG_RETURN_DURATION_MS,
-  FILTER_DROPDOWN_HANDLE_HEIGHT,
-} from '../constants/filterDropdown.constants';
+import * as defaultConstants from '../constants/filterDropdown.constants';
 import { getFilterDropdownDragCloseDuration } from '../helpers/filterDropdown.helpers';
+import type { FilterDropdownConstants } from '../types/filterDropdown.types';
 
 export default function useFilterDropdownDrag(
   dragOffset: SharedValue<number>,
   sheetHeight: SharedValue<number>,
   onDismiss: (duration: number) => void,
   reducedMotion: boolean,
+  constants: FilterDropdownConstants = defaultConstants,
 ) {
   const scrollY = useSharedValue(0);
   const draggingSheet = useSharedValue(false);
@@ -34,12 +29,12 @@ export default function useFilterDropdownDrag(
   const scrollGesture = useNativeGesture();
   const panConfig = useMemo<Parameters<typeof usePanGesture>[0]>(
     () => ({
-      activeOffsetY: DRAG_ACTIVATION_DISTANCE,
-      failOffsetX: [-DRAG_FAIL_OFFSET_X, DRAG_FAIL_OFFSET_X],
+      activeOffsetY: constants.DRAG_ACTIVATION_DISTANCE,
+      failOffsetX: [-constants.DRAG_FAIL_OFFSET_X, constants.DRAG_FAIL_OFFSET_X],
       simultaneousWith: scrollGesture,
       onBegin: (event) => {
         'worklet';
-        dragStartedOnHandle.set(event.y <= FILTER_DROPDOWN_HANDLE_HEIGHT);
+        dragStartedOnHandle.set(event.y <= constants.FILTER_DROPDOWN_HANDLE_HEIGHT);
       },
       onActivate: () => {
         'worklet';
@@ -76,14 +71,14 @@ export default function useFilterDropdownDrag(
             Math.max(0, event.translationY - dragStartTranslationY.get()),
           ),
         );
-        const dismissalDistance = height * DISMISS_DRAG_HEIGHT_RATIO;
+        const dismissalDistance = height * constants.DISMISS_DRAG_HEIGHT_RATIO;
         if (
           !event.canceled &&
           draggingSheet.get() &&
           dismissalDistance > 0 &&
           (dragDistance > dismissalDistance ||
             (dragDistance > 0 &&
-              event.velocityY > DISMISS_DRAG_VELOCITY_THRESHOLD))
+              event.velocityY > constants.DISMISS_DRAG_VELOCITY_THRESHOLD))
         ) {
           scheduleOnRN(
             onDismiss,
@@ -91,6 +86,7 @@ export default function useFilterDropdownDrag(
               height - dragDistance,
               height,
               reducedMotion,
+              constants,
             ),
           );
           return;
@@ -98,7 +94,7 @@ export default function useFilterDropdownDrag(
 
         dragOffset.set(
           withTiming(0, {
-            duration: DRAG_RETURN_DURATION_MS,
+            duration: constants.DRAG_RETURN_DURATION_MS,
             easing: Easing.out(Easing.cubic),
           }),
         );
@@ -114,6 +110,7 @@ export default function useFilterDropdownDrag(
       scrollGesture,
       scrollY,
       sheetHeight,
+      constants,
     ],
   );
   const dragGesture = usePanGesture(panConfig);

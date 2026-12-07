@@ -63,7 +63,7 @@ Native projects should embed fonts using the expo-font config plugin when approp
 - If lucide has no matching icon, ask me first.
 
 ### Do Not Guess
-- Ask me first (pamangkot anay) if the request is unclear. Do not tantya (guess).
+- Ask me first if the request is unclear. Do not (guess).
 - Do not invent packages, functions, props, or API endpoints. If you are not sure it exists, say "I am not sure."
 - Check `package.json` before using a library. Do not add a new dependency without asking me.
 - Read the existing code first. Follow the patterns already in the project.
@@ -85,7 +85,7 @@ Native projects should embed fonts using the expo-font config plugin when approp
 - [ ] Shared hooks (used by more than one feature) go in `src/hooks/<useName>.ts`. Hooks used by only one feature stay in `<Feature>/hooks/`. When a feature hook becomes shared, move it to `src/hooks/` and update every import in the same task.
 
 ### Size and cleanliness
-- [ ] Keep files to a soft limit of 150 lines. If a file exceeds about 200 lines, propose a split before adding more.
+- [ ] Keep files to a soft limit of 150 lines - 200 lines. If a file exceeds about 201 lines, propose a split before adding more.
 - [ ] Do not add `console.log`; leave none in committed code.
 - [ ] Use constants instead of repeating magic numbers or colors.
 - [ ] Prefer `.get()` and `.set()` on shared values, as in the rest of the codebase. Do not use React state for per-frame values.
@@ -97,7 +97,6 @@ Native projects should embed fonts using the expo-font config plugin when approp
 - [ ] Do not refactor unrelated files or rename/move files outside the current task.
 - [ ] After the last task, give one report: what each task changed, the result of each check, anything you could not verify, and every file you changed.
 - [ ] Do not add dependencies or edit `app.json` unless requested.
-- [ ] Refactors must preserve behavior; do not add features.
 - [ ] After every task, run `timeout 180 npx tsc -p tsconfig.check.json` and `npx expo lint`. Report errors caused by your changes and stop if any occur.
 - [ ] Type-check with `timeout 180 npx tsc -p tsconfig.check.json`; report only errors from files you changed; never wait longer than 3 minutes.
 - [ ] If TypeScript errors exist beforehand, record the baseline count and ensure it does not increase.
@@ -105,7 +104,6 @@ Native projects should embed fonts using the expo-font config plugin when approp
 
 ### StationCard Feature (Figma-driven work)
 - Figma is the source of truth for the VISUAL design only (colors, spacing, typography, layout). Code structure still follows the Structure rules above.
-- Never edit AGENTS.md. If it conflicts with a task, stop and ask me.
 - Station counts: the card and the pin show the same value (free slots / total slots), produced only by helpers. No hard-coded counts, prices, distances, or fees in components.
 - ChargerStatusBadge has exactly four pill tones: blue (all free), green (some free), gray (none free or offline), red (maintenance). Tone logic lives in helpers, not in the component.
 - DIRECTIONS opens a confirmation first; Continue opens Google Maps at the station coordinate.

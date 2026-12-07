@@ -30,6 +30,7 @@ export default function StationAvailabilitySummary({
     >
       <ChargerStatusBadge
         tone={station.availabilityTone}
+        variant="screen"
         label={station.availabilityLabel}
         accessibilityLabel={station.availabilityAccessibilityLabel}
         fontsLoaded={fontsLoaded}

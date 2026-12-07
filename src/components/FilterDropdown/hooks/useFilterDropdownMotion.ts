@@ -9,20 +9,19 @@ import {
 import { scheduleOnRN } from 'react-native-worklets';
 import useFilterDropdownDrag from './useFilterDropdownDrag';
 import useFilterDropdownAnimatedStyles from './useFilterDropdownAnimatedStyles';
-import {
-  BACKDROP_OPEN_DURATION_MS,
-  MOTION_DURATION_MS,
-} from '../constants/filterDropdown.constants';
 import type {
   FilterDropdownTriggerBounds,
   FilterDropdownViewportBounds,
 } from '../types/filterDropdown.types';
+import type { FilterDropdownConstants } from '../types/filterDropdown.types';
+import * as defaultConstants from '../constants/filterDropdown.constants';
 
 export default function useFilterDropdownMotion(
   visible: boolean,
   triggerBounds: FilterDropdownTriggerBounds | null,
   viewport: FilterDropdownViewportBounds | null,
   onClose: () => void,
+  constants: FilterDropdownConstants = defaultConstants,
 ) {
   const reducedMotion = useReducedMotion();
   const [isMounted, setIsMounted] = useState(visible);
@@ -68,7 +67,7 @@ export default function useFilterDropdownMotion(
     onCloseRef.current();
   }, []);
 
-  const animateClose = useCallback((requestedDuration = MOTION_DURATION_MS) => {
+  const animateClose = useCallback((requestedDuration = constants.MOTION_DURATION_MS) => {
     if (!mounted.current || closing.current) return;
 
     opening.current = false;
@@ -102,6 +101,7 @@ export default function useFilterDropdownMotion(
     reducedMotion,
     sheetHeight,
     sheetProgress,
+    constants,
   ]);
 
   useEffect(() => {
@@ -144,10 +144,10 @@ export default function useFilterDropdownMotion(
   useEffect(() => {
     if (!visible || !mounted.current || !opening.current || !viewport) return;
     opening.current = false;
-    const duration = reducedMotion ? 0 : MOTION_DURATION_MS;
+    const duration = reducedMotion ? 0 : constants.MOTION_DURATION_MS;
     backdropProgress.set(
       withTiming(1, {
-        duration: reducedMotion ? 0 : BACKDROP_OPEN_DURATION_MS,
+        duration: reducedMotion ? 0 : constants.BACKDROP_OPEN_DURATION_MS,
         easing: Easing.out(Easing.exp),
       }),
     );
@@ -157,7 +157,7 @@ export default function useFilterDropdownMotion(
         easing: Easing.out(Easing.cubic),
       }),
     );
-  }, [backdropProgress, reducedMotion, sheetProgress, viewport, visible]);
+  }, [backdropProgress, constants, reducedMotion, sheetProgress, viewport, visible]);
 
   const closeFromGesture = useCallback(
     (duration: number) => animateClose(duration),
@@ -168,6 +168,7 @@ export default function useFilterDropdownMotion(
     sheetHeight,
     closeFromGesture,
     reducedMotion,
+    constants,
   );
   const setSheetHeight = useCallback(
     (height: number) => sheetHeight.set(height),

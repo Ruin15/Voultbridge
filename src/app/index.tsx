@@ -20,7 +20,7 @@ import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
 
 
 export default function Index() {
-
+  
 
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
@@ -64,6 +64,7 @@ export default function Index() {
 
     setSelectedStationId(null);
   }, [queuedStationId]);
+
   const handleOpenFilters = useCallback(
     (triggerBounds: FilterDropdownTriggerBounds) =>
       setFilterState({ visible: true, triggerBounds }),

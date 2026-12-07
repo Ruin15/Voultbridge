@@ -9,6 +9,7 @@ import type {
   StationAvailabilityAccessibilityLabel,
   StationAvailabilityLabel,
 } from '../../../../../types/station';
+import type { StationVariant } from '../../../../Station/shared/types/stationShared.types';
 
 type ChargerStatusBadgeProps = {
   tone: AvailabilityTone;
@@ -18,6 +19,7 @@ type ChargerStatusBadgeProps = {
   unit: (value: number) => number;
   size?: number;
   displayCount?: boolean;
+  variant?: StationVariant;
 };
 
 export default function ChargerStatusBadge({
@@ -28,6 +30,7 @@ export default function ChargerStatusBadge({
   unit,
   size = 10,
   displayCount = false,
+  variant: _variant = 'card',
 }: ChargerStatusBadgeProps) {
   const scale = size / 10;
   const availabilityParts = displayCount
