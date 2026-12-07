@@ -64,6 +64,7 @@ export default function Index() {
 
     setSelectedStationId(null);
   }, [queuedStationId]);
+
   const handleOpenFilters = useCallback(
     (triggerBounds: FilterDropdownTriggerBounds) =>
       setFilterState({ visible: true, triggerBounds }),
