@@ -1,3 +1,0 @@
-export const DEFAULT_SCROLL_EVENT_THROTTLE = 16;
-export const SLIDE_IN_DISTANCE_RATIO = 0.15;
-export const SLIDE_IN_MIN_OPACITY = 0.3;
