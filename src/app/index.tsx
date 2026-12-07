@@ -20,7 +20,7 @@ import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
 
 
 export default function Index() {
-
+  
 
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
