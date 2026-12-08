@@ -1,14 +1,26 @@
 import { Locate } from 'lucide-react-native';
 import { Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MY_LOCATION_LAYOUT } from './constants/myLocationBtn.constants';
+import {
+  MY_LOCATION_COLORS,
+  MY_LOCATION_LAYOUT,
+} from './constants/myLocationBtn.constants';
+import type { LocationCoordinates, UserLocationStatus } from './types/myLocationBtn.types';
 
 type MyLocationBtnProps = {
     unit: (value: number) => number;
+    status?: UserLocationStatus;
+    onLocate?: (coords: LocationCoordinates) => void;
+    locate?: (onLocated?: (coords: LocationCoordinates) => void) => Promise<void>;
 };
 
 
-export default function MyLocationBtn({ unit }: MyLocationBtnProps) {
+export default function MyLocationBtn({
+  unit,
+  status = 'idle',
+  onLocate,
+  locate,
+}: MyLocationBtnProps) {
     const insets = useSafeAreaInsets();
     const bottomOffset =
       unit(MY_LOCATION_LAYOUT.bottomOffset) +
@@ -18,7 +30,16 @@ export default function MyLocationBtn({ unit }: MyLocationBtnProps) {
     return (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Center map on your location"
+            accessibilityLabel={
+              status === 'denied'
+                ? 'Allow location access'
+                : 'Center map on your location'
+            }
+            accessibilityState={{ disabled: status === 'locating' }}
+            disabled={status === 'locating'}
+            onPress={() => {
+              if (locate) void locate(onLocate);
+            }}
             style={{
               right: unit(MY_LOCATION_LAYOUT.rightOffset),
               bottom: bottomOffset,
@@ -34,6 +55,13 @@ export default function MyLocationBtn({ unit }: MyLocationBtnProps) {
               overflow: 'visible',
             }}
           >
-            <Locate size={unit(MY_LOCATION_LAYOUT.iconSize)} color="#323a3f" />
+            <Locate
+              size={unit(MY_LOCATION_LAYOUT.iconSize)}
+              color={
+                status === 'denied' || status === 'error'
+                  ? MY_LOCATION_COLORS.muted
+                  : MY_LOCATION_COLORS.normal
+              }
+            />
           </Pressable>
     );}

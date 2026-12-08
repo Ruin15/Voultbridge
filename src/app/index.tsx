@@ -4,7 +4,6 @@ import { View } from 'react-native';
 import { HEADER_HORIZONTAL_UNITS } from '../constants/layout.constants';
 import FilterBtn from '../components/buttons/filterBtn/filterBtn';
 import FilterDropdown from '../components/FilterDropdown';
-import MapCanvas from '../components/MapCanvas';
 import MyLocationBtn from '../components/buttons/myLocationBtn/MyLocationBtn';
 import SearchBtn from '../components/buttons/searchBtn/searchBtn';
 import WalletBtn from '../components/buttons/walletBtn/WalletBtn';
@@ -18,6 +17,11 @@ import { MOCK_STATIONS } from '../constants/station.constants';
 import { useFontsContext } from '../context/FontsContext';
 import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
 import TerrainMap from '@/components/ui/terrain-map/TerrainMap.native';
+import useMapCamera, { getDistanceMeters } from '../hooks/useMapCamera';
+import useUserLocation from '../components/buttons/myLocationBtn/hooks/useUserLocation';
+import { buildSampleStations } from '../dev/sampleStations/helpers/buildSampleStations';
+import { USE_SAMPLE_STATIONS } from '../dev/sampleStations/constants/sampleStations.constants';
+import type { Station } from '../types/station';
 
 
 
@@ -34,16 +38,28 @@ export default function Index() {
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [queuedStationId, setQueuedStationId] = useState<string | null>(null);
   const [closeRequestKey, setCloseRequestKey] = useState(0);
+  const [sampleStations, setSampleStations] = useState<Station[]>([]);
+  const mapCamera = useMapCamera();
+  const location = useUserLocation();
+  const firstFixRef = useRef(false);
   const [filterState, setFilterState] = useState<{
     visible: boolean;
     triggerBounds: FilterDropdownTriggerBounds | null;
   }>({ visible: false, triggerBounds: null });
-  const selectedStation = MOCK_STATIONS.find(
+  const stations = USE_SAMPLE_STATIONS
+    ? location.coords
+      ? sampleStations
+      : []
+    : MOCK_STATIONS;
+  const selectedStation = stations.find(
     (station) => station.id === selectedStationId,
   );
 
   const handleStationSelection = useCallback((stationId: string) => {
-    if (selectedStationId === stationId) return;
+    if (selectedStationId === stationId) {
+      setCloseRequestKey((current) => current + 1);
+      return;
+    }
 
     if (selectedStationId !== null) {
       setQueuedStationId(stationId);
@@ -53,6 +69,26 @@ export default function Index() {
 
     setSelectedStationId(stationId);
   }, [selectedStationId]);
+
+  const handleMapPress = useCallback(() => {
+    if (selectedStationId !== null) {
+      setCloseRequestKey((current) => current + 1);
+    }
+  }, [selectedStationId]);
+
+  useEffect(() => {
+    if (!location.coords) return;
+    if (USE_SAMPLE_STATIONS) {
+      if (!firstFixRef.current) {
+        setSampleStations(buildSampleStations(location.coords));
+        mapCamera.moveToOnce(
+          location.coords.latitude,
+          location.coords.longitude,
+        );
+      }
+    }
+    firstFixRef.current = true;
+  }, [location.coords, mapCamera.moveToOnce]);
 
   const handleStationClose = useCallback(() => {
     const nextStationId = queuedStationId;
@@ -85,9 +121,14 @@ export default function Index() {
     <TabScreen>
       <View className="bg-[#f5f5f5]" style={{ flex: 1, overflow: 'hidden' }}>
         <TerrainMap
-          ref={mapBlurTarget}
-          onStationSelect={handleStationSelection}
-          
+          blurTarget={mapBlurTarget}
+          mapRef={mapCamera.mapRef}
+          selectedStationId={selectedStationId}
+          stations={stations}
+          userCoords={location.coords}
+          unit={unit}
+          onStationPress={handleStationSelection}
+          onMapPress={handleMapPress}
         />
         <View
           pointerEvents="box-none"
@@ -125,7 +166,19 @@ export default function Index() {
         </View>
 
         <WalletBtn unit={unit} />
-        <MyLocationBtn unit={unit} />
+        <MyLocationBtn
+          unit={unit}
+          status={location.status}
+          locate={location.locate}
+          onLocate={(coords) => {
+            if (!location.coords) {
+              mapCamera.moveTo(coords.latitude, coords.longitude, 0);
+              return;
+            }
+            const distance = getDistanceMeters(location.coords, coords);
+            mapCamera.moveTo(coords.latitude, coords.longitude, distance);
+          }}
+        />
 
         {selectedStation ? (
           <StationCard

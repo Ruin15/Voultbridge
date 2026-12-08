@@ -7,3 +7,8 @@ export const MY_LOCATION_LAYOUT = {
   borderOpacity: 0.12,
   backgroundOpacity: 0.12,
 } as const;
+
+export const MY_LOCATION_COLORS = {
+  normal: '#323a3f',
+  muted: '#8f9294',
+} as const;

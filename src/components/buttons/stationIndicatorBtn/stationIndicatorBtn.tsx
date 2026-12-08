@@ -18,6 +18,7 @@ type StationIndicatorBtnProps = {
   selected: boolean;
   unit: (value: number) => number;
   onPress: () => void;
+  mapMarker?: boolean;
 };
 
 export default function StationIndicatorBtn({
@@ -25,6 +26,7 @@ export default function StationIndicatorBtn({
   selected,
   unit,
   onPress,
+  mapMarker = false,
 }: StationIndicatorBtnProps) {
   const { fontsLoaded } = useFontsContext();
   const { fontScale } = useWindowDimensions();
@@ -39,11 +41,14 @@ export default function StationIndicatorBtn({
       accessibilityLabel={getPinAccessibilityLabel(station)}
       onPress={onPress}
       style={{
-        position: 'absolute',
-        left: unit(station.left) - expansion / 2,
-        top:
-          Math.max(unit(station.top), unit(STATION_PIN_HEADER_CLEARANCE)) -
-          expansion,
+        position: mapMarker ? 'relative' : 'absolute',
+        left: mapMarker
+          ? undefined
+          : unit(station.left) - expansion / 2,
+        top: mapMarker
+          ? undefined
+          : Math.max(unit(station.top), unit(STATION_PIN_HEADER_CLEARANCE)) -
+            expansion,
         width: markerSize,
         height: markerSize + unit(10),
         alignItems: 'center',
