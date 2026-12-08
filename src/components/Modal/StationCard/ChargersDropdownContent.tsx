@@ -25,6 +25,7 @@ type ChargersDropdownContentProps = {
   onCollapse: (durationMs: number) => void;
   selectedChargerId: string | null;
   onSelectedChargerChange: (chargerId: string | null) => void;
+  active?: boolean;
 };
 
 export default function ChargersDropdownContent({
@@ -38,6 +39,7 @@ export default function ChargersDropdownContent({
   onCollapse,
   selectedChargerId,
   onSelectedChargerChange,
+  active = true,
 }: ChargersDropdownContentProps) {
   const reducedMotion = useReducedMotion();
   const slideDistance = unit(24);
@@ -123,7 +125,12 @@ export default function ChargersDropdownContent({
                 }}
                 style={{ flex: 1 }}
               >
-                <StationGallery stationId={station.id} unit={unit} />
+                <StationGallery
+                  stationId={station.id}
+                  unit={unit}
+                  isActive={active}
+                  expanded={expanded}
+                />
 
                 <View style={{ gap: unit(8) }}>
                   {station.chargers.map((charger) => (

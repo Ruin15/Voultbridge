@@ -12,6 +12,7 @@ import {
   getPinAccessibilityLabel,
   getPinLabel,
 } from '../../../utils/station';
+import { STATION_CAROUSEL_ACTIVE_PIN_SCALE } from '../../Station/shared/constants/stationCarousel.constants';
 
 type StationIndicatorBtnProps = {
   station: Station;
@@ -30,7 +31,10 @@ export default function StationIndicatorBtn({
 }: StationIndicatorBtnProps) {
   const { fontsLoaded } = useFontsContext();
   const { fontScale } = useWindowDimensions();
-  const markerSize = Math.max(unit(52), unit(32 * fontScale));
+  const baseMarkerSize = Math.max(unit(52), unit(32 * fontScale));
+  const markerSize =
+    baseMarkerSize *
+    (selected ? STATION_CAROUSEL_ACTIVE_PIN_SCALE : 1);
   const expansion = markerSize - unit(52);
   const tone = getAvailabilityTone(station);
   const label = getPinLabel(station);

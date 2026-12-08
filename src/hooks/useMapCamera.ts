@@ -67,5 +67,17 @@ export default function useMapCamera() {
     return mapRef.current.getCamera();
   }, []);
 
-  return { mapRef, moveTo, moveToOnce, getCamera };
+  const restoreCamera = useCallback((camera: Camera) => {
+    mapRef.current?.animateCamera(
+      {
+        center: camera.center,
+        zoom: camera.zoom,
+        heading: camera.heading,
+        pitch: camera.pitch,
+      },
+      { duration: getCameraTravelDuration(600) },
+    );
+  }, []);
+
+  return { mapRef, moveTo, moveToOnce, getCamera, restoreCamera };
 }

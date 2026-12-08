@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated from 'react-native-reanimated';
 import useNavigationMetrics from '../../../context/NavigationMetricsContext/useNavigationMetrics';
 import {
   getAvailabilityAccessibilityLabel,
@@ -23,6 +22,7 @@ import useCardSlideMotion from './hooks/useCardSlideMotion';
 import useDirectionConfirmation from './hooks/useDirectionConfirmation';
 import useUnfoldMotion from '../../../hooks/useUnfoldMotion';
 import StationSkeleton from '../../Station/shared/components/StationSkeleton';
+import StationCardShell from './components/StationCardShell';
 
 type StationCardProps = {
   station: Station;
@@ -32,6 +32,8 @@ type StationCardProps = {
   onStartCharging?: () => void;
   closeRequestKey?: number;
   isLoading?: boolean;
+  active?: boolean;
+  onCloseRequest?: () => void;
 };
 
 const noop = () => undefined;
@@ -44,6 +46,8 @@ export default function StationCard({
   onStartCharging = noop,
   closeRequestKey = 0,
   isLoading = false,
+  active = true,
+  onCloseRequest,
 }: StationCardProps) {
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -71,7 +75,6 @@ export default function StationCard({
   useEffect(() => {
     setSelectedChargerId(null);
   }, [station.id]);
-
   const tone = getAvailabilityTone(station);
   const availabilityLabel = getAvailabilityLabel(station);
   const accessibilityLabel = getAvailabilityAccessibilityLabel(station);
@@ -96,7 +99,6 @@ export default function StationCard({
   const cardMotionStyle = {
     borderRadius: cardMotion.isOpen ? unit(16) : unit(12),
   };
-
   if (isLoading) {
     return (
       <View style={{ position: 'absolute', left: unit(12), right: unit(12), bottom: cardLayout.bottomOffset }}>
@@ -104,38 +106,15 @@ export default function StationCard({
       </View>
     );
   }
-
   return (
     <>
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          left: unit(12),
-          right: unit(12),
-          bottom: cardLayout.bottomOffset,
-          alignItems: 'center',
-        }}
+      <StationCardShell
+        unit={unit}
+        layout={cardLayout}
+        cardStyle={cardMotionStyle}
+        animatedStyle={cardMotion.animatedStyle}
+        onLayoutHeight={cardMotion.setCardHeight}
       >
-        <Animated.View
-          onLayout={(event) => cardMotion.setCardHeight(event.nativeEvent.layout.height)}
-          style={[
-            {
-              width: '100%',
-              maxWidth: unit(377),
-              minHeight: cardLayout.minCardHeight,
-              maxHeight: cardLayout.maxCardHeight,
-              paddingHorizontal: unit(12),
-              paddingVertical: cardLayout.verticalPadding,
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.08)',
-              backgroundColor: '#ffffff',
-              gap: cardLayout.contentGap,
-            },
-            cardMotionStyle,
-            cardMotion.animatedStyle,
-          ]}
-        >
           <View
             onLayout={(event) =>
               setHeaderHeight(event.nativeEvent.layout.height)
@@ -154,10 +133,10 @@ export default function StationCard({
               onClose={() => {
                 directions.close();
                 setSelectedChargerId(null);
+                onCloseRequest?.();
                 cardMotion.close();
               }}
             />
-
             <View
               style={{
                 height: 1,
@@ -165,7 +144,6 @@ export default function StationCard({
                 backgroundColor: 'rgba(50,58,63,0.12)',
               }}
             />
-
             <ChargersDropdown
               expanded={dropdown.isOpen}
               onExpandedChange={dropdown.setExpanded}
@@ -174,7 +152,6 @@ export default function StationCard({
               progress={dropdown.progress}
             />
           </View>
-
           {dropdown.isMounted ? (
             <ChargersDropdownContent
               key={station.id}
@@ -190,9 +167,9 @@ export default function StationCard({
               }
               selectedChargerId={selectedChargerId}
               onSelectedChargerChange={setSelectedChargerId}
+              active={active}
             />
           ) : null}
-
           <View
             onLayout={(event) =>
               setActionsHeight(event.nativeEvent.layout.height)
@@ -209,9 +186,7 @@ export default function StationCard({
               selectedChargerPointId={selectedChargerId}
             />
           </View>
-        </Animated.View>
-      </View>
-
+      </StationCardShell>
       <DirectionConfirmation
         visible={directions.visible}
         confirming={directions.confirming}

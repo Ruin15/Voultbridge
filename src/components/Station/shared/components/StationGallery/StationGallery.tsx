@@ -8,6 +8,8 @@ type StationGalleryProps = {
   stationId?: string;
   imageUrls?: string[];
   unit: (value: number) => number;
+  isActive?: boolean;
+  expanded?: boolean;
 };
 
 const STATIC_PHOTOS: ImageSource[] = [
@@ -22,6 +24,8 @@ export default function StationGallery({
   stationId,
   imageUrls,
   unit,
+  isActive = true,
+  expanded = true,
 }: StationGalleryProps) {
   const [active, setActive] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -35,7 +39,7 @@ export default function StationGallery({
   }, [stationId, imageUrls]);
 
   useEffect(() => {
-    if (dragging || photos.length < 2) return;
+    if (!isActive || !expanded || dragging || photos.length < 2) return;
     const timer = setInterval(() => {
       setActive((current) => {
         const next = (current + 1) % photos.length;
@@ -43,7 +47,7 @@ export default function StationGallery({
       });
     }, AUTO_SLIDE_MS);
     return () => clearInterval(timer);
-  }, [dragging, photos.length, unit]);
+  }, [isActive, dragging, expanded, photos.length, unit]);
 
   if (!photos.length) {
     return <View style={{ height: unit(132), backgroundColor: '#eef1f2', borderRadius: unit(8) }} />;

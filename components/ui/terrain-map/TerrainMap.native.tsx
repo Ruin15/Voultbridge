@@ -39,6 +39,12 @@ export default function TerrainMap({
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    setTracksViewChanges(true);
+    const timer = setTimeout(() => setTracksViewChanges(false), 600);
+    return () => clearTimeout(timer);
+  }, [selectedStationId]);
+
   return (
     <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
       <MapView
@@ -82,7 +88,7 @@ export default function TerrainMap({
               selected={selectedStationId === station.id}
               unit={unit}
               mapMarker
-              onPress={() => onStationPress(station.id)}
+              onPress={() => undefined}
             />
           </Marker>
         ))}
