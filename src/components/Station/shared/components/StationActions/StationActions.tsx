@@ -1,8 +1,9 @@
 import { FONT_FAMILIES } from '@/constants/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useState } from 'react';
 import { Navigation } from 'lucide-react-native';
+import { Spinner } from '@/components/ui/spinner';
 import { STATION_VARIANT_LAYOUT } from '../../constants/stationVariant.constants';
 import type { StationVariant } from '../../types/stationShared.types';
 
@@ -102,7 +103,7 @@ export default function StationActions({
           }}
         >
           {connecting ? (
-            <ActivityIndicator size="small" color="#ffffff" />
+            <Spinner size="small" color="#ffffff" />
           ) : (
           <Text
             style={{

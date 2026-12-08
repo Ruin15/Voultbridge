@@ -13,7 +13,7 @@ Nothing already built is removed or changed by this plan. In particular, section
 
 ## How to run it
 
-- Run it after Stage 1B is verified and committed.
+- Run it as Stage 7: after the map and carousel stages (5 and 6) are tested and committed, and I say **Proceed**.
 - Do Part 1 first and verify it. Then do Part 2, then Part 3's checks.
 - Follow `AGENTS.md`. Do not edit it. It wins over this plan.
 - Keep every file to 150 lines or fewer (the soft limit in `AGENTS.md` is 150 to 200). Use `.get()` and `.set()` on shared values. No `console.log`. Use constants for numbers.
@@ -38,6 +38,7 @@ Check these likely causes. They are not confirmed:
 3. The map press handler was lost or not connected to the close function when the unfold animation was replaced by the slide animation.
 4. The exit animation never reports that it finished, so the card is never unmounted or the selection is never cleared.
 5. The X button also needs a check, even though it was not reported.
+6. With `react-native-maps`, a pin press and a map press can both fire on one tap on iOS, so the card may open and close in the same tap. The docs say `stopPropagation` on a `Marker` works on iOS only, and that Android does not pass marker presses to the map. Check both platforms.
 
 ### Required behavior
 
@@ -46,7 +47,7 @@ Check these likely causes. They are not confirmed:
 - **Pin tap:** if the pressed station is the open one, close the card. If it is another station, the old card exits and the new card enters, as in section 2.1 of `STATION_PLAN.md`.
 - **While closing:** ignore extra close taps. If the user taps another pin during the exit, open that station after the exit ends.
 - **Inside the card:** taps and swipes inside the card never close it.
-- **Map independent:** the map press comes in through a prop, such as `onMapPress`, and is not tied to the static image. The map will be replaced by Mapbox later, in `STATION_CAROUSEL_PLAN.md`.
+- **Map independent:** the map press comes in through a prop, such as `onMapPress`, and is not tied to one map. The map is `react-native-maps` now (see `REACT_NATIVE_MAPS_PLAN.md`).
 - Put the pin decision in a small pure helper, for example `getPinPressAction(openStationId, pressedStationId)` returning `'close'`, `'switch'`, or `'open'`. If the project has a test setup, add a test for it.
 
 **Done when:** all three exits close the card with the same exit animation, on a development build. Report the cause you found.
@@ -96,7 +97,7 @@ Read `useFilterDropdownDrag` first. Reuse it only if it fits, and only without c
 
 ## Part 3: Gesture Accuracy
 
-The card now has several gestures that can start from the same touch: the drag in Part 2, the gallery swipe, the content scroll, and (when `STATION_CAROUSEL_PLAN.md` Part 4 is built) the horizontal swipe to the next nearby station. They must never fight or fire together.
+The card now has several gestures that can start from the same touch: the drag in Part 2, the gallery swipe, the content scroll, and (built in Stage 6) the horizontal swipe to the next nearby station. They must never fight or fire together.
 
 ### Who owns each gesture
 
@@ -118,7 +119,7 @@ The card now has several gestures that can start from the same touch: the drag i
 - Put the axis decision in a pure helper, for example `getAxisLock(dx, dy, slop)`, and test it if the project has a test setup.
 - Check the installed Gesture Handler version's docs for how to make a pan wait for, or run beside, a scroll view or another pan (activation and failure offsets, simultaneous or exclusive handling). Do not use the old v2 API from memory.
 - Check whether the `react-native-reanimated-carousel` version installed in the carousel plan lets you set the activation and failure offsets of its pan (for example, a prop to configure its pan gesture). Do not assume it does. If it does not, say so and stop to ask me.
-- **If the carousel is not built yet:** do the card gestures now, and leave the station-swipe rows of the table for `STATION_CAROUSEL_PLAN.md` Part 4. That plan points back to this table.
+- **The carousel is already built** (Stage 6). Apply the station-swipe rows of the table too, and test them with the carousel. Fix any conflict between this drag and the swipe.
 
 ## Assumed Details (Change If Needed)
 
@@ -148,5 +149,5 @@ The card now has several gestures that can start from the same touch: the drag i
 - [ ] A diagonal drag does only one thing.
 - [ ] Taps on pins, the X button, the toggle, and charger points still work.
 - [ ] The card drag is off while the direction sheet is open.
-- [ ] After `STATION_CAROUSEL_PLAN.md` Part 4 is built: a horizontal swipe changes the station, a vertical drag never does, and the two never fire together.
+- [ ] With the carousel from Stage 6: a horizontal swipe changes the station, a vertical drag never does, and the two never fire together.
 - [ ] `FilterDropdown` and `DirectionConfirmation` behave exactly as before.

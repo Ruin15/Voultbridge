@@ -20,3 +20,7 @@ export const STATION_VARIANT_LAYOUT = {
     chargerCardMinHeight: 108,
   },
 } as const;
+
+export const STATION_VARIANT_COLORS = {
+  selectedChargerPoint: '#d8e7f1',
+} as const;

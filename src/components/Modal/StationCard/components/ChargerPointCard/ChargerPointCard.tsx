@@ -7,6 +7,7 @@ import type {
 } from '../../../../../types/station';
 import type { StationVariant } from '../../../../Station/shared/types/stationShared.types';
 import { STATION_VARIANT_LAYOUT } from '../../../../Station/shared/constants/stationVariant.constants';
+import { STATION_VARIANT_COLORS } from '../../../../Station/shared/constants/stationVariant.constants';
 import ChargerSpecColumn from '../ChargerSpecColumn';
 import ChargerPointStatus from '../ChargerPointStatus';
 
@@ -37,8 +38,11 @@ export default function ChargerPointCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${charger.name}${selected ? ', selected' : ''}`}
-      accessibilityState={{ selected, disabled: false }}
-      onPress={() => onSelectedChange?.(charger.id)}
+      accessibilityState={{ selected, disabled: status === 'occupied' }}
+      disabled={status === 'occupied'}
+      onPress={() => {
+        if (status !== 'occupied') onSelectedChange?.(charger.id);
+      }}
       style={{
         minHeight: unit(layout.chargerCardMinHeight),
         paddingHorizontal: unit(12),
@@ -46,7 +50,9 @@ export default function ChargerPointCard({
         borderRadius: unit(10),
         borderWidth: 1,
         borderColor: '#e1e5e8',
-        backgroundColor: selected ? '#d8e7f1' : '#ffffff',
+        backgroundColor: selected
+          ? STATION_VARIANT_COLORS.selectedChargerPoint
+          : '#ffffff',
         shadowColor: '#17384d',
         shadowOffset: { width: 0, height: unit(1) },
         shadowOpacity: 0.06,

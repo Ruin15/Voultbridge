@@ -1,8 +1,10 @@
 # MY_LOCATION_PLAN.md
 
-Plan for `src/components/buttons/myLocationBtn/MyLocationBtn.tsx`: a pulsing circle that blows out and fades (like Google Maps), plus the real location flow behind the button.
+Plan for the location flow behind `src/components/buttons/myLocationBtn/MyLocationBtn.tsx`, and for the pulse animation, which now belongs to the user location indicator on the map.
 
-Do the work in two parts. Finish and verify Part 1 before starting Part 2.
+The map is now `react-native-maps`, not Mapbox. The final steps are in `PLAN/REACT_NATIVE_MAPS_PLAN.md`. Where the plans differ, that plan wins.
+
+Part 1 was first built on the button, and Stage 5 moves it to the user indicator. Part 2 is built in Stage 5.
 
 ## Ground Rules
 
@@ -12,17 +14,18 @@ Do the work in two parts. Finish and verify Part 1 before starting Part 2.
 - Use `useResponsiveUnit()` sizes through the existing `unit` prop. `unit` is a JS function, not a worklet. Calculate every size outside worklets.
 - Use the installed `react-native-reanimated` for the pulse. Do not add an animation library.
 - Take the pulse color from the app theme or color tokens that hold the VoltBridge brand color. Do not hard-code a hex value in the component. Read `AGENTS.md` first to find where tokens live.
-- Keep the map as it is today. Do not build Mapbox here. It is planned in `STATION_CAROUSEL_PLAN.md`.
-- Do not change the button's size, position, border, or the `bottomOffset` rule. The pulse must not move or resize the button.
+- The map is `react-native-maps`. Do not build Mapbox. The map work is in `PLAN/REACT_NATIVE_MAPS_PLAN.md`.
+- Do not change the button's size, position, border, or the `bottomOffset` rule.
 
-## Part 1: Pulse Animation
+## Part 1: Pulse Animation (Moved to the User Indicator)
+
+The pulse was first built on the button. It now belongs to the user location indicator on the map, and it must be removed from the button. `REACT_NATIVE_MAPS_PLAN.md` Step C says how. The look and motion rules below still apply to the indicator.
 
 ### Look
 
-- One soft circle grows from behind the icon to the edge of the button, and fades from visible to fully transparent. Then it starts again.
-- The circle stays **inside the button**. Clip it with the button's round shape (`overflow: 'hidden'` with the same `borderRadius`). Check this on both Android and iOS.
+- One soft circle grows from behind the user dot and fades from visible to fully transparent. Then it starts again.
 - The fill is the brand color at low opacity. Do not use a border on the ring.
-- The icon stays on top, sharp, and does not scale or fade.
+- The dot stays on top, sharp, and does not scale or fade.
 - The pulse loops all the time, as long as the map screen is in view.
 
 ### Motion
@@ -33,7 +36,7 @@ Do the work in two parts. Finish and verify Part 1 before starting Part 2.
 - Easing: `Easing.out(Easing.cubic)`, so the circle blows out fast and then slows as it fades.
 - Duration: 1600 ms. Add a short rest of 400 ms between pulses (`withDelay` or a second timing step), so it breathes instead of flickering.
 - Run everything with `useAnimatedStyle` on the UI thread. No `setState` per frame and no JS timers.
-- Keep all numbers in `constants/myLocationBtn.constants.ts`: `PULSE_DURATION`, `PULSE_REST`, `SCALE_START`, `SCALE_END`, `OPACITY_START`.
+- Keep all numbers in the constants file: `PULSE_DURATION`, `PULSE_REST`, `SCALE_START`, `SCALE_END`, `OPACITY_START`, and the full ring size.
 
 ### Lifecycle (save battery)
 
@@ -44,19 +47,19 @@ Do the work in two parts. Finish and verify Part 1 before starting Part 2.
 ### Files
 
 ```
-src/components/buttons/myLocationBtn/
-  MyLocationBtn.tsx                 // button shell, press handling (small)
-  components/LocationPulse.tsx      // the animated ring only
-  hooks/useLocationPulse.ts         // progress, loop, focus/background pause
-  constants/myLocationBtn.constants.ts  // sizes, colors, timing, styles
-  types/myLocationBtn.types.ts
+UserLocationMarker/                       // a suggestion, follow AGENTS.md layout
+  UserLocationMarker.tsx                  // dot and ring on the map (small)
+  components/LocationPulse/LocationPulse.tsx   // the animated ring only
+  hooks/useLocationPulse.ts               // progress, loop, focus/background pause
+  constants/userLocationMarker.constants.ts
+  types/userLocationMarker.types.ts
 ```
 
-- Move the inline styles of the current button into the constants file as a function of `unit`, so `MyLocationBtn.tsx` stays short.
+- Move the pulse files out of `myLocationBtn/`. Do not copy them, and do not leave any pulse code in the button.
 - `LocationPulse` takes `size` (a number, already calculated with `unit`) and the color. It does not call `useResponsiveUnit()` inside a worklet.
-- Mark the ring `pointerEvents="none"` so it never blocks the press.
+- Mark the ring `pointerEvents="none"`.
 
-**Done when:** the ring blows out and fades in a loop, stays inside the button, does not block taps, pauses off-screen and in the background, and the button looks and sits exactly as before.
+**Done when:** the ring blows out and fades in a loop around the user dot, pauses off-screen and in the background, no pulse code is left in `myLocationBtn`, and the button looks and sits exactly as it did before the pulse was added.
 
 ## Part 2: Real Location (Permission, GPS, Map Centering)
 
@@ -69,7 +72,7 @@ src/components/buttons/myLocationBtn/
 
 ### Hook: `hooks/useUserLocation.ts`
 
-Return `{ status, locate }`.
+Return `{ status, locate }`. `REACT_NATIVE_MAPS_PLAN.md` Step C adds the latest `coords` and position watching to this same hook. Keep it as the one place for location.
 
 | Status | Meaning |
 | --- | --- |
@@ -85,20 +88,14 @@ Return `{ status, locate }`.
   3. Read a quick position with `getLastKnownPositionAsync`, if there is one, and send it right away so the map moves without waiting.
   4. Read a fresh position with `getCurrentPositionAsync` (balanced accuracy) and send it.
 - Ignore a second tap while `locating`.
-- Never print, log, or store the coordinates. Pass them only to the caller.
+- Never print, log, save, or send the coordinates. Keep them in memory only, and pass them to the caller and the user indicator.
 
 ### Button changes
 
 - Add an `onLocate(coords: { latitude: number; longitude: number })` prop. Keep the `unit` prop.
 - On press, call `locate()`. When a position comes back, call `onLocate(coords)`.
-- The map is still a static image, so the parent only keeps the callback for now. Mark the spot:
-
-```ts
-// TODO(MAPBOX): move the Mapbox Camera to these coordinates with an eased animation.
-// Planned in STATION_CAROUSEL_PLAN.md. The map is still a static image.
-```
-
-- The pulse keeps looping in every status. Only the icon changes: normal color when `located` or `idle`, muted when `denied` or `error`. Keep the accessibility label, and update it for `denied` ("Allow location access").
+- The parent moves the map camera to the coordinates, as `REACT_NATIVE_MAPS_PLAN.md` Step D says: a travel animation, with no zoom change. Do not leave a `TODO` comment for this.
+- The button has no pulse. Only the icon changes: normal color when `located` or `idle`, muted when `denied` or `error`. Keep the accessibility label, and update it for `denied` ("Allow location access").
 - Do not show a long error on screen here. If an error message is needed, use the existing toast pattern in the app, one at a time.
 
 ### Files to add
@@ -109,31 +106,28 @@ src/components/buttons/myLocationBtn/hooks/useUserLocation.ts
 
 If `MyLocationBtn.tsx` goes over 150 lines, split press handling into a small hook.
 
-**Done when:** tapping asks for permission once, finds the position, calls `onLocate`, handles refused permission and GPS-off without a crash, and the pulse keeps looping the whole time.
+**Done when:** the permission is asked once when the map first opens (see `REACT_NATIVE_MAPS_PLAN.md`), tapping the button moves the camera to the position, and refused permission and GPS-off are handled without a crash.
 
 ## Assumed Details (Change If Needed)
 
-- The pulse loops even when the location permission is refused.
+- The pulse is on the user indicator, which shows only when location is allowed.
 - One ring only. A second, delayed ring can be added later with a constant for the ring count.
 - Foreground permission only. No background tracking.
-- The blue user dot on the map is not part of this plan. Mapbox's `LocationPuck` can show it later in `STATION_CAROUSEL_PLAN.md`.
 - Names and folder layout above are suggestions.
 
 ## Verification Checklist
 
 - [ ] `npx tsc --noEmit -p tsconfig.check.json` and `npm run lint` show no new errors.
 - [ ] No file exceeds 150 lines.
-- [ ] The ring grows from the icon, fades to fully transparent, and restarts with a short rest.
-- [ ] The ring stays inside the round button on Android and iOS.
-- [ ] The icon does not scale, fade, or shift.
-- [ ] The button's size, position, and border are the same as before.
-- [ ] The ring never blocks taps on the button.
+- [ ] The ring grows from the user dot, fades to fully transparent, and restarts with a short rest.
+- [ ] The dot does not scale, fade, or shift.
+- [ ] No pulse code is left in `myLocationBtn`, and the button's size, position, and border are the same as before the pulse was added.
+- [ ] The ring never blocks touches.
 - [ ] The loop stops when the screen loses focus or the app goes to the background, and restarts after.
 - [ ] With "reduce motion" on, the ring is still and does not loop.
 - [ ] The pulse color comes from a theme token, not a hard-coded hex.
-- [ ] First tap asks for location permission. Allowing it calls `onLocate` with coordinates.
-- [ ] Refusing permission does not crash. A second tap opens settings if it cannot be asked again.
+- [ ] The permission is asked once when the map first opens. Allowing it gives coordinates to the user indicator and to `onLocate`.
+- [ ] Refusing permission does not crash. A tap on the button opens settings if it cannot be asked again.
 - [ ] A second tap while locating is ignored.
-- [ ] No coordinates are logged or stored.
-- [ ] The `TODO(MAPBOX)` comment is present.
+- [ ] No coordinates are logged, saved, or sent.
 - [ ] Checked on a small and a large phone, and on a low-end Android phone for smoothness.

@@ -20,6 +20,7 @@ import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
 import TerrainMap from '@/components/ui/terrain-map/TerrainMap.native';
 
 
+
 export default function Index() {
   
 
@@ -83,13 +84,11 @@ export default function Index() {
   return (
     <TabScreen>
       <View className="bg-[#f5f5f5]" style={{ flex: 1, overflow: 'hidden' }}>
-        {/* <MapCanvas
-          blurTarget={mapBlurTarget}
-          selectedStationId={selectedStationId}
-          unit={unit}
-          onStationPress={handleStationSelection}
-        /> */}
-        <TerrainMap />
+        <TerrainMap
+          ref={mapBlurTarget}
+          onStationSelect={handleStationSelection}
+          
+        />
         <View
           pointerEvents="box-none"
           style={{
