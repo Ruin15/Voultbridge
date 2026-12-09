@@ -11,13 +11,14 @@ export const AXIS_VERTICAL = 2;
 export function getAxisLock(
   translationX: number,
   translationY: number,
-  slop = CARD_DRAG_AXIS_LOCK_SLOP,
+  slop?: number,
 ) {
   'worklet';
 
+  const axisLockSlop = slop ?? CARD_DRAG_AXIS_LOCK_SLOP;
   const horizontal = Math.abs(translationX);
   const vertical = Math.abs(translationY);
-  if (horizontal < slop && vertical < slop) return AXIS_NONE;
+  if (horizontal < axisLockSlop && vertical < axisLockSlop) return AXIS_NONE;
   return horizontal > vertical ? AXIS_HORIZONTAL : AXIS_VERTICAL;
 }
 
@@ -25,14 +26,19 @@ export function hasPassedDragThreshold(
   distance: number,
   velocity: number,
   travel: number,
-  distanceRatio = CARD_DRAG_SNAP_DISTANCE_RATIO,
-  velocityThreshold = CARD_DRAG_SNAP_VELOCITY_THRESHOLD,
+  distanceRatio?: number,
+  velocityThreshold?: number,
 ) {
   'worklet';
 
+  const snapDistanceRatio =
+    distanceRatio ?? CARD_DRAG_SNAP_DISTANCE_RATIO;
+  const snapVelocityThreshold =
+    velocityThreshold ?? CARD_DRAG_SNAP_VELOCITY_THRESHOLD;
   return (
     travel > 0 &&
-    (distance >= travel * distanceRatio || velocity >= velocityThreshold)
+    (distance >= travel * snapDistanceRatio ||
+      velocity >= snapVelocityThreshold)
   );
 }
 
