@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel';
+import {
+  Carousel,
+  type CarouselItemAnimation,
+  type CarouselRef,
+} from 'react-native-reanimated-carousel';
 import type { Station } from '../../../../../types/station';
 import StationCard from '../../../../Modal/StationCard';
 import {
@@ -8,6 +12,23 @@ import {
   STATION_CAROUSEL_SIDE_GAP,
 } from '../../constants/stationCarousel.constants';
 import { getNearbyStations } from '../../helpers/getNearbyStations';
+
+const stationCarouselItemAnimation: CarouselItemAnimation = (
+  relativeProgress,
+) => {
+  'worklet';
+
+  return {
+    transform: [
+      {
+        scale:
+          1 -
+          (1 - STATION_CAROUSEL_NEIGHBOR_SCALE) *
+            Math.min(1, Math.abs(relativeProgress)),
+      },
+    ],
+  };
+};
 
 type StationCarouselProps = {
   openedStationId: string;
@@ -65,16 +86,7 @@ export default function StationCarousel({
         contentContainerStyle={{ alignItems: 'center' }}
         renderWindowSize={3}
         snapMode="page"
-        itemAnimation={(relativeProgress) => ({
-          transform: [
-            {
-              scale:
-                1 -
-                (1 - STATION_CAROUSEL_NEIGHBOR_SCALE) *
-                  Math.min(1, Math.abs(relativeProgress)),
-            },
-          ],
-        })}
+        itemAnimation={stationCarouselItemAnimation}
         onConfigurePanGesture={(gesture) =>
           gesture.activeOffsetX([-8, 8]).failOffsetY([-8, 8])
         }
