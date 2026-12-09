@@ -1,38 +1,31 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated from 'react-native-reanimated';
 import {
   Carousel,
-  type CarouselItemAnimation,
   type CarouselRef,
 } from 'react-native-reanimated-carousel';
-import type { Station } from '../../../../../types/station';
+import useNavigationMetrics from '../../../../../context/NavigationMetricsContext/useNavigationMetrics';
+import { getStationCardLayout } from '../../../../Modal/StationCard/helpers/stationCardLayout';
+import type {
+  Station,
+  StationCoordinate,
+} from '../../../../../types/station';
 import StationCard from '../../../../Modal/StationCard';
 import {
+  STATION_CAROUSEL_CARD_GAP,
   STATION_CAROUSEL_NEIGHBOR_SCALE,
-  STATION_CAROUSEL_SIDE_GAP,
 } from '../../constants/stationCarousel.constants';
 import { getNearbyStations } from '../../helpers/getNearbyStations';
-
-const stationCarouselItemAnimation: CarouselItemAnimation = (
-  relativeProgress,
-) => {
-  'worklet';
-
-  return {
-    transform: [
-      {
-        scale:
-          1 -
-          (1 - STATION_CAROUSEL_NEIGHBOR_SCALE) *
-            Math.min(1, Math.abs(relativeProgress)),
-      },
-    ],
-  };
-};
+import { configureStationCarouselPanGesture } from '../../helpers/stationCarousel.helpers';
+import useStationCarouselMotion from '../../hooks/useStationCarouselMotion';
+import { STATION_TAB_EDGE_INSET } from '../../../../../constants/station.constants';
 
 type StationCarouselProps = {
   openedStationId: string;
   stations: Station[];
+  referenceCoordinate: StationCoordinate | null;
   unit: (value: number) => number;
   fontsLoaded: boolean;
   carouselRef: React.RefObject<CarouselRef | null>;
@@ -46,6 +39,7 @@ type StationCarouselProps = {
 export default function StationCarousel({
   openedStationId,
   stations,
+  referenceCoordinate,
   unit,
   fontsLoaded,
   carouselRef,
@@ -55,14 +49,48 @@ export default function StationCarousel({
   onStartCharging,
   closeRequestKey,
 }: StationCarouselProps) {
-  const { width } = useWindowDimensions();
-  const nearbyStations = getNearbyStations(openedStationId, stations);
-  const itemSize = width - unit(STATION_CAROUSEL_SIDE_GAP);
-  const activeIndexRef = useRef(0);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { tabBarHeight } = useNavigationMetrics();
+  const cardWidth = width - unit(STATION_TAB_EDGE_INSET) * 2;
+  const cardGap = unit(STATION_CAROUSEL_CARD_GAP);
+  const itemSize =
+    (cardWidth * (1 + STATION_CAROUSEL_NEIGHBOR_SCALE)) / 2 + cardGap;
+  const nearbyStations = useMemo(
+    () => getNearbyStations(openedStationId, stations, referenceCoordinate),
+    [openedStationId, referenceCoordinate, stations],
+  );
+  const carouselBounds = getStationCardLayout({
+    availableHeight: height,
+    topInset: insets.top,
+    bottomInset: insets.bottom,
+    tabBarHeight,
+    headerHeight: 0,
+    actionsHeight: 0,
+    contentHeight: 0,
+    expanded: false,
+    unit,
+  });
+  const openedStationIndex = nearbyStations.findIndex(
+    (station) => station.id === openedStationId,
+  );
+  const initialIndex = Math.max(0, openedStationIndex);
+  const activeIndexRef = useRef(initialIndex);
+  const motion = useStationCarouselMotion({
+    stations: nearbyStations,
+    activeIndexRef,
+    maxCardHeight: carouselBounds.maxCardHeight,
+    sideOffset: (width - itemSize) / 2,
+    closing: closeRequestKey > 0,
+  });
+  const entryStationIdRef = useRef(openedStationId);
+  const entrancePendingRef = useRef(true);
 
   useEffect(() => {
-    activeIndexRef.current = 0;
-  }, [openedStationId]);
+    if (activeIndexRef.current !== initialIndex) {
+      motion.setActiveIndex(initialIndex);
+    }
+  }, [initialIndex, motion.setActiveIndex]);
 
   return (
     <View
@@ -70,45 +98,79 @@ export default function StationCarousel({
       style={{
         position: 'absolute',
         right: 0,
-        bottom: 0,
+        bottom: carouselBounds.bottomOffset,
         left: 0,
-        height: '100%',
       }}
     >
-      <Carousel
-        ref={carouselRef}
-        data={nearbyStations}
-        keyExtractor={(station) => station.id}
-        defaultIndex={0}
-        loop={false}
-        itemSize={itemSize}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ alignItems: 'center' }}
-        renderWindowSize={3}
-        snapMode="page"
-        itemAnimation={stationCarouselItemAnimation}
-        onConfigurePanGesture={(gesture) =>
-          gesture.activeOffsetX([-8, 8]).failOffsetY([-8, 8])
+      <Animated.View
+        pointerEvents={
+          motion.activeCardGeometry && closeRequestKey === 0
+            ? 'box-none'
+            : 'none'
         }
-        onSnapToItem={(index) => {
-          if (index === activeIndexRef.current) return;
-          activeIndexRef.current = index;
-          onActiveStationChange(nearbyStations[index].id);
-        }}
-        renderItem={({ item, index }) => (
-          <StationCard
-            key={item.id}
-            station={item}
-            unit={unit}
-            fontsLoaded={fontsLoaded}
-            active={index === activeIndexRef.current}
-            onCloseRequest={onCloseRequest}
-            onClose={onClose}
-            onStartCharging={() => onStartCharging(item.id)}
-            closeRequestKey={closeRequestKey}
-          />
-        )}
-      />
+        style={[
+          { width: '100%', height: carouselBounds.maxCardHeight },
+          motion.viewportStyle,
+        ]}
+      >
+        <Carousel
+          ref={carouselRef}
+          data={nearbyStations}
+          keyExtractor={(station) => station.id}
+          defaultIndex={initialIndex}
+          loop={false}
+          itemSize={itemSize}
+          scrollEnabled={
+            closeRequestKey === 0 &&
+            !motion.cardInteraction.expanded &&
+            !motion.cardInteraction.snapping &&
+            !motion.cardInteraction.directionVisible
+          }
+          style={{ flex: 1, pointerEvents: 'box-none' }}
+          contentContainerStyle={{
+            alignItems: 'center',
+            pointerEvents: 'box-none',
+          }}
+          renderWindowSize={3}
+          snapMode="page"
+          itemAnimation={motion.itemAnimation}
+          onScrollStart={() => {
+            entrancePendingRef.current = false;
+          }}
+          onConfigurePanGesture={(gesture) =>
+            configureStationCarouselPanGesture(gesture, motion.axisLock)
+          }
+          onSnapToItem={(index) => {
+            if (index === activeIndexRef.current) return;
+            entrancePendingRef.current = false;
+            motion.setActiveIndex(index);
+            onActiveStationChange(nearbyStations[index].id);
+          }}
+          renderItem={({ item, index }) => (
+            <StationCard
+              key={item.id}
+              station={item}
+              unit={unit}
+              cardWidth={cardWidth}
+              fontsLoaded={fontsLoaded}
+              active={index === activeIndexRef.current}
+              animateEntrance={
+                entrancePendingRef.current &&
+                item.id === entryStationIdRef.current
+              }
+              onCloseRequest={onCloseRequest}
+              onClose={onClose}
+              onStartCharging={() => onStartCharging(item.id)}
+              closeRequestKey={
+                index === activeIndexRef.current ? closeRequestKey : 0
+              }
+              axisLock={motion.axisLock}
+              onCardInteractionChange={motion.handleCardInteractionChange}
+              onCardGeometryChange={motion.handleCardGeometryChange}
+            />
+          )}
+        />
+      </Animated.View>
     </View>
   );
 }

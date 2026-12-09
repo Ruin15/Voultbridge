@@ -20,7 +20,7 @@ export default function StationSkeleton({
       style={{
         gap: unit(card ? 8 : 12),
         width: '100%',
-        maxWidth: unit(card ? 377 : 720),
+        maxWidth: card ? undefined : unit(720),
         alignSelf: 'center',
       }}
     >

@@ -18,6 +18,12 @@ import {
   CHARGERS_DROPDOWN_RETURN_DURATION_MS,
 } from '../constants/stationCard.constants';
 import {
+  AXIS_NONE,
+  AXIS_VERTICAL,
+  getAxisLock,
+  hasPassedDragThreshold,
+} from '../helpers/cardDrag.helpers';
+import {
   getChargersDropdownDragCloseDuration,
   getChargersDropdownProgress,
 } from '../helpers/chargersDropdownDrag.helpers';
@@ -25,35 +31,50 @@ import type { ChargersDropdownDragOptions } from '../types/stationCard.types';
 
 export default function useChargersDropdownDrag({
   progress,
+  axisLock,
+  snapping,
   viewportHeight,
+  enabled,
   onCollapse,
+  beginSnap,
+  finishSnap,
 }: ChargersDropdownDragOptions) {
   const scrollY = useSharedValue(0);
   const draggingDropdown = useSharedValue(false);
   const dragStartTranslationY = useSharedValue(0);
+  const scrollAtTouchStart = useSharedValue(false);
   const scrollGesture = useNativeGesture();
   const panConfig = useMemo<Parameters<typeof usePanGesture>[0]>(
     () => ({
+      enabled,
       activeOffsetY: CHARGERS_DROPDOWN_DRAG_ACTIVATION_DISTANCE,
       failOffsetX: [
         -CHARGERS_DROPDOWN_DRAG_FAIL_OFFSET_X,
         CHARGERS_DROPDOWN_DRAG_FAIL_OFFSET_X,
       ],
       simultaneousWith: scrollGesture,
-      onActivate: () => {
+      onBegin: function onBegin() {
         'worklet';
+        if (snapping.get()) return;
+        axisLock.set(AXIS_NONE);
+        scrollAtTouchStart.set(scrollY.get() <= 0);
+      },
+      onActivate: (event) => {
+        'worklet';
+        if (snapping.get()) return;
+        if (axisLock.get() === AXIS_NONE) {
+          axisLock.set(
+            getAxisLock(event.translationX, event.translationY),
+          );
+        }
+        if (axisLock.get() !== AXIS_VERTICAL) return;
         cancelAnimation(progress);
         dragStartTranslationY.set(0);
-        draggingDropdown.set(scrollY.get() <= 0);
+        draggingDropdown.set(scrollAtTouchStart.get());
       },
       onUpdate: (event) => {
         'worklet';
-        if (!draggingDropdown.get()) {
-          if (scrollY.get() > 0) return;
-          dragStartTranslationY.set(event.translationY);
-          draggingDropdown.set(true);
-          return;
-        }
+        if (!draggingDropdown.get() || snapping.get()) return;
 
         const dragDistance = Math.min(
           viewportHeight,
@@ -74,13 +95,16 @@ export default function useChargersDropdownDrag({
         const shouldCollapse =
           !event.canceled &&
           viewportHeight > 0 &&
-          (dragDistance >
-            viewportHeight * CHARGERS_DROPDOWN_COLLAPSE_HEIGHT_RATIO ||
-            (dragDistance > 0 &&
-              event.velocityY >
-                CHARGERS_DROPDOWN_COLLAPSE_VELOCITY_THRESHOLD));
+          hasPassedDragThreshold(
+            dragDistance,
+            Math.max(0, event.velocityY),
+            viewportHeight,
+            CHARGERS_DROPDOWN_COLLAPSE_HEIGHT_RATIO,
+            CHARGERS_DROPDOWN_COLLAPSE_VELOCITY_THRESHOLD,
+          );
 
         if (shouldCollapse) {
+          beginSnap();
           scheduleOnRN(
             onCollapse,
             getChargersDropdownDragCloseDuration(
@@ -91,21 +115,28 @@ export default function useChargersDropdownDrag({
           return;
         }
 
+        beginSnap();
         progress.set(
           withTiming(1, {
             duration: CHARGERS_DROPDOWN_RETURN_DURATION_MS,
             easing: Easing.out(Easing.cubic),
-          }),
+          }, finishSnap),
         );
       },
     }),
     [
+      axisLock,
+      beginSnap,
       dragStartTranslationY,
       draggingDropdown,
+      enabled,
+      finishSnap,
       onCollapse,
       progress,
       scrollGesture,
       scrollY,
+      scrollAtTouchStart,
+      snapping,
       viewportHeight,
     ],
   );

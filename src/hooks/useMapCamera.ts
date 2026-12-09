@@ -1,10 +1,16 @@
 import { useCallback, useRef } from 'react';
 import MapView, { type Camera } from 'react-native-maps';
+import {
+  MY_LOCATION_MAX_ZOOM,
+  MY_LOCATION_MIN_ALTITUDE_METERS,
+  MY_LOCATION_ZOOM_IN_RATIO,
+} from '../constants/map.constants';
 
 const TRAVEL_MIN_MS = 600;
 const TRAVEL_MAX_MS = 1600;
 const DISTANCE_MIN_METERS = 100;
 const DISTANCE_MAX_METERS = 5000;
+const CAMERA_ZOOM_DURATION_MS = 420;
 
 export function getCameraTravelDuration(distanceMeters: number) {
   const clamped = Math.min(
@@ -79,5 +85,41 @@ export default function useMapCamera() {
     );
   }, []);
 
-  return { mapRef, moveTo, moveToOnce, getCamera, restoreCamera };
+  const zoomInByArea = useCallback(async () => {
+    const camera = await getCamera();
+    if (!camera) return;
+
+    const scale = Math.sqrt(1 - MY_LOCATION_ZOOM_IN_RATIO);
+    if (camera.altitude !== undefined) {
+      mapRef.current?.animateCamera(
+        {
+          ...camera,
+          altitude: Math.max(
+            MY_LOCATION_MIN_ALTITUDE_METERS,
+            camera.altitude * scale,
+          ),
+        },
+        { duration: CAMERA_ZOOM_DURATION_MS },
+      );
+      return;
+    }
+    if (camera.zoom !== undefined) {
+      const zoomStep = Math.log2(1 / scale);
+      mapRef.current?.animateCamera(
+        { ...camera, zoom: Math.min(MY_LOCATION_MAX_ZOOM, camera.zoom + zoomStep) },
+        { duration: CAMERA_ZOOM_DURATION_MS },
+      );
+      return;
+    }
+    throw new Error('The map camera exposes neither altitude nor zoom.');
+  }, [getCamera, mapRef]);
+
+  return {
+    mapRef,
+    moveTo,
+    moveToOnce,
+    getCamera,
+    restoreCamera,
+    zoomInByArea,
+  };
 }

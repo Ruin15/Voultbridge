@@ -13,18 +13,22 @@ type StationCardLayout = {
 
 type StationCardShellProps = {
   unit: (value: number) => number;
+  cardWidth: number;
   layout: StationCardLayout;
   cardStyle: StyleProp<ViewStyle>;
   animatedStyle: AnimatedStyle<ViewStyle>;
+  interactive: boolean;
   onLayoutHeight: (height: number) => void;
   children: ReactNode;
 };
 
 export default function StationCardShell({
   unit,
+  cardWidth,
   layout,
   cardStyle,
   animatedStyle,
+  interactive,
   onLayoutHeight,
   children,
 }: StationCardShellProps) {
@@ -33,18 +37,18 @@ export default function StationCardShell({
       pointerEvents="box-none"
       style={{
         position: 'absolute',
-        left: unit(12),
-        right: unit(12),
+        left: 0,
+        right: 0,
         bottom: layout.bottomOffset,
         alignItems: 'center',
       }}
     >
       <Animated.View
+        pointerEvents={interactive ? 'auto' : 'none'}
         onLayout={(event) => onLayoutHeight(event.nativeEvent.layout.height)}
         style={[
           {
-            width: '100%',
-            maxWidth: unit(377),
+            width: cardWidth,
             minHeight: layout.minCardHeight,
             maxHeight: layout.maxCardHeight,
             paddingHorizontal: unit(12),

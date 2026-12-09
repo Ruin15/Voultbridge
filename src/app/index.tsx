@@ -8,36 +8,38 @@ import WalletBtn from '../components/buttons/walletBtn/WalletBtn';
 import { useRegisterNavigationBlurTarget } from '../components/navigation/NavigationShell';
 import TabScreen from '../components/navigation/TabScreen';
 import { useResponsiveUnit } from '../responsiveDesign/responsiveDesign';
-import { MOCK_STATIONS } from '../constants/station.constants';
+import {
+  MOCK_STATIONS,
+  STATION_TAB_EDGE_INSET,
+} from '../constants/station.constants';
 import { useFontsContext } from '../context/FontsContext';
 import type { FilterDropdownTriggerBounds } from '../components/FilterDropdown';
 import TerrainMap from '@/components/ui/terrain-map/TerrainMap.native';
 import useMapCamera, { getDistanceMeters } from '../hooks/useMapCamera';
+import useStationCardSelection from '../components/Station/shared/hooks/useStationCardSelection';
 import useUserLocation from '../components/buttons/myLocationBtn/hooks/useUserLocation';
 import { buildSampleStations } from '../dev/sampleStations/helpers/buildSampleStations';
 import { USE_SAMPLE_STATIONS } from '../dev/sampleStations/constants/sampleStations.constants';
 import type { Station } from '../types/station';
+import type { Region } from 'react-native-maps';
+import { MY_LOCATION_CENTERED_TOLERANCE_METERS } from '../constants/map.constants';
 import type { CarouselRef } from 'react-native-reanimated-carousel';
-import type { Camera } from 'react-native-maps';
 import StationCarousel from '../components/Station/shared/components/StationCarousel';
-import { getNearbyStations } from '../components/Station/shared/helpers/getNearbyStations';
 import MapScreenHeader from '../components/MapScreenHeader';
 export default function Index() {
   const { unit } = useResponsiveUnit();
-  const headerOuterInset = unit(HEADER_HORIZONTAL_UNITS.containerInset);
+  const headerOuterInset = unit(STATION_TAB_EDGE_INSET);
   const headerContentPadding = unit(HEADER_HORIZONTAL_UNITS.contentPadding);
   const headerGutter = headerOuterInset + headerContentPadding;
   const { fontsLoaded } = useFontsContext();
   const mapBlurTarget = useRef<NonNullable<BlurViewProps['blurTarget']>['current']>(null);
   const registerNavigationBlurTarget = useRegisterNavigationBlurTarget();
-  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
-  const [closeRequestKey, setCloseRequestKey] = useState(0);
   const [sampleStations, setSampleStations] = useState<Station[]>([]);
   const mapCamera = useMapCamera();
   const location = useUserLocation();
   const firstFixRef = useRef(false);
   const carouselRef = useRef<CarouselRef | null>(null);
-  const cameraBeforeOpenRef = useRef<Camera | null>(null);
+  const [locationCentered, setLocationCentered] = useState(false);
   const [filterState, setFilterState] = useState<{
     visible: boolean;
     triggerBounds: FilterDropdownTriggerBounds | null;
@@ -47,46 +49,20 @@ export default function Index() {
       ? sampleStations
       : []
     : MOCK_STATIONS;
-  const handleCloseRequest = useCallback(() => {
-    if (location.coords) {
-      mapCamera.moveTo(
-        location.coords.latitude,
-        location.coords.longitude,
-        0,
-      );
-      return;
-    }
-    if (cameraBeforeOpenRef.current) {
-      mapCamera.restoreCamera(cameraBeforeOpenRef.current);
-    }
-  }, [location.coords, mapCamera]);
-
-  const handleStationSelection = useCallback((stationId: string) => {
-    if (selectedStationId === stationId) {
-      handleCloseRequest();
-      setCloseRequestKey((current) => current + 1);
-      return;
-    }
-
-    if (selectedStationId !== null) {
-      const nearby = getNearbyStations(selectedStationId, stations);
-      const index = nearby.findIndex((station) => station.id === stationId);
-      if (index >= 0) carouselRef.current?.scrollTo({ index });
-      return;
-    }
-
-    void mapCamera.getCamera().then((camera) => {
-      cameraBeforeOpenRef.current = camera;
-    });
-    setSelectedStationId(stationId);
-  }, [selectedStationId, stations, mapCamera, handleCloseRequest]);
-
-  const handleMapPress = useCallback(() => {
-    if (selectedStationId !== null) {
-      handleCloseRequest();
-      setCloseRequestKey((current) => current + 1);
-    }
-  }, [selectedStationId, handleCloseRequest]);
+  const stationSelection = useStationCardSelection(
+    stations,
+    location.coords,
+    mapCamera,
+  );
+  const {
+    selectedStationId,
+    closeRequestKey,
+    referenceCoordinate: stationRowCoordinate,
+    requestClose,
+    handleStationPress,
+    handleStationClose,
+    handleActiveStationChange,
+  } = stationSelection;
 
   useEffect(() => {
     if (!location.coords) return;
@@ -102,23 +78,6 @@ export default function Index() {
     firstFixRef.current = true;
   }, [location.coords, mapCamera.moveToOnce]);
 
-  const handleStationClose = useCallback(() => {
-    setCloseRequestKey(0);
-    setSelectedStationId(null);
-  }, []);
-
-  const handleActiveStationChange = useCallback((stationId: string) => {
-    setSelectedStationId(stationId);
-    const station = stations.find((item) => item.id === stationId);
-    if (!station || !location.coords) return;
-    const distance = getDistanceMeters(location.coords, station.coordinate);
-    mapCamera.moveTo(
-      station.coordinate.latitude,
-      station.coordinate.longitude,
-      distance,
-    );
-  }, [location.coords, mapCamera, stations]);
-
   const handleOpenFilters = useCallback(
     (triggerBounds: FilterDropdownTriggerBounds) =>
       setFilterState({ visible: true, triggerBounds }),
@@ -127,6 +86,16 @@ export default function Index() {
   const handleFilterClose = useCallback(() => {
     setFilterState((current) => ({ ...current, visible: false }));
   }, []);
+  const handleMapRegionChangeComplete = useCallback(
+    (region: Region) => {
+      setLocationCentered(
+        location.coords !== null &&
+          getDistanceMeters(region, location.coords) <=
+            MY_LOCATION_CENTERED_TOLERANCE_METERS,
+      );
+    },
+    [location.coords],
+  );
 
   useEffect(() => registerNavigationBlurTarget(mapBlurTarget), [
     mapBlurTarget,
@@ -143,8 +112,9 @@ export default function Index() {
           stations={stations}
           userCoords={location.coords}
           unit={unit}
-          onStationPress={handleStationSelection}
-          onMapPress={handleMapPress}
+          onStationPress={handleStationPress}
+          onMapPress={requestClose}
+          onRegionChangeComplete={handleMapRegionChangeComplete}
         />
         <MapScreenHeader
           unit={unit}
@@ -160,6 +130,10 @@ export default function Index() {
           unit={unit}
           status={location.status}
           locate={location.locate}
+          centered={locationCentered}
+          onZoomIn={() => {
+            void mapCamera.zoomInByArea();
+          }}
           onLocate={(coords) => {
             if (!location.coords) {
               mapCamera.moveTo(coords.latitude, coords.longitude, 0);
@@ -174,11 +148,12 @@ export default function Index() {
           <StationCarousel
             openedStationId={selectedStationId}
             stations={stations}
+            referenceCoordinate={stationRowCoordinate}
             unit={unit}
             fontsLoaded={fontsLoaded}
             carouselRef={carouselRef}
             onActiveStationChange={handleActiveStationChange}
-            onCloseRequest={handleCloseRequest}
+            onCloseRequest={requestClose}
             onClose={handleStationClose}
             onStartCharging={() => undefined}
             closeRequestKey={closeRequestKey}

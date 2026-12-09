@@ -7,34 +7,57 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+import { CARD_DRAG_START_TRANSLATE_Y_RATIO } from '../constants/stationCard.constants';
 
 const OPEN_DURATION_MS = 420;
 const CLOSE_DURATION_MS = 252;
 const REDUCED_MOTION_DURATION_MS = 120;
-const START_TRANSLATE_Y_RATIO = 1.15;
 
-export default function useCardSlideMotion(onClosed: () => void) {
-  const [isOpen, setIsOpen] = useState(false);
-  const progress = useSharedValue(0);
+export default function useCardSlideMotion(
+  onClosed: () => void,
+  animateEntrance = true,
+) {
+  const [isOpen, setIsOpen] = useState(!animateEntrance);
+  const progress = useSharedValue(animateEntrance ? 0 : 1);
   const cardHeight = useSharedValue(0);
+  const mounted = useSharedValue(true);
   const reducedMotion = useReducedMotion();
   const onClosedRef = useRef(onClosed);
-  const mountedRef = useRef(true);
-  const openingStartedRef = useRef(false);
+  const openingStartedRef = useRef(!animateEntrance);
 
   useEffect(() => {
     onClosedRef.current = onClosed;
   }, [onClosed]);
 
   useEffect(() => {
-    mountedRef.current = true;
+    mounted.set(true);
     return () => {
-      mountedRef.current = false;
+      mounted.set(false);
     };
-  }, []);
+  }, [mounted]);
+
+  const notifyClosed = useCallback(() => {
+    if (mounted.get()) onClosedRef.current();
+  }, [mounted]);
+
+  const onOpenAnimationFinished = useCallback(
+    function onOpenAnimationFinished(finished?: boolean) {
+      'worklet';
+      if (finished) scheduleOnRN(setIsOpen, true);
+    },
+    [],
+  );
+
+  const onCloseAnimationFinished = useCallback(
+    function onCloseAnimationFinished(finished?: boolean) {
+      'worklet';
+      if (finished && mounted.get()) scheduleOnRN(notifyClosed);
+    },
+    [mounted, notifyClosed],
+  );
 
   const open = useCallback(() => {
-    if (!mountedRef.current || openingStartedRef.current) return;
+    if (!mounted.get() || openingStartedRef.current) return;
     openingStartedRef.current = true;
     progress.set(
       withTiming(
@@ -45,15 +68,13 @@ export default function useCardSlideMotion(onClosed: () => void) {
             : OPEN_DURATION_MS,
           easing: Easing.out(Easing.cubic),
         },
-        (finished) => {
-          if (finished) scheduleOnRN(setIsOpen, true);
-        },
+        onOpenAnimationFinished,
       ),
     );
-  }, [progress, reducedMotion]);
+  }, [mounted, onOpenAnimationFinished, progress, reducedMotion]);
 
   const close = useCallback(() => {
-    if (!mountedRef.current) return;
+    if (!mounted.get()) return;
     setIsOpen(false);
     progress.set(
       withTiming(
@@ -64,31 +85,30 @@ export default function useCardSlideMotion(onClosed: () => void) {
             : CLOSE_DURATION_MS,
           easing: Easing.out(Easing.cubic),
         },
-        (finished) => {
-          if (finished && mountedRef.current) {
-            scheduleOnRN(onClosedRef.current);
-          }
-        },
+        onCloseAnimationFinished,
       ),
     );
-  }, [progress, reducedMotion]);
+  }, [mounted, onCloseAnimationFinished, progress, reducedMotion]);
 
   useEffect(() => {
-    open();
-  }, [open]);
+    if (animateEntrance) open();
+  }, [animateEntrance, open]);
 
   const animatedStyle = useAnimatedStyle(
-    () => ({
-      transform: [
-        {
-          translateY:
-            cardHeight.get() *
-            START_TRANSLATE_Y_RATIO *
-            (1 - progress.get()),
-        },
-      ],
-      opacity: progress.get(),
-    }),
+    () => {
+      'worklet';
+      return {
+        transform: [
+          {
+            translateY:
+              cardHeight.get() *
+              CARD_DRAG_START_TRANSLATE_Y_RATIO *
+              (1 - progress.get()),
+          },
+        ],
+        opacity: progress.get(),
+      };
+    },
     [cardHeight, progress],
   );
 
@@ -97,5 +117,12 @@ export default function useCardSlideMotion(onClosed: () => void) {
     [cardHeight],
   );
 
-  return { isOpen, progress, animatedStyle, close, setCardHeight };
+  return {
+    isOpen,
+    progress,
+    cardHeight,
+    animatedStyle,
+    close,
+    setCardHeight,
+  };
 }

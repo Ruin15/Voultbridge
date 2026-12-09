@@ -4,6 +4,8 @@ import type {
   Station,
 } from '../types/station';
 
+export const STATION_TAB_EDGE_INSET = 16;
+
 export const AVAILABILITY_BADGE_COLORS: Record<AvailabilityTone, string> = {
   blue: 'rgba(0,127,218,0.25)',
   green: 'rgba(52,167,30,0.25)',

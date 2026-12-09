@@ -6,12 +6,18 @@ import {
   MY_LOCATION_LAYOUT,
 } from './constants/myLocationBtn.constants';
 import type { LocationCoordinates, UserLocationStatus } from './types/myLocationBtn.types';
+import {
+  STATION_PIN_COLORS,
+  STATION_TAB_EDGE_INSET,
+} from '../../../constants/station.constants';
 
 type MyLocationBtnProps = {
     unit: (value: number) => number;
     status?: UserLocationStatus;
     onLocate?: (coords: LocationCoordinates) => void;
     locate?: (onLocated?: (coords: LocationCoordinates) => void) => Promise<void>;
+    centered?: boolean;
+    onZoomIn: () => void;
 };
 
 
@@ -20,6 +26,8 @@ export default function MyLocationBtn({
   status = 'idle',
   onLocate,
   locate,
+  centered = false,
+  onZoomIn,
 }: MyLocationBtnProps) {
     const insets = useSafeAreaInsets();
     const bottomOffset =
@@ -31,17 +39,20 @@ export default function MyLocationBtn({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={
-              status === 'denied'
+              centered
+                ? 'Zoom in at your location'
+                : status === 'denied'
                 ? 'Allow location access'
                 : 'Center map on your location'
             }
             accessibilityState={{ disabled: status === 'locating' }}
             disabled={status === 'locating'}
             onPress={() => {
-              if (locate) void locate(onLocate);
+              if (centered) onZoomIn();
+              else if (locate) void locate(onLocate);
             }}
             style={{
-              right: unit(MY_LOCATION_LAYOUT.rightOffset),
+              right: unit(STATION_TAB_EDGE_INSET),
               bottom: bottomOffset,
               width: size,
               height: size,
@@ -51,14 +62,18 @@ export default function MyLocationBtn({
               borderRadius: unit(MY_LOCATION_LAYOUT.borderRadius),
               borderWidth: 1,
               borderColor: `rgba(50,58,63,${MY_LOCATION_LAYOUT.borderOpacity})`,
-              backgroundColor: `rgba(255,255,255,${MY_LOCATION_LAYOUT.backgroundOpacity})`,
+              backgroundColor: centered
+                ? STATION_PIN_COLORS.blue
+                : `rgba(255,255,255,${MY_LOCATION_LAYOUT.backgroundOpacity})`,
               overflow: 'visible',
             }}
           >
             <Locate
               size={unit(MY_LOCATION_LAYOUT.iconSize)}
               color={
-                status === 'denied' || status === 'error'
+                centered
+                  ? MY_LOCATION_COLORS.centeredIcon
+                  : status === 'denied' || status === 'error'
                   ? MY_LOCATION_COLORS.muted
                   : MY_LOCATION_COLORS.normal
               }

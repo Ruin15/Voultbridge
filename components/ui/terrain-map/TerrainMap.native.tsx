@@ -1,10 +1,11 @@
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
-import { useEffect, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, type Region } from 'react-native-maps';
 import type { Station, StationCoordinate } from '../../../src/types/station';
 import StationIndicatorBtn from '../../../src/components/buttons/stationIndicatorBtn/stationIndicatorBtn';
 import UserLocationMarker from '../../../src/components/UserLocationMarker';
+import useStationPinTracking from '../../../src/components/Station/shared/hooks/useStationPinTracking';
 
 type TerrainMapProps = {
   blurTarget: NonNullable<BlurViewProps['blurTarget']>;
@@ -15,7 +16,22 @@ type TerrainMapProps = {
   unit: (value: number) => number;
   onStationPress: (stationId: string) => void;
   onMapPress: () => void;
+  onRegionChangeComplete: (region: Region) => void;
 };
+
+function areAllStationsVisible(region: Region, stations: Station[]) {
+  if (stations.length === 0) return false;
+  const longitudeDifference = (longitude: number) =>
+    Math.abs(((longitude - region.longitude + 540) % 360) - 180);
+
+  return stations.every(
+    (station) =>
+      Math.abs(station.coordinate.latitude - region.latitude) <=
+        region.latitudeDelta / 2 &&
+      longitudeDifference(station.coordinate.longitude) <=
+        region.longitudeDelta / 2,
+  );
+}
 
 const ANDROID_CUSTOM_MAP_STYLE = [
   { elementType: 'poi', stylers: [{ visibility: 'off' }] },
@@ -31,19 +47,11 @@ export default function TerrainMap({
   unit,
   onStationPress,
   onMapPress,
+  onRegionChangeComplete,
 }: TerrainMapProps) {
-  const [tracksViewChanges, setTracksViewChanges] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setTracksViewChanges(false), 600);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    setTracksViewChanges(true);
-    const timer = setTimeout(() => setTracksViewChanges(false), 600);
-    return () => clearTimeout(timer);
-  }, [selectedStationId]);
+  const [zoomedOut, setZoomedOut] = useState(false);
+  const scaledPinId = zoomedOut ? selectedStationId : null;
+  const trackedStationIds = useStationPinTracking(stations, scaledPinId);
 
   return (
     <BlurTargetView ref={blurTarget} style={StyleSheet.absoluteFill}>
@@ -71,12 +79,16 @@ export default function TerrainMap({
         rotateEnabled={false}
         pitchEnabled={false}
         onPress={onMapPress}
+        onRegionChangeComplete={(region) => {
+          setZoomedOut(areAllStationsVisible(region, stations));
+          onRegionChangeComplete(region);
+        }}
       >
         {stations.map((station) => (
           <Marker
             key={station.id}
             coordinate={station.coordinate}
-            tracksViewChanges={tracksViewChanges}
+            tracksViewChanges={trackedStationIds.has(station.id)}
             anchor={{ x: 0.5, y: 1 }}
             centerOffset={{ x: 0, y: -unit(31) }}
             stopPropagation
@@ -85,7 +97,7 @@ export default function TerrainMap({
           >
             <StationIndicatorBtn
               station={station}
-              selected={selectedStationId === station.id}
+              selected={scaledPinId === station.id}
               unit={unit}
               mapMarker
               onPress={() => undefined}
