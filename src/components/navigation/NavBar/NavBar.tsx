@@ -27,6 +27,7 @@ import {
   SCAN_ICON_BASE,
   SETTLE_MS,
 } from './constants/navBar.constants';
+import { STATION_TAB_EDGE_INSET } from '../../../constants/station.constants';
 import type { NavBarProps } from './types/navBar.types';
 
 export default function NavBar({
@@ -146,7 +147,7 @@ export default function NavBar({
         left: 0,
         right: 0,
         bottom: unit(16),
-        paddingHorizontal: unit(16),
+        paddingHorizontal: unit(STATION_TAB_EDGE_INSET),
         paddingBottom: bottomPad,
         display: visible ? 'flex' : 'none',
       }}
@@ -171,7 +172,7 @@ export default function NavBar({
 
         <BlurView
            blurTarget={mapBlurTarget}
-          intensity={30}
+          intensity={1500}
           tint="light"
           blurMethod="dimezisBlurViewSdk31Plus"
           style={[

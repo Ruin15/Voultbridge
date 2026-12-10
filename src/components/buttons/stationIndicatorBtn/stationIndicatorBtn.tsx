@@ -12,12 +12,14 @@ import {
   getPinAccessibilityLabel,
   getPinLabel,
 } from '../../../utils/station';
+import { STATION_CAROUSEL_ACTIVE_PIN_SCALE } from '../../Station/shared/constants/stationCarousel.constants';
 
 type StationIndicatorBtnProps = {
   station: Station;
   selected: boolean;
   unit: (value: number) => number;
   onPress: () => void;
+  mapMarker?: boolean;
 };
 
 export default function StationIndicatorBtn({
@@ -25,10 +27,14 @@ export default function StationIndicatorBtn({
   selected,
   unit,
   onPress,
+  mapMarker = false,
 }: StationIndicatorBtnProps) {
   const { fontsLoaded } = useFontsContext();
   const { fontScale } = useWindowDimensions();
-  const markerSize = Math.max(unit(52), unit(32 * fontScale));
+  const baseMarkerSize = Math.max(unit(52), unit(32 * fontScale));
+  const markerSize =
+    baseMarkerSize *
+    (selected ? STATION_CAROUSEL_ACTIVE_PIN_SCALE : 1);
   const expansion = markerSize - unit(52);
   const tone = getAvailabilityTone(station);
   const label = getPinLabel(station);
@@ -39,11 +45,14 @@ export default function StationIndicatorBtn({
       accessibilityLabel={getPinAccessibilityLabel(station)}
       onPress={onPress}
       style={{
-        position: 'absolute',
-        left: unit(station.left) - expansion / 2,
-        top:
-          Math.max(unit(station.top), unit(STATION_PIN_HEADER_CLEARANCE)) -
-          expansion,
+        position: mapMarker ? 'relative' : 'absolute',
+        left: mapMarker
+          ? undefined
+          : unit(station.left) - expansion / 2,
+        top: mapMarker
+          ? undefined
+          : Math.max(unit(station.top), unit(STATION_PIN_HEADER_CLEARANCE)) -
+            expansion,
         width: markerSize,
         height: markerSize + unit(10),
         alignItems: 'center',

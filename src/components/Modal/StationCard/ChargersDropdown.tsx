@@ -14,6 +14,7 @@ type ChargersDropdownProps = {
   unit: (value: number) => number;
   fontsLoaded: boolean;
   progress: SharedValue<number>;
+  disabled: boolean;
 };
 
 export default function ChargersDropdown({
@@ -22,21 +23,25 @@ export default function ChargersDropdown({
   unit,
   fontsLoaded,
   progress,
+  disabled,
 }: ChargersDropdownProps) {
   const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
   const iconStyle = useAnimatedStyle(
-    () => ({
-      transform: [
-        {
-          rotateZ: `${interpolate(
-            progress.get(),
-            [0, 1],
-            [-90, 0],
-            Extrapolation.CLAMP,
-          )}deg`,
-        },
-      ],
-    }),
+    () => {
+      'worklet';
+      return {
+        transform: [
+          {
+            rotateZ: `${interpolate(
+              progress.get(),
+              [0, 1],
+              [-90, 0],
+              Extrapolation.CLAMP,
+            )}deg`,
+          },
+        ],
+      };
+    },
     [progress],
   );
 
@@ -45,6 +50,7 @@ export default function ChargersDropdown({
       accessibilityRole="button"
       accessibilityLabel="Chargers"
       accessibilityState={{ expanded }}
+      disabled={disabled}
       onPress={() => onExpandedChange(!expanded)}
       style={{
         flexDirection: 'row',

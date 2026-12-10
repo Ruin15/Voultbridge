@@ -13,6 +13,7 @@ import { getChargerPointStatus } from '../../../utils/station';
 import ChargerPointCard from './components/ChargerPointCard';
 import StationGallery from '../../Station/shared/components/StationGallery';
 import useChargersDropdownDrag from './hooks/useChargersDropdownDrag';
+import { sortChargerPointsByAvailability } from '../../Station/shared/helpers/sortChargerPointsByAvailability';
 
 type ChargersDropdownContentProps = {
   station: Station;
@@ -25,6 +26,12 @@ type ChargersDropdownContentProps = {
   onCollapse: (durationMs: number) => void;
   selectedChargerId: string | null;
   onSelectedChargerChange: (chargerId: string | null) => void;
+  active?: boolean;
+  axisLock: SharedValue<number>;
+  snapping: SharedValue<boolean>;
+  dragEnabled: boolean;
+  beginSnap: () => void;
+  finishSnap: (finished?: boolean) => void;
 };
 
 export default function ChargersDropdownContent({
@@ -38,31 +45,47 @@ export default function ChargersDropdownContent({
   onCollapse,
   selectedChargerId,
   onSelectedChargerChange,
+  active = true,
+  axisLock,
+  snapping,
+  dragEnabled,
+  beginSnap,
+  finishSnap,
 }: ChargersDropdownContentProps) {
   const reducedMotion = useReducedMotion();
   const slideDistance = unit(24);
   const { dragGesture, scrollGesture, scrollY } =
     useChargersDropdownDrag({
       progress,
+      axisLock,
+      snapping,
       viewportHeight,
+      enabled: dragEnabled,
       onCollapse,
+      beginSnap,
+      finishSnap,
     });
   const onScroll = useAnimatedScrollHandler((event) => {
+    'worklet';
     scrollY.set(event.contentOffset.y);
   });
   const viewportStyle = useAnimatedStyle(
-    () => ({
-      height: interpolate(
-        progress.get(),
-        [0, 1],
-        [0, viewportHeight],
-        Extrapolation.CLAMP,
-      ),
-    }),
+    () => {
+      'worklet';
+      return {
+        height: interpolate(
+          progress.get(),
+          [0, 1],
+          [0, viewportHeight],
+          Extrapolation.CLAMP,
+        ),
+      };
+    },
     [progress, viewportHeight],
   );
   const unfoldStyle = useAnimatedStyle(
     () => {
+      'worklet';
       const currentProgress = interpolate(
         progress.get(),
         [0, 1],
@@ -123,15 +146,21 @@ export default function ChargersDropdownContent({
                 }}
                 style={{ flex: 1 }}
               >
-                <StationGallery stationId={station.id} unit={unit} />
+                <StationGallery
+                  stationId={station.id}
+                  unit={unit}
+                  isActive={active}
+                  expanded={expanded}
+                />
 
                 <View style={{ gap: unit(8) }}>
-                  {station.chargers.map((charger) => (
+                  {sortChargerPointsByAvailability(station.chargers).map((charger) => (
                     <ChargerPointCard
                       key={charger.id}
                       variant="card"
                       charger={charger}
                       status={getChargerPointStatus(charger)}
+                      stationUnderMaintenance={station.status === 'maintenance'}
                       fontsLoaded={fontsLoaded}
                       unit={unit}
                       selected={selectedChargerId === charger.id}

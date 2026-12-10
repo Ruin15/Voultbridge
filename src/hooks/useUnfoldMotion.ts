@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import {
   useReducedMotion,
   useSharedValue,
@@ -20,25 +20,54 @@ const REDUCED_MOTION_DURATION_MS = 120;
 export default function useUnfoldMotion() {
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [isSnapping, setIsSnapping] = useState(false);
+  const isOpenRef = useRef(false);
   const progress = useSharedValue(0);
+  const snapping = useSharedValue(false);
   const reducedMotion = useReducedMotion();
 
   const handleUnmount = useCallback(() => {
     setIsMounted(false);
   }, []);
 
+  const beginSnap = useCallback(
+    function beginSnap() {
+      'worklet';
+      snapping.set(true);
+      scheduleOnRN(setIsSnapping, true);
+    },
+    [snapping],
+  );
+
+  const finishSnap = useCallback(
+    function finishSnap(finished?: boolean) {
+      'worklet';
+      if (!finished) return;
+      snapping.set(false);
+      scheduleOnRN(setIsSnapping, false);
+    },
+    [snapping],
+  );
+
   const open = useCallback(() => {
+    if (isOpenRef.current) return;
+    isOpenRef.current = true;
     setIsMounted(true);
     setIsOpen(true);
+    setIsSnapping(true);
+    snapping.set(true);
     progress.set(
       reducedMotion
-        ? withTiming(1, { duration: REDUCED_MOTION_DURATION_MS })
-        : withSpring(1, OPEN_SPRING),
+        ? withTiming(1, { duration: REDUCED_MOTION_DURATION_MS }, finishSnap)
+        : withSpring(1, OPEN_SPRING, finishSnap),
     );
-  }, [progress, reducedMotion]);
+  }, [finishSnap, progress, reducedMotion, snapping]);
 
   const close = useCallback((durationMs?: number) => {
+    isOpenRef.current = false;
     setIsOpen(false);
+    setIsSnapping(true);
+    snapping.set(true);
     progress.set(
       withTiming(
         0,
@@ -48,11 +77,14 @@ export default function useUnfoldMotion() {
             : durationMs ?? OPEN_DURATION_MS * CLOSE_DURATION_RATIO,
         },
         (finished) => {
-          if (finished) scheduleOnRN(handleUnmount);
+          'worklet';
+          if (!finished) return;
+          scheduleOnRN(handleUnmount);
+          finishSnap(finished);
         },
       ),
     );
-  }, [handleUnmount, progress, reducedMotion]);
+  }, [finishSnap, handleUnmount, progress, reducedMotion, snapping]);
 
   const setExpanded = useCallback(
     (expanded: boolean, durationMs?: number) => {
@@ -63,5 +95,16 @@ export default function useUnfoldMotion() {
     [close, isOpen, open],
   );
 
-  return { isOpen, isMounted, progress, open, close, setExpanded };
+  return {
+    isOpen,
+    isMounted,
+    isSnapping,
+    progress,
+    snapping,
+    beginSnap,
+    open,
+    close,
+    finishSnap,
+    setExpanded,
+  };
 }

@@ -16,7 +16,7 @@ import {
   PULSE_REST,
   SCALE_END,
   SCALE_START,
-} from '../constants/myLocationBtn.constants';
+} from '../constants/userLocationMarker.constants';
 
 export default function useLocationPulse() {
   const progress = useSharedValue(0);
@@ -42,22 +42,17 @@ export default function useLocationPulse() {
               duration: PULSE_DURATION,
               easing: Easing.out(Easing.cubic),
             }),
-            withDelay(
-              PULSE_REST,
-              withTiming(0, { duration: 0 }),
-            ),
+            withDelay(PULSE_REST, withTiming(0, { duration: 0 })),
           ),
           -1,
           false,
         ),
       );
     };
-    const handleAppState = (nextState: AppStateStatus) => {
-      appState = nextState;
-      if (nextState === 'active') start();
-      else stop();
+    const handleAppState = (next: AppStateStatus) => {
+      appState = next;
+      next === 'active' ? start() : stop();
     };
-
     const subscription = AppState.addEventListener('change', handleAppState);
     start();
     return () => {

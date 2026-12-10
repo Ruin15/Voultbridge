@@ -10,7 +10,7 @@ import type {
 import ChargerStatusBadge from '../ChargerStatusBadge';
 import StationInfoBadge from '../StationInfoBadge';
 
-type StationCardHeaderProps = {
+export type StationCardHeaderProps = {
   station: Station;
   tone: AvailabilityTone;
   availabilityLabel: StationAvailabilityLabel;

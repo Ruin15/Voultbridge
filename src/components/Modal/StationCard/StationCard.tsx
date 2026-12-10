@@ -1,37 +1,45 @@
 import { useEffect, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated from 'react-native-reanimated';
-import useNavigationMetrics from '../../../context/NavigationMetricsContext/useNavigationMetrics';
-import {
-  getAvailabilityAccessibilityLabel,
-  getAvailabilityLabel,
-  getAvailabilityTone,
-  getAvailableSlotCount,
-  getStationDistanceLabel,
-  getStationIdleFeeLabel,
-  getStationLowestPriceLabel,
-} from '../../../utils/station';
+import { View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import type { Station } from '../../../types/station';
-import ChargersDropdown from './ChargersDropdown';
 import ChargersDropdownContent from './ChargersDropdownContent';
 import DirectionConfirmation from './components/DirectionConfirmation';
 import StationActions from '../../Station/shared/components/StationActions';
-import StationCardHeader from './components/StationCardHeader';
-import { getStationCardLayout } from './helpers/stationCardLayout';
+import StationCardHeaderDragArea from './components/StationCardHeaderDragArea';
+import { getStationCardSummary } from './helpers/getStationCardSummary';
 import useCardSlideMotion from './hooks/useCardSlideMotion';
 import useDirectionConfirmation from './hooks/useDirectionConfirmation';
+import useStationCardInteraction from './hooks/useStationCardInteraction';
+import useStationCardMeasurements from './hooks/useStationCardMeasurements';
 import useUnfoldMotion from '../../../hooks/useUnfoldMotion';
-import StationSkeleton from '../../Station/shared/components/StationSkeleton';
+import StationCardShell from './components/StationCardShell';
+import StationCardLoading from './components/StationCardLoading';
+import type {
+  StationCardGeometry,
+  StationCardInteraction,
+} from './types/stationCard.types';
 
 type StationCardProps = {
   station: Station;
   unit: (value: number) => number;
+  cardWidth: number;
   fontsLoaded: boolean;
   onClose: () => void;
   onStartCharging?: () => void;
   closeRequestKey?: number;
   isLoading?: boolean;
+  active?: boolean;
+  animateEntrance?: boolean;
+  onCloseRequest?: () => void;
+  axisLock: SharedValue<number>;
+  onCardInteractionChange?: (
+    stationId: string,
+    interaction: StationCardInteraction,
+  ) => void;
+  onCardGeometryChange?: (
+    stationId: string,
+    geometry: StationCardGeometry,
+  ) => void;
 };
 
 const noop = () => undefined;
@@ -39,168 +47,131 @@ const noop = () => undefined;
 export default function StationCard({
   station,
   unit,
+  cardWidth,
   fontsLoaded,
   onClose,
   onStartCharging = noop,
   closeRequestKey = 0,
   isLoading = false,
+  active = true,
+  animateEntrance = true,
+  onCloseRequest,
+  axisLock,
+  onCardInteractionChange,
+  onCardGeometryChange,
 }: StationCardProps) {
-  const { height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const { tabBarHeight } = useNavigationMetrics();
-  const cardMotion = useCardSlideMotion(onClose);
+  const cardMotion = useCardSlideMotion(onClose, animateEntrance);
   const dropdown = useUnfoldMotion();
-  const [headerHeight, setHeaderHeight] = useState(0);
-  const [actionsHeight, setActionsHeight] = useState(0);
-  const [chargerContentHeight, setChargerContentHeight] = useState(0);
+  const measurements = useStationCardMeasurements(dropdown.isMounted, unit);
   const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const directions = useDirectionConfirmation(station.coordinate);
-  const { close: closeCard } = cardMotion;
-
   useEffect(() => {
-    dropdown.open();
-  }, [dropdown.open, station.id]);
-
-  useEffect(() => {
-    if (closeRequestKey > 0) {
-      setSelectedChargerId(null);
-      closeCard();
-    }
-  }, [closeCard, closeRequestKey]);
-
+    if (closeRequestKey > 0) setSelectedChargerId(null);
+  }, [closeRequestKey]);
   useEffect(() => {
     setSelectedChargerId(null);
   }, [station.id]);
-
-  const tone = getAvailabilityTone(station);
-  const availabilityLabel = getAvailabilityLabel(station);
-  const accessibilityLabel = getAvailabilityAccessibilityLabel(station);
-  const maintenance = station.status === 'maintenance';
-  const availableSlots = getAvailableSlotCount(station);
-  const disabledReason = maintenance
-    ? 'maintenance'
-    : availableSlots === 0
-      ? 'unavailable'
-      : null;
-  const cardLayout = getStationCardLayout({
-    availableHeight: height,
-    topInset: insets.top,
-    bottomInset: insets.bottom,
-    tabBarHeight,
-    headerHeight,
-    actionsHeight,
-    contentHeight: chargerContentHeight,
-    expanded: dropdown.isMounted,
-    unit,
+  useEffect(() => {
+    if (!active) setSelectedChargerId(null);
+  }, [active]);
+  const summary = getStationCardSummary(station);
+  const interaction = useStationCardInteraction({
+    stationId: station.id,
+    active,
+    animateEntrance,
+    closeRequestKey,
+    headerHeight: measurements.headerHeight,
+    actionsHeight: measurements.actionsHeight,
+    chargerContentHeight: measurements.contentHeight,
+    axisLock,
+    cardMotion,
+    dropdown,
+    directions,
+    layout: measurements.layout,
+    onCloseRequest,
+    onCardInteractionChange,
+    onCardGeometryChange,
   });
   const cardMotionStyle = {
     borderRadius: cardMotion.isOpen ? unit(16) : unit(12),
   };
-
-  if (isLoading) {
-    return (
-      <View style={{ position: 'absolute', left: unit(12), right: unit(12), bottom: cardLayout.bottomOffset }}>
-        <StationSkeleton variant="card" unit={unit} />
-      </View>
-    );
-  }
-
+  if (isLoading) return <StationCardLoading cardWidth={cardWidth} unit={unit} />;
   return (
     <>
-      <View
-        pointerEvents="box-none"
-        style={{
-          position: 'absolute',
-          left: unit(12),
-          right: unit(12),
-          bottom: cardLayout.bottomOffset,
-          alignItems: 'center',
-        }}
+      <StationCardShell
+        unit={unit}
+        cardWidth={cardWidth}
+        layout={{ ...measurements.layout, bottomOffset: 0 }}
+        cardStyle={cardMotionStyle}
+        animatedStyle={cardMotion.animatedStyle}
+        interactive={active && closeRequestKey === 0}
+        onLayoutHeight={cardMotion.setCardHeight}
       >
-        <Animated.View
-          onLayout={(event) => cardMotion.setCardHeight(event.nativeEvent.layout.height)}
-          style={[
-            {
-              width: '100%',
-              maxWidth: unit(377),
-              minHeight: cardLayout.minCardHeight,
-              maxHeight: cardLayout.maxCardHeight,
-              paddingHorizontal: unit(12),
-              paddingVertical: cardLayout.verticalPadding,
-              borderWidth: 1,
-              borderColor: 'rgba(50,58,63,0.08)',
-              backgroundColor: '#ffffff',
-              gap: cardLayout.contentGap,
-            },
-            cardMotionStyle,
-            cardMotion.animatedStyle,
-          ]}
+        <View
+          onLayout={(event) =>
+            measurements.setHeaderHeight(event.nativeEvent.layout.height)
+          }
         >
-          <View
-            onLayout={(event) =>
-              setHeaderHeight(event.nativeEvent.layout.height)
-            }
-          >
-            <StationCardHeader
-              station={station}
-              tone={tone}
-              availabilityLabel={availabilityLabel}
-              accessibilityLabel={accessibilityLabel}
-              distanceLabel={getStationDistanceLabel(station)}
-              lowestPriceLabel={getStationLowestPriceLabel(station)}
-              idleFeeLabel={getStationIdleFeeLabel(station)}
-              fontsLoaded={fontsLoaded}
-              unit={unit}
-              onClose={() => {
+          <StationCardHeaderDragArea
+            gesture={interaction.dragGesture}
+            header={{
+              station,
+              tone: summary.tone,
+              availabilityLabel: summary.availabilityLabel,
+              accessibilityLabel: summary.accessibilityLabel,
+              distanceLabel: summary.distanceLabel,
+              lowestPriceLabel: summary.lowestPriceLabel,
+              idleFeeLabel: summary.idleFeeLabel,
+              onClose: () => {
                 directions.close();
                 setSelectedChargerId(null);
-                cardMotion.close();
-              }}
-            />
-
-            <View
-              style={{
-                height: 1,
-                marginTop: unit(8),
-                backgroundColor: 'rgba(50,58,63,0.12)',
-              }}
-            />
-
-            <ChargersDropdown
-              expanded={dropdown.isOpen}
-              onExpandedChange={dropdown.setExpanded}
-              unit={unit}
-              fontsLoaded={fontsLoaded}
-              progress={dropdown.progress}
-            />
-          </View>
-
-          {dropdown.isMounted ? (
-            <ChargersDropdownContent
-              key={station.id}
-              station={station}
-              unit={unit}
-              fontsLoaded={fontsLoaded}
-              expanded={dropdown.isOpen}
-              progress={dropdown.progress}
-              viewportHeight={cardLayout.scrollViewportHeight}
-              onContentSizeChange={setChargerContentHeight}
-              onCollapse={(durationMs) =>
-                dropdown.setExpanded(false, durationMs)
-              }
-              selectedChargerId={selectedChargerId}
-              onSelectedChargerChange={setSelectedChargerId}
-            />
-          ) : null}
-
+                interaction.requestClose();
+              },
+            }}
+            unit={unit}
+            fontsLoaded={fontsLoaded}
+            expanded={dropdown.isOpen}
+            onExpandedChange={interaction.onExpandedChange}
+            progress={dropdown.progress}
+            disabled={interaction.dropdownDisabled}
+          />
+        </View>
+        {dropdown.isMounted || active ? (
+          <ChargersDropdownContent
+            key={station.id}
+            station={station}
+            unit={unit}
+            fontsLoaded={fontsLoaded}
+            expanded={dropdown.isOpen}
+            progress={dropdown.progress}
+            viewportHeight={measurements.layout.scrollViewportHeight}
+            onContentSizeChange={measurements.setContentHeight}
+            onCollapse={(durationMs) =>
+              dropdown.setExpanded(false, durationMs)
+            }
+            selectedChargerId={selectedChargerId}
+            onSelectedChargerChange={setSelectedChargerId}
+            active={active}
+            axisLock={axisLock}
+            snapping={dropdown.snapping}
+            dragEnabled={
+              active &&
+              dropdown.isOpen &&
+              !dropdown.isSnapping &&
+              !directions.visible
+            }
+            beginSnap={dropdown.beginSnap}
+            finishSnap={dropdown.finishSnap}
+          />
+        ) : null}
           <View
             onLayout={(event) =>
-              setActionsHeight(event.nativeEvent.layout.height)
+              measurements.setActionsHeight(event.nativeEvent.layout.height)
             }
           >
             <StationActions
               variant="card"
-              disabledReason={disabledReason}
+              disabledReason={summary.disabledReason}
               fontsLoaded={fontsLoaded}
               unit={unit}
               onStartCharging={onStartCharging}
@@ -209,9 +180,7 @@ export default function StationCard({
               selectedChargerPointId={selectedChargerId}
             />
           </View>
-        </Animated.View>
-      </View>
-
+      </StationCardShell>
       <DirectionConfirmation
         visible={directions.visible}
         confirming={directions.confirming}

@@ -7,6 +7,7 @@ import type {
 } from '../../../../../types/station';
 import type { StationVariant } from '../../../../Station/shared/types/stationShared.types';
 import { STATION_VARIANT_LAYOUT } from '../../../../Station/shared/constants/stationVariant.constants';
+import { STATION_VARIANT_COLORS } from '../../../../Station/shared/constants/stationVariant.constants';
 import ChargerSpecColumn from '../ChargerSpecColumn';
 import ChargerPointStatus from '../ChargerPointStatus';
 
@@ -17,6 +18,7 @@ type ChargerPointCardProps = {
   unit: (value: number) => number;
   variant?: StationVariant;
   selected?: boolean;
+  stationUnderMaintenance?: boolean;
   onSelectedChange?: (chargerId: string) => void;
 };
 
@@ -27,18 +29,23 @@ export default function ChargerPointCard({
   unit,
   variant = 'card',
   selected = false,
+  stationUnderMaintenance = false,
   onSelectedChange,
 }: ChargerPointCardProps) {
   const mediumFont = fontsLoaded ? FONT_FAMILIES.secondaryMedium : undefined;
   const semiboldFont = fontsLoaded ? FONT_FAMILIES.secondarySemibold : undefined;
   const layout = STATION_VARIANT_LAYOUT[variant];
+  const disabled = stationUnderMaintenance || status === 'occupied';
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${charger.name}${selected ? ', selected' : ''}`}
-      accessibilityState={{ selected, disabled: false }}
-      onPress={() => onSelectedChange?.(charger.id)}
+      accessibilityLabel={`${charger.name}${selected ? ', selected' : ''}${stationUnderMaintenance ? ', station under maintenance' : status === 'occupied' ? ', occupied' : ''}`}
+      accessibilityState={{ selected, disabled }}
+      disabled={disabled}
+      onPress={() => {
+        if (!disabled) onSelectedChange?.(charger.id);
+      }}
       style={{
         minHeight: unit(layout.chargerCardMinHeight),
         paddingHorizontal: unit(12),
@@ -46,7 +53,10 @@ export default function ChargerPointCard({
         borderRadius: unit(10),
         borderWidth: 1,
         borderColor: '#e1e5e8',
-        backgroundColor: selected ? '#d8e7f1' : '#ffffff',
+        backgroundColor: selected && !disabled
+          ? STATION_VARIANT_COLORS.selectedChargerPoint
+          : '#ffffff',
+        opacity: disabled ? 0.5 : 1,
         shadowColor: '#17384d',
         shadowOffset: { width: 0, height: unit(1) },
         shadowOpacity: 0.06,

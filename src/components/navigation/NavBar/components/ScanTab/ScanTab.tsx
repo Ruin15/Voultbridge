@@ -83,7 +83,7 @@ export default function ScanTab({
           style={{
             ...StyleSheet.absoluteFill,
             borderRadius: scanButtonSize / 2,
-            backgroundImage: 'linear-gradient(to bottom,  rgba(0, 127, 218, 0.73) 6%, rgba(0,127,218,0.12) 35.5%)',
+            backgroundImage: 'linear-gradient(to bottom,  rgba(0, 127, 218, 0.73) 100%, rgba(0,127,218,0.12) 35.5%)',
           }}
         />
         <Animated.View

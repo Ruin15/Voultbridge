@@ -37,7 +37,12 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "@rnmapbox/maps"
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "VoltBridge uses your location to show nearby charging stations."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

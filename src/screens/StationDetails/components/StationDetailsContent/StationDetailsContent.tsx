@@ -14,6 +14,7 @@ import {
   STATION_DETAILS_COLORS,
   STATION_DETAILS_LAYOUT,
 } from '../../constants/stationDetails.constants';
+import { sortChargerPointsByAvailability } from '../../../../components/Station/shared/helpers/sortChargerPointsByAvailability';
 import type { StationDetailsViewModel } from '../../types/stationDetails.types';
 import { ScrollView, Text, View } from 'react-native';
 import { useEffect, useState } from 'react';
@@ -126,12 +127,13 @@ export default function StationDetailsContent({
         </View>
 
         <View style={{ gap: unit(STATION_DETAILS_LAYOUT.ticketGap) }}>
-          {station.chargers.map((charger) => (
+          {sortChargerPointsByAvailability(station.chargers).map((charger) => (
             <ChargerPointCard
               key={charger.id}
               variant="screen"
               charger={charger}
               status={getChargerPointStatus(charger)}
+              stationUnderMaintenance={station.status === 'maintenance'}
               fontsLoaded={fontsLoaded}
               unit={unit}
               selected={selectedChargerId === charger.id}
