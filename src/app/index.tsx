@@ -104,7 +104,10 @@ export default function Index() {
 
   return (
     <TabScreen>
-      <View className="bg-[#f5f5f5]" style={{ flex: 1, overflow: 'hidden' }}>
+      <View className="bg-[#f5f5f5]" style={{ 
+        flex: 1, 
+        overflow: 'hidden',
+         }}>
         <TerrainMap
           blurTarget={mapBlurTarget}
           mapRef={mapCamera.mapRef}
@@ -158,7 +161,7 @@ export default function Index() {
             onStartCharging={() => undefined}
             closeRequestKey={closeRequestKey}
           />
-        ) : null}
+        ) : null} 
 
         <FilterDropdown
           visible={filterState.visible}

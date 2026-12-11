@@ -109,8 +109,13 @@ export default function StationCarousel({
             : 'none'
         }
         style={[
-          { width: '100%', height: carouselBounds.maxCardHeight },
+          { width: '100%', 
+            height: carouselBounds.maxCardHeight,
+            borderWidth: 1,
+            borderColor: 'red',
+          },
           motion.viewportStyle,
+
         ]}
       >
         <Carousel
@@ -118,7 +123,7 @@ export default function StationCarousel({
           data={nearbyStations}
           keyExtractor={(station) => station.id}
           defaultIndex={initialIndex}
-          loop={false}
+          loop={true}
           itemSize={itemSize}
           scrollEnabled={
             closeRequestKey === 0 &&
