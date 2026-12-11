@@ -63,7 +63,10 @@ export default function StationIndicatorBtn({
         color={STATION_PIN_COLORS[tone]}
         fill={STATION_PIN_COLORS[tone]}
         strokeWidth={1.6}
-        style={{ position: 'absolute', top: unit(5) }}
+        style={{ 
+          position: 'absolute', 
+          top: unit(5),
+        }}
       />
       <Text
         style={{

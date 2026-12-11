@@ -41,8 +41,6 @@ export default function StationCardShell({
         right: 0,
         bottom: layout.bottomOffset,
         alignItems: 'center',
-        // borderWidth: 2,
-        // borderColor: 'rgba(255,0,0,0.5)',
       }}
     >
       <Animated.View

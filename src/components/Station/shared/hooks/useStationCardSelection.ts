@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import type { Camera } from 'react-native-maps';
 import type { Station, StationCoordinate } from '../../../../types/station';
 import useMapCamera, { getDistanceMeters } from '../../../../hooks/useMapCamera';
+import useStationFocusOffset from './useStationFocusOffset';
 
 type MapCamera = ReturnType<typeof useMapCamera>;
 
@@ -34,6 +35,22 @@ export default function useStationCardSelection(
     }
   }, [mapCamera.moveTo, mapCamera.restoreCamera, selectedStationId, userCoordinate]);
 
+    const focusOffset = useStationFocusOffset();
+  const focusStation = useCallback(
+    (station: Station) => {
+      const distance = userCoordinate
+        ? getDistanceMeters(userCoordinate, station.coordinate)
+        : 0;
+      void mapCamera.moveToStation(
+        station.coordinate.latitude,
+        station.coordinate.longitude,
+        distance,
+        focusOffset,
+      );
+    },
+    [focusOffset, mapCamera.moveToStation, userCoordinate],
+  );
+
   const handleStationPress = useCallback(
     async (stationId: string) => {
       if (closingRef.current) {
@@ -61,15 +78,17 @@ export default function useStationCardSelection(
         cameraBeforeOpenRef.current = await mapCamera.getCamera();
         const nextStationId = queuedStationIdRef.current ?? stationId;
         setSelectedStationId(nextStationId);
+        const openedStation = stations.find((item) => item.id === nextStationId);
+        if (openedStation) focusStation(openedStation);
       } finally {
         queuedStationIdRef.current = null;
         openingRef.current = false;
       }
     },
-    [mapCamera.getCamera, requestClose, selectedStationId],
+        [focusStation, mapCamera.getCamera, requestClose, selectedStationId, stations],
   );
 
-  const handleStationClose = useCallback(() => {
+   const handleStationClose = useCallback(() => {
     closingRef.current = false;
     setCloseRequestKey(0);
     const queuedStationId = queuedStationIdRef.current;
@@ -79,35 +98,20 @@ export default function useStationCardSelection(
     );
     if (queuedStation) {
       setSelectedStationId(queuedStation.id);
-      const distance = userCoordinate
-        ? getDistanceMeters(userCoordinate, queuedStation.coordinate)
-        : 0;
-      mapCamera.moveTo(
-        queuedStation.coordinate.latitude,
-        queuedStation.coordinate.longitude,
-        distance,
-      );
+      focusStation(queuedStation);
       return;
     }
     setSelectedStationId(null);
     cameraBeforeOpenRef.current = null;
-  }, [mapCamera.moveTo, stations, userCoordinate]);
+  }, [focusStation, stations]);
 
-  const handleActiveStationChange = useCallback(
+   const handleActiveStationChange = useCallback(
     (stationId: string) => {
       setSelectedStationId(stationId);
       const station = stations.find((item) => item.id === stationId);
-      if (!station) return;
-      const distance = userCoordinate
-        ? getDistanceMeters(userCoordinate, station.coordinate)
-        : 0;
-      mapCamera.moveTo(
-        station.coordinate.latitude,
-        station.coordinate.longitude,
-        distance,
-      );
+      if (station) focusStation(station);
     },
-    [mapCamera.moveTo, stations, userCoordinate],
+    [focusStation, stations],
   );
 
   return {

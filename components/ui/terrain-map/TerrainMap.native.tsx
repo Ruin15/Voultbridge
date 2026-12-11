@@ -100,7 +100,7 @@ export default function TerrainMap({
               selected={scaledPinId === station.id}
               unit={unit}
               mapMarker
-              onPress={() => undefined}
+              onPress={() => undefined}   
             />
           </Marker>
         ))}
