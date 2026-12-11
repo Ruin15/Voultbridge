@@ -15,20 +15,20 @@ import { STATION_CAROUSEL_NEIGHBOR_SCALE } from '../constants/stationCarousel.co
 
 export function createStationCarouselItemAnimation(
   sideOffset: number,
+  itemSize: number,
   neighborOpacity: SharedValue<number>,
 ): CarouselItemAnimation {
   return (relativeProgress) => {
     'worklet';
-    const scale =
-      1 -
-      (1 - STATION_CAROUSEL_NEIGHBOR_SCALE) *
-        Math.min(1, Math.abs(relativeProgress));
+    const distance = Math.min(1, Math.abs(relativeProgress));
+    const scale = 1 - (1 - STATION_CAROUSEL_NEIGHBOR_SCALE) * distance;
     return {
-      opacity:
-        Math.abs(relativeProgress) < 0.001
-          ? 1
-          : neighborOpacity.get(),
-      transform: [{ translateX: sideOffset }, { scale }],
+      opacity: distance < 0.001 ? 1 : neighborOpacity.get(),
+      zIndex: Math.round((1 - distance) * 100),
+      transform: [
+        { translateX: sideOffset + relativeProgress * itemSize },
+        { scale },
+      ],
     };
   };
 }

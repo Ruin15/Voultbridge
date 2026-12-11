@@ -81,6 +81,7 @@ export default function StationCarousel({
     activeIndexRef,
     maxCardHeight: carouselBounds.maxCardHeight,
     sideOffset: (width - itemSize) / 2,
+    itemSize,
     closing: closeRequestKey > 0,
   });
   const entryStationIdRef = useRef(openedStationId);
