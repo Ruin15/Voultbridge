@@ -13,6 +13,7 @@ export default function useStationCardSelection(
 ) {
   const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
   const [closeRequestKey, setCloseRequestKey] = useState(0);
+  const [carouselKey, setCarouselKey] = useState(0);
   const closingRef = useRef(false);
   const openingRef = useRef(false);
   const queuedStationIdRef = useRef<string | null>(null);
@@ -97,6 +98,7 @@ export default function useStationCardSelection(
       (station) => station.id === queuedStationId,
     );
     if (queuedStation) {
+      setCarouselKey((current) => current + 1);
       setSelectedStationId(queuedStation.id);
       focusStation(queuedStation);
       return;
@@ -117,6 +119,7 @@ export default function useStationCardSelection(
   return {
     selectedStationId,
     closeRequestKey,
+    carouselKey,
     referenceCoordinate,
     requestClose,
     handleStationPress,

@@ -57,6 +57,7 @@ export default function Index() {
   const {
     selectedStationId,
     closeRequestKey,
+    carouselKey,
     referenceCoordinate: stationRowCoordinate,
     requestClose,
     handleStationPress,
@@ -149,6 +150,7 @@ export default function Index() {
 
         {selectedStationId ? (
           <StationCarousel
+            key={carouselKey}
             openedStationId={selectedStationId}
             stations={stations}
             referenceCoordinate={stationRowCoordinate}

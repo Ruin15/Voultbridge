@@ -1,5 +1,5 @@
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
-import { useState, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import type { Station, StationCoordinate } from '../../../src/types/station';
@@ -19,19 +19,6 @@ type TerrainMapProps = {
   onRegionChangeComplete: (region: Region) => void;
 };
 
-function areAllStationsVisible(region: Region, stations: Station[]) {
-  if (stations.length === 0) return false;
-  const longitudeDifference = (longitude: number) =>
-    Math.abs(((longitude - region.longitude + 540) % 360) - 180);
-
-  return stations.every(
-    (station) =>
-      Math.abs(station.coordinate.latitude - region.latitude) <=
-        region.latitudeDelta / 2 &&
-      longitudeDifference(station.coordinate.longitude) <=
-        region.longitudeDelta / 2,
-  );
-}
 
 const ANDROID_CUSTOM_MAP_STYLE = [
   { elementType: 'poi', stylers: [{ visibility: 'off' }] },
@@ -49,8 +36,7 @@ export default function TerrainMap({
   onMapPress,
   onRegionChangeComplete,
 }: TerrainMapProps) {
-  const [zoomedOut, setZoomedOut] = useState(false);
-  const scaledPinId = zoomedOut ? selectedStationId : null;
+  const scaledPinId = selectedStationId;
   const trackedStationIds = useStationPinTracking(stations, scaledPinId);
 
   return (
@@ -79,10 +65,7 @@ export default function TerrainMap({
         rotateEnabled={false}
         pitchEnabled={false}
         onPress={onMapPress}
-        onRegionChangeComplete={(region) => {
-          setZoomedOut(areAllStationsVisible(region, stations));
-          onRegionChangeComplete(region);
-        }}
+        onRegionChangeComplete={onRegionChangeComplete}
       >
         {stations.map((station) => (
           <Marker
