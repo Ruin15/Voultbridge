@@ -136,7 +136,7 @@ export default function StationCard({
             disabled={interaction.dropdownDisabled}
           />
         </View>
-        {dropdown.isMounted || active ? (
+        
           <ChargersDropdownContent
             key={station.id}
             station={station}
@@ -163,7 +163,7 @@ export default function StationCard({
             beginSnap={dropdown.beginSnap}
             finishSnap={dropdown.finishSnap}
           />
-        ) : null}
+
           <View
             onLayout={(event) =>
               measurements.setActionsHeight(event.nativeEvent.layout.height)
