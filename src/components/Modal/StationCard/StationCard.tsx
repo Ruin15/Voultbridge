@@ -79,14 +79,14 @@ export default function StationCard({
   useEffect(() => {
     if (!active) setSelectedChargerId(null);
   }, [active]);
-  useEffect(() => {
+    useEffect(() => {
     console.log('TEMP card mounted', station.id); // TEMP
     return () => console.log('TEMP card unmounted', station.id); // TEMP
   }, []);
   useEffect(() => {
     console.log('TEMP card', station.id, 'active', active); // TEMP
   }, [station.id, active]);
-
+  
   const summary = getStationCardSummary(station);
   const interaction = useStationCardInteraction({
     stationId: station.id,

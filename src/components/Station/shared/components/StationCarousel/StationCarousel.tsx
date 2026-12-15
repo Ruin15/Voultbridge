@@ -14,6 +14,7 @@ import type {
 } from '../../../../../types/station';
 import StationCard from '../../../../Modal/StationCard';
 import {
+  STATION_CAROUSEL_CARD_EDGE_INSET,
   STATION_CAROUSEL_CARD_GAP,
   STATION_CAROUSEL_LOOP_MIN_STATIONS,
   STATION_CAROUSEL_NEIGHBOR_SCALE,
@@ -56,8 +57,9 @@ export default function StationCarousel({
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tabBarHeight } = useNavigationMetrics();
-  const cardWidth = width - unit(STATION_TAB_EDGE_INSET) * 2;
+  // const cardWidth = width - unit(STATION_TAB_EDGE_INSET) * 2;
   const cardGap = unit(STATION_CAROUSEL_CARD_GAP);
+  const cardWidth = width - unit(STATION_CAROUSEL_CARD_EDGE_INSET) * 2;
   const itemSize =
     (cardWidth * (1 + STATION_CAROUSEL_NEIGHBOR_SCALE)) / 2 + cardGap;
   const nearbyStations = useMemo(
@@ -93,10 +95,19 @@ export default function StationCarousel({
     stations: row,
     activeIndexRef,
     maxCardHeight: carouselBounds.maxCardHeight,
-    sideOffset: (width - itemSize) / 2,
+    sideOffset: (width - cardWidth) / 2,
     itemSize,
     closing: closeRequestKey > 0,
   });
+
+  console.log('[StationCarousel dimensions]', {
+  screenWidth: width,
+  cardWidth,
+  itemSize,
+  cardGap,
+  sideOffset: (width - itemSize) / 2,
+  widthDifference: cardWidth - itemSize,
+});
 
   const entrancePendingRef = useRef(true);
 
@@ -146,7 +157,11 @@ export default function StationCarousel({
             !motion.cardInteraction.snapping &&
             !motion.cardInteraction.directionVisible
           }
-          style={{ flex: 1, pointerEvents: 'box-none' }}
+          style={{ 
+            flex: 1, 
+            width,
+            pointerEvents: 'box-none',
+          }}
           contentContainerStyle={{
             alignItems: 'center',
             pointerEvents: 'box-none',
