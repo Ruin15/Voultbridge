@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import useDeferredContent from './hooks/useDeferredContent';
+import { STATION_CARD_CONTENT_MOUNT_DELAY_MS } from './constants/stationCard.constants';
 import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Station } from '../../../types/station';
@@ -44,6 +46,7 @@ type StationCardProps = {
 
 const noop = () => undefined;
 
+
 export default function StationCard({
   station,
   unit,
@@ -65,6 +68,8 @@ export default function StationCard({
   const measurements = useStationCardMeasurements(dropdown.isMounted, unit);
   const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const directions = useDirectionConfirmation(station.coordinate);
+  const contentReady = useDeferredContent(STATION_CARD_CONTENT_MOUNT_DELAY_MS);
+
   useEffect(() => {
     if (closeRequestKey > 0) setSelectedChargerId(null);
   }, [closeRequestKey]);
@@ -74,6 +79,14 @@ export default function StationCard({
   useEffect(() => {
     if (!active) setSelectedChargerId(null);
   }, [active]);
+  useEffect(() => {
+    console.log('TEMP card mounted', station.id); // TEMP
+    return () => console.log('TEMP card unmounted', station.id); // TEMP
+  }, []);
+  useEffect(() => {
+    console.log('TEMP card', station.id, 'active', active); // TEMP
+  }, [station.id, active]);
+
   const summary = getStationCardSummary(station);
   const interaction = useStationCardInteraction({
     stationId: station.id,
@@ -137,6 +150,7 @@ export default function StationCard({
           />
         </View>
         
+        {active || contentReady || dropdown.isMounted ? (
           <ChargersDropdownContent
             key={station.id}
             station={station}
@@ -163,6 +177,7 @@ export default function StationCard({
             beginSnap={dropdown.beginSnap}
             finishSnap={dropdown.finishSnap}
           />
+        ) : null}
 
           <View
             onLayout={(event) =>

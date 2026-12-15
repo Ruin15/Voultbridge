@@ -16,3 +16,4 @@ export const CARD_DRAG_SPRING = {
   stiffness: 160,
   mass: 1,
 } as const;
+export const STATION_CARD_CONTENT_MOUNT_DELAY_MS = 500;

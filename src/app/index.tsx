@@ -148,7 +148,7 @@ export default function Index() {
           }}
         />
 
-        {selectedStationId ? (
+        {selectedStationId ? (        
           <StationCarousel
             key={carouselKey}
             openedStationId={selectedStationId}

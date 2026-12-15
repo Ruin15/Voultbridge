@@ -76,9 +76,12 @@ export default function useStationCardSelection(
 
       openingRef.current = true;
       try {
+        const tapAt = Date.now(); // TEMP
         cameraBeforeOpenRef.current = await mapCamera.getCamera();
+        console.log('TEMP 1 getCamera ms', Date.now() - tapAt); // TEMP
         const nextStationId = queuedStationIdRef.current ?? stationId;
         setSelectedStationId(nextStationId);
+        console.log('TEMP 2 selected at', Date.now()); // TEMP
         const openedStation = stations.find((item) => item.id === nextStationId);
         if (openedStation) focusStation(openedStation);
       } finally {
@@ -88,6 +91,7 @@ export default function useStationCardSelection(
     },
         [focusStation, mapCamera.getCamera, requestClose, selectedStationId, stations],
   );
+
 
    const handleStationClose = useCallback(() => {
     closingRef.current = false;
