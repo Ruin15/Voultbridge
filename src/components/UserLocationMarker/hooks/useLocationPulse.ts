@@ -14,8 +14,6 @@ import { useIsFocused } from 'expo-router';
 import {
   PULSE_DURATION,
   PULSE_REST,
-  SCALE_END,
-  SCALE_START,
 } from '../constants/userLocationMarker.constants';
 
 export default function useLocationPulse() {

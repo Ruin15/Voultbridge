@@ -4,7 +4,6 @@ import {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { AXIS_NONE } from '../../../Modal/StationCard/helpers/cardDrag.helpers';
 import type {

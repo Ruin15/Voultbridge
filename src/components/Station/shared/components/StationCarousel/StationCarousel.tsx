@@ -25,7 +25,6 @@ import useDeferredContent from '../../../../Modal/StationCard/hooks/useDeferredC
 import { getNearbyStations } from '../../helpers/getNearbyStations';
 import { configureStationCarouselPanGesture } from '../../helpers/stationCarousel.helpers';
 import useStationCarouselMotion from '../../hooks/useStationCarouselMotion';
-import { STATION_TAB_EDGE_INSET } from '../../../../../constants/station.constants';
 
 type StationCarouselProps = {
   openedStationId: string;
@@ -116,7 +115,6 @@ export default function StationCarousel({
       motion.setActiveIndex(initialIndex);
     }
 
-    console.log('TEMP 3 carousel mounted at', Date.now());
     
   }, [initialIndex, motion.setActiveIndex]);
 
@@ -176,7 +174,6 @@ export default function StationCarousel({
             configureStationCarouselPanGesture(gesture, motion.axisLock)
           }
           onSnapToItem={(index) => {
-                        console.log('TEMP snap', index, row.length, activeIndexRef.current); // TEMP
             if (index === activeIndexRef.current) return;
             entrancePendingRef.current = false;
             motion.setActiveIndex(index);
