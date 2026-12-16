@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import useDeferredContent from './hooks/useDeferredContent';
+import { STATION_CARD_CONTENT_MOUNT_DELAY_MS } from './constants/stationCard.constants';
 import { View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import type { Station } from '../../../types/station';
@@ -44,6 +46,7 @@ type StationCardProps = {
 
 const noop = () => undefined;
 
+
 export default function StationCard({
   station,
   unit,
@@ -65,6 +68,8 @@ export default function StationCard({
   const measurements = useStationCardMeasurements(dropdown.isMounted, unit);
   const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const directions = useDirectionConfirmation(station.coordinate);
+  const contentReady = useDeferredContent(STATION_CARD_CONTENT_MOUNT_DELAY_MS);
+
   useEffect(() => {
     if (closeRequestKey > 0) setSelectedChargerId(null);
   }, [closeRequestKey]);
@@ -74,6 +79,7 @@ export default function StationCard({
   useEffect(() => {
     if (!active) setSelectedChargerId(null);
   }, [active]);
+  
   const summary = getStationCardSummary(station);
   const interaction = useStationCardInteraction({
     stationId: station.id,
@@ -136,7 +142,8 @@ export default function StationCard({
             disabled={interaction.dropdownDisabled}
           />
         </View>
-        {dropdown.isMounted || active ? (
+        
+        {active || contentReady || dropdown.isMounted ? (
           <ChargersDropdownContent
             key={station.id}
             station={station}
@@ -164,6 +171,7 @@ export default function StationCard({
             finishSnap={dropdown.finishSnap}
           />
         ) : null}
+
           <View
             onLayout={(event) =>
               measurements.setActionsHeight(event.nativeEvent.layout.height)

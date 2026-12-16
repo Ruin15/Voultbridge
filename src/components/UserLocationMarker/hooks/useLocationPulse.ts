@@ -1,65 +1,56 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
-import {
-  cancelAnimation,
-  Easing,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useIsFocused } from 'expo-router';
 import {
+  PULSE_ACTIVE_FRAMES,
   PULSE_DURATION,
   PULSE_REST,
-  SCALE_END,
-  SCALE_START,
+  PULSE_TICK_MS,
 } from '../constants/userLocationMarker.constants';
 
+const PULSE_PERIOD = PULSE_DURATION + PULSE_REST;
+
 export default function useLocationPulse() {
-  const progress = useSharedValue(0);
+  const [frame, setFrame] = useState(PULSE_ACTIVE_FRAMES);
   const isFocused = useIsFocused();
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     let appState = AppState.currentState;
+    let timer: ReturnType<typeof setInterval> | null = null;
+
     const stop = () => {
-      cancelAnimation(progress);
-      progress.set(0);
+      if (timer) clearInterval(timer);
+      timer = null;
+      setFrame(PULSE_ACTIVE_FRAMES);
     };
     const start = () => {
-      if (!isFocused || appState !== 'active' || reducedMotion) {
-        stop();
-        return;
-      }
-      progress.set(0);
-      progress.set(
-        withRepeat(
-          withSequence(
-            withTiming(1, {
-              duration: PULSE_DURATION,
-              easing: Easing.out(Easing.cubic),
-            }),
-            withDelay(PULSE_REST, withTiming(0, { duration: 0 })),
-          ),
-          -1,
-          false,
-        ),
-      );
+      stop();
+      if (!isFocused || appState !== 'active' || reducedMotion) return;
+      const startedAt = Date.now();
+      timer = setInterval(() => {
+        const elapsed = (Date.now() - startedAt) % PULSE_PERIOD;
+        setFrame(
+          elapsed < PULSE_DURATION
+            ? Math.floor((elapsed / PULSE_DURATION) * PULSE_ACTIVE_FRAMES)
+            : PULSE_ACTIVE_FRAMES,
+        );
+      }, PULSE_TICK_MS);
     };
     const handleAppState = (next: AppStateStatus) => {
       appState = next;
-      next === 'active' ? start() : stop();
+      if (next === 'active') start();
+      else stop();
     };
+
     const subscription = AppState.addEventListener('change', handleAppState);
     start();
     return () => {
       subscription.remove();
       stop();
     };
-  }, [isFocused, progress, reducedMotion]);
+  }, [isFocused, reducedMotion]);
 
-  return { progress, reducedMotion };
+  return { frame };
 }

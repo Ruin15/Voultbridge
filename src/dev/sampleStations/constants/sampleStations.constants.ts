@@ -1,5 +1,4 @@
 // TEMPORARY SAMPLE DATA: delete this folder when real station data exists.
-import type { Station } from '../../../types/station';
 
 export const USE_SAMPLE_STATIONS = true;
 export const SAMPLE_STATION_OFFSETS = [

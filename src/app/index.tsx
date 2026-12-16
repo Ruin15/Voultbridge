@@ -57,6 +57,7 @@ export default function Index() {
   const {
     selectedStationId,
     closeRequestKey,
+    carouselKey,
     referenceCoordinate: stationRowCoordinate,
     requestClose,
     handleStationPress,
@@ -104,7 +105,10 @@ export default function Index() {
 
   return (
     <TabScreen>
-      <View className="bg-[#f5f5f5]" style={{ flex: 1, overflow: 'hidden' }}>
+      <View className="bg-[#f5f5f5]" style={{ 
+        flex: 1, 
+        overflow: 'hidden',
+         }}>
         <TerrainMap
           blurTarget={mapBlurTarget}
           mapRef={mapCamera.mapRef}
@@ -144,8 +148,9 @@ export default function Index() {
           }}
         />
 
-        {selectedStationId ? (
+        {selectedStationId ? (        
           <StationCarousel
+            key={carouselKey}
             openedStationId={selectedStationId}
             stations={stations}
             referenceCoordinate={stationRowCoordinate}
@@ -158,7 +163,7 @@ export default function Index() {
             onStartCharging={() => undefined}
             closeRequestKey={closeRequestKey}
           />
-        ) : null}
+        ) : null} 
 
         <FilterDropdown
           visible={filterState.visible}

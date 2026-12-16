@@ -4,7 +4,6 @@ import {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { AXIS_NONE } from '../../../Modal/StationCard/helpers/cardDrag.helpers';
 import type {
@@ -19,6 +18,7 @@ type Options = {
   activeIndexRef: MutableRefObject<number>;
   maxCardHeight: number;
   sideOffset: number;
+  itemSize: number;
   closing: boolean;
 };
 
@@ -33,6 +33,7 @@ export default function useStationCarouselMotion({
   activeIndexRef,
   maxCardHeight,
   sideOffset,
+  itemSize,
   closing,
 }: Options) {
   const axisLock = useSharedValue(AXIS_NONE);
@@ -56,9 +57,11 @@ export default function useStationCarouselMotion({
     },
     [activeCardGeometry, maxCardHeight],
   );
+   
   const itemAnimation = useMemo(
-    () => createStationCarouselItemAnimation(sideOffset, neighborOpacity),
-    [neighborOpacity, sideOffset],
+    () =>
+      createStationCarouselItemAnimation(sideOffset, itemSize, neighborOpacity),
+    [itemSize, neighborOpacity, sideOffset],
   );
 
   useEffect(() => {

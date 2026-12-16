@@ -1,21 +1,22 @@
-import { getAvailabilityCounts } from '../../../../utils/station';
 import type { Station, StationCoordinate } from '../../../../types/station';
 import { STATION_CAROUSEL_MAX_STATIONS } from '../constants/stationCarousel.constants';
+import { getStationCategory } from './getStationCategory';
 
 export function getNearbyStations(
   openedStationId: string,
   stations: Station[],
   referenceCoordinate: StationCoordinate | null,
 ): Station[] {
-  const opened =
-    stations.find((station) => station.id === openedStationId);
+  const opened = stations.find((station) => station.id === openedStationId);
   if (!opened) return [];
-  if (!referenceCoordinate || isSwipeExcluded(opened)) return [opened];
+  if (!referenceCoordinate) return [opened];
 
-  const eligibleStations = stations.filter(
-    (station) => !isSwipeExcluded(station),
+  const openedCategory = getStationCategory(opened);
+  const sameCategory = stations.filter(
+    (station) => getStationCategory(station) === openedCategory,
   );
-  const west = eligibleStations
+
+  const west = sameCategory
     .filter(
       (station) =>
         station.coordinate.longitude < referenceCoordinate.longitude,
@@ -25,7 +26,7 @@ export function getNearbyStations(
         getDistance(right, referenceCoordinate) -
         getDistance(left, referenceCoordinate),
     );
-  const east = eligibleStations
+  const east = sameCategory
     .filter(
       (station) =>
         station.coordinate.longitude >= referenceCoordinate.longitude,
@@ -37,14 +38,6 @@ export function getNearbyStations(
     );
 
   return [...west, ...east].slice(0, STATION_CAROUSEL_MAX_STATIONS);
-}
-
-function isSwipeExcluded(station: Station) {
-  const { available, total } = getAvailabilityCounts(station);
-  return (
-    station.status === 'maintenance' ||
-    (station.status === 'active' && total > 0 && available === 0)
-  );
 }
 
 function getDistance(

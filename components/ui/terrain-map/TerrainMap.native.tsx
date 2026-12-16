@@ -1,10 +1,11 @@
 import { BlurTargetView, type BlurViewProps } from 'expo-blur';
-import { useState, type RefObject } from 'react';
+import type { RefObject } from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import MapView, { Marker, type Region } from 'react-native-maps';
+import MapView, { Marker, UrlTile, type Region } from 'react-native-maps';
+import { ANDROID_CUSTOM_MAP_STYLE, MAPBOX_STREETS_TILE_URL, MAPBOX_TILE_MAX_ZOOM, MAPBOX_TILE_SIZE } from './terrainMap.constants';
 import type { Station, StationCoordinate } from '../../../src/types/station';
 import StationIndicatorBtn from '../../../src/components/buttons/stationIndicatorBtn/stationIndicatorBtn';
-import UserLocationMarker from '../../../src/components/UserLocationMarker';
+import UserLocationMapMarker from '../../../src/components/UserLocationMarker/UserLocationMapMarker';
 import useStationPinTracking from '../../../src/components/Station/shared/hooks/useStationPinTracking';
 
 type TerrainMapProps = {
@@ -19,24 +20,11 @@ type TerrainMapProps = {
   onRegionChangeComplete: (region: Region) => void;
 };
 
-function areAllStationsVisible(region: Region, stations: Station[]) {
-  if (stations.length === 0) return false;
-  const longitudeDifference = (longitude: number) =>
-    Math.abs(((longitude - region.longitude + 540) % 360) - 180);
 
-  return stations.every(
-    (station) =>
-      Math.abs(station.coordinate.latitude - region.latitude) <=
-        region.latitudeDelta / 2 &&
-      longitudeDifference(station.coordinate.longitude) <=
-        region.longitudeDelta / 2,
-  );
-}
-
-const ANDROID_CUSTOM_MAP_STYLE = [
-  { elementType: 'poi', stylers: [{ visibility: 'off' }] },
-  { elementType: 'transit', stylers: [{ visibility: 'off' }] },
-];
+// const ANDROID_CUSTOM_MAP_STYLE = [
+//   { elementType: 'poi', stylers: [{ visibility: 'off' }] },
+//   { elementType: 'transit', stylers: [{ visibility: 'off' }] },
+// ];
 
 export default function TerrainMap({
   blurTarget,
@@ -49,8 +37,7 @@ export default function TerrainMap({
   onMapPress,
   onRegionChangeComplete,
 }: TerrainMapProps) {
-  const [zoomedOut, setZoomedOut] = useState(false);
-  const scaledPinId = zoomedOut ? selectedStationId : null;
+  const scaledPinId = selectedStationId;
   const trackedStationIds = useStationPinTracking(stations, scaledPinId);
 
   return (
@@ -71,6 +58,7 @@ export default function TerrainMap({
         customMapStyle={
           Platform.OS === 'android' ? ANDROID_CUSTOM_MAP_STYLE : undefined
         }
+        mapType={MAPBOX_STREETS_TILE_URL ? 'none' : 'standard'}
         showsPointsOfInterests={false}
         showsCompass={false}
         toolbarEnabled={false}
@@ -79,11 +67,17 @@ export default function TerrainMap({
         rotateEnabled={false}
         pitchEnabled={false}
         onPress={onMapPress}
-        onRegionChangeComplete={(region) => {
-          setZoomedOut(areAllStationsVisible(region, stations));
-          onRegionChangeComplete(region);
-        }}
+        onRegionChangeComplete={onRegionChangeComplete}
       >
+                {MAPBOX_STREETS_TILE_URL ? (
+          <UrlTile
+            urlTemplate={MAPBOX_STREETS_TILE_URL}
+            maximumZ={MAPBOX_TILE_MAX_ZOOM}
+            tileSize={MAPBOX_TILE_SIZE}
+            shouldReplaceMapContent
+          />
+        ) : null}
+        
         {stations.map((station) => (
           <Marker
             key={station.id}
@@ -100,21 +94,11 @@ export default function TerrainMap({
               selected={scaledPinId === station.id}
               unit={unit}
               mapMarker
-              onPress={() => undefined}
+              onPress={() => undefined}   
             />
           </Marker>
         ))}
-        {userCoords ? (
-          <Marker
-            coordinate={userCoords}
-            tracksViewChanges
-            anchor={{ x: 0.5, y: 0.5 }}
-            centerOffset={{ x: 0, y: 0 }}
-            zIndex={5}
-          >
-            <UserLocationMarker unit={unit} />
-          </Marker>
-        ) : null}
+       {userCoords ? <UserLocationMapMarker coordinate={userCoords} /> : null}
       </MapView>
     </BlurTargetView>
   );

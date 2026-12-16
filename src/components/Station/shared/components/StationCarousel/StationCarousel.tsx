@@ -14,13 +14,17 @@ import type {
 } from '../../../../../types/station';
 import StationCard from '../../../../Modal/StationCard';
 import {
+  STATION_CAROUSEL_CARD_EDGE_INSET,
   STATION_CAROUSEL_CARD_GAP,
+  STATION_CAROUSEL_LOOP_MIN_STATIONS,
   STATION_CAROUSEL_NEIGHBOR_SCALE,
+  STATION_CAROUSEL_ROW_MOUNT_DELAY_MS,
 } from '../../constants/stationCarousel.constants';
+import { getStationCarouselRow } from '../../helpers/getStationCarouselRow';
+import useDeferredContent from '../../../../Modal/StationCard/hooks/useDeferredContent';
 import { getNearbyStations } from '../../helpers/getNearbyStations';
 import { configureStationCarouselPanGesture } from '../../helpers/stationCarousel.helpers';
 import useStationCarouselMotion from '../../hooks/useStationCarouselMotion';
-import { STATION_TAB_EDGE_INSET } from '../../../../../constants/station.constants';
 
 type StationCarouselProps = {
   openedStationId: string;
@@ -52,8 +56,9 @@ export default function StationCarousel({
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tabBarHeight } = useNavigationMetrics();
-  const cardWidth = width - unit(STATION_TAB_EDGE_INSET) * 2;
+  // const cardWidth = width - unit(STATION_TAB_EDGE_INSET) * 2;
   const cardGap = unit(STATION_CAROUSEL_CARD_GAP);
+  const cardWidth = width - unit(STATION_CAROUSEL_CARD_EDGE_INSET) * 2;
   const itemSize =
     (cardWidth * (1 + STATION_CAROUSEL_NEIGHBOR_SCALE)) / 2 + cardGap;
   const nearbyStations = useMemo(
@@ -71,25 +76,37 @@ export default function StationCarousel({
     expanded: false,
     unit,
   });
-  const openedStationIndex = nearbyStations.findIndex(
+
+  const entryStationIdRef = useRef(openedStationId);
+  const rowReady = useDeferredContent(STATION_CAROUSEL_ROW_MOUNT_DELAY_MS);
+  const row = useMemo(
+    () =>
+      getStationCarouselRow(nearbyStations, entryStationIdRef.current, rowReady),
+    [nearbyStations, rowReady],
+  );
+  const openedStationIndex = row.findIndex(
     (station) => station.id === openedStationId,
   );
+
   const initialIndex = Math.max(0, openedStationIndex);
   const activeIndexRef = useRef(initialIndex);
   const motion = useStationCarouselMotion({
-    stations: nearbyStations,
+    stations: row,
     activeIndexRef,
     maxCardHeight: carouselBounds.maxCardHeight,
-    sideOffset: (width - itemSize) / 2,
+    sideOffset: (width - cardWidth) / 2,
+    itemSize,
     closing: closeRequestKey > 0,
   });
-  const entryStationIdRef = useRef(openedStationId);
+
   const entrancePendingRef = useRef(true);
 
   useEffect(() => {
     if (activeIndexRef.current !== initialIndex) {
       motion.setActiveIndex(initialIndex);
     }
+
+    
   }, [initialIndex, motion.setActiveIndex]);
 
   return (
@@ -109,16 +126,19 @@ export default function StationCarousel({
             : 'none'
         }
         style={[
-          { width: '100%', height: carouselBounds.maxCardHeight },
+          { width: '100%', 
+            height: carouselBounds.maxCardHeight,
+          },
           motion.viewportStyle,
+
         ]}
       >
         <Carousel
           ref={carouselRef}
-          data={nearbyStations}
+          data={row}
           keyExtractor={(station) => station.id}
           defaultIndex={initialIndex}
-          loop={false}
+          loop={row.length >= STATION_CAROUSEL_LOOP_MIN_STATIONS}
           itemSize={itemSize}
           scrollEnabled={
             closeRequestKey === 0 &&
@@ -126,7 +146,11 @@ export default function StationCarousel({
             !motion.cardInteraction.snapping &&
             !motion.cardInteraction.directionVisible
           }
-          style={{ flex: 1, pointerEvents: 'box-none' }}
+          style={{ 
+            flex: 1, 
+            width,
+            pointerEvents: 'box-none',
+          }}
           contentContainerStyle={{
             alignItems: 'center',
             pointerEvents: 'box-none',
@@ -144,9 +168,9 @@ export default function StationCarousel({
             if (index === activeIndexRef.current) return;
             entrancePendingRef.current = false;
             motion.setActiveIndex(index);
-            onActiveStationChange(nearbyStations[index].id);
+            onActiveStationChange(row[index].id)
           }}
-          renderItem={({ item, index }) => (
+          renderItem={({ item, index }) => (         
             <StationCard
               key={item.id}
               station={item}

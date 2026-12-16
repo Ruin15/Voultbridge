@@ -68,6 +68,30 @@ export default function useMapCamera() {
     );
   }, []);
 
+    const moveToStation = useCallback(
+    async (
+      latitude: number,
+      longitude: number,
+      distanceMeters = 0,
+      upwardOffset = 0,
+    ) => {
+      const map = mapRef.current;
+      if (!map) return;
+      const camera = await map.getCamera();
+      const metersPerDp =
+        camera.zoom !== undefined
+          ? (156543.03392 * Math.cos((latitude * Math.PI) / 180)) /
+            2 ** camera.zoom
+          : 0;
+      const latitudeShift = (upwardOffset * metersPerDp) / 111320;
+      map.animateCamera(
+        { center: { latitude: latitude - latitudeShift, longitude } },
+        { duration: getCameraTravelDuration(distanceMeters) },
+      );
+    },
+    [],
+  );
+
   const getCamera = useCallback(async (): Promise<Camera | null> => {
     if (!mapRef.current) return null;
     return mapRef.current.getCamera();
@@ -117,6 +141,7 @@ export default function useMapCamera() {
   return {
     mapRef,
     moveTo,
+    moveToStation,
     moveToOnce,
     getCamera,
     restoreCamera,
