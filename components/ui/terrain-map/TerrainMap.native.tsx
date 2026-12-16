@@ -5,7 +5,7 @@ import MapView, { Marker, UrlTile, type Region } from 'react-native-maps';
 import { ANDROID_CUSTOM_MAP_STYLE, MAPBOX_STREETS_TILE_URL, MAPBOX_TILE_MAX_ZOOM, MAPBOX_TILE_SIZE } from './terrainMap.constants';
 import type { Station, StationCoordinate } from '../../../src/types/station';
 import StationIndicatorBtn from '../../../src/components/buttons/stationIndicatorBtn/stationIndicatorBtn';
-import UserLocationMarker from '../../../src/components/UserLocationMarker';
+import UserLocationMapMarker from '../../../src/components/UserLocationMarker/UserLocationMapMarker';
 import useStationPinTracking from '../../../src/components/Station/shared/hooks/useStationPinTracking';
 
 type TerrainMapProps = {
@@ -98,17 +98,7 @@ export default function TerrainMap({
             />
           </Marker>
         ))}
-        {userCoords ? (
-          <Marker
-            coordinate={userCoords}
-            tracksViewChanges
-            anchor={{ x: 0.5, y: 0.5 }}
-            centerOffset={{ x: 0, y: 0 }}
-            zIndex={5}
-          >
-            <UserLocationMarker unit={unit} />
-          </Marker>
-        ) : null}
+       {userCoords ? <UserLocationMapMarker coordinate={userCoords} /> : null}
       </MapView>
     </BlurTargetView>
   );

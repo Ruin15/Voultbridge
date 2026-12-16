@@ -99,15 +99,6 @@ export default function StationCarousel({
     closing: closeRequestKey > 0,
   });
 
-  console.log('[StationCarousel dimensions]', {
-  screenWidth: width,
-  cardWidth,
-  itemSize,
-  cardGap,
-  sideOffset: (width - itemSize) / 2,
-  widthDifference: cardWidth - itemSize,
-});
-
   const entrancePendingRef = useRef(true);
 
   useEffect(() => {
