@@ -139,9 +139,10 @@ export default function Index() {
           onOpenFilters={handleOpenFilters}
           onVehicleChange={setSelectedVehicle}
         />
-        <WalletBtn unit={unit} />
+         <WalletBtn unit={unit} blurTarget={mapBlurTarget} />
         <MyLocationBtn
           unit={unit}
+          blurTarget={mapBlurTarget}
           status={location.status}
           locate={location.locate}
           centered={locationCentered}

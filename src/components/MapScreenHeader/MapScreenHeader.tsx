@@ -52,8 +52,8 @@ export default function MapScreenHeader({
         unit={unit}
         onVehicleChange={onVehicleChange}
       />
-      <SearchBtn unit={unit} />
-      <FilterBtn unit={unit} onPress={onOpenFilters} />
+      <SearchBtn unit={unit} blurTarget={mapBlurTarget} />
+      <FilterBtn unit={unit} blurTarget={mapBlurTarget} onPress={onOpenFilters} />
     </View>
   );
 }

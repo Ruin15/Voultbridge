@@ -171,8 +171,8 @@ export default function NavBar({
         >
 
         <BlurView
-           blurTarget={mapBlurTarget}
-          intensity={1500}
+          blurTarget={mapBlurTarget}
+          intensity={30}
           tint="light"
           blurMethod="dimezisBlurViewSdk31Plus"
           style={[
