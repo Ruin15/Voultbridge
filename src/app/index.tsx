@@ -27,6 +27,7 @@ import type { CarouselRef } from 'react-native-reanimated-carousel';
 import StationCarousel from '../components/Station/shared/components/StationCarousel';
 import MapScreenHeader from '../components/MapScreenHeader';
 import useStationFilters from '../components/Station/shared/filters/hooks/useStationFilters';
+import type { Vehicle } from '../components/dropDowns/vehicleDropdown/types/selectVehicle.types';
 export default function Index() {
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(STATION_TAB_EDGE_INSET);
@@ -41,6 +42,10 @@ export default function Index() {
   const firstFixRef = useRef(false);
   const carouselRef = useRef<CarouselRef | null>(null);
   const [locationCentered, setLocationCentered] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+    useEffect(() => { // TEMP
+    console.log('TEMP index got vehicle', selectedVehicle?.id ?? null); // TEMP
+  }, [selectedVehicle]); // TEMP
   const [filterState, setFilterState] = useState<{
     visible: boolean;
     triggerBounds: FilterDropdownTriggerBounds | null;
@@ -50,7 +55,10 @@ export default function Index() {
       ? sampleStations
       : []
     : MOCK_STATIONS;
-  const stationFilters = useStationFilters(stations, null);
+  const stationFilters = useStationFilters(
+    stations,
+    selectedVehicle?.connector ?? null,
+  );
   const stationSelection = useStationCardSelection(
     stations,
     location.coords,
@@ -129,6 +137,7 @@ export default function Index() {
           fontsLoaded={fontsLoaded}
           mapBlurTarget={mapBlurTarget}
           onOpenFilters={handleOpenFilters}
+          onVehicleChange={setSelectedVehicle}
         />
         <WalletBtn unit={unit} />
         <MyLocationBtn

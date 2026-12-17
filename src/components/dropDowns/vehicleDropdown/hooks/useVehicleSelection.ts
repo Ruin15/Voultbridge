@@ -33,6 +33,10 @@ export default function useVehicleSelection(vehicles: Vehicle[]) {
     setActivationGeneration(nextGeneration);
   }, []);
 
+  const pendingVehicle =
+    vehicles.find((vehicle) => vehicle.id === pendingVehicleId) ?? null;
+  const effectiveVehicle = pendingVehicle ?? selectedVehicle;
+
   const handleCheckFinish = useCallback((generation: number) => {
     if (generation !== activationGenerationRef.current) return;
     setActivatingId(null);
@@ -47,6 +51,7 @@ export default function useVehicleSelection(vehicles: Vehicle[]) {
     orderedVehicles,
     handleMenuExitComplete,
     handleSelect,
+    effectiveVehicle,
     handleCheckFinish,
   };
 }

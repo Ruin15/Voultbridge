@@ -14,12 +14,13 @@ import MenuBackdrop from './components/MenuBackdrop';
 import VehicleTrigger from './components/VehicleTrigger';
 import VehicleContent from './VehicleContent';
 import type { SelectVehicleProps } from './types/selectVehicle.types';
-
+import { useEffect } from 'react';
 export default function SelectVehicle({
   unit,
   mapBlurTarget,
   fontsLoaded,
   gutter,
+  onVehicleChange,
 }: SelectVehicleProps) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const {
@@ -33,6 +34,10 @@ export default function SelectVehicle({
     handleFirstRowLayout,
   } = useTriggerMeasurement();
   const selection = useVehicleSelection(VEHICLES);
+    const { effectiveVehicle } = selection;
+  useEffect(() => {
+    onVehicleChange?.(effectiveVehicle ?? null);
+  }, [onVehicleChange, effectiveVehicle]);
   const { isOpen, isMounted, open, close, progress } =
     useVehicleMenuMotion(selection.handleMenuExitComplete);
   const triggerPress = useTriggerPress({

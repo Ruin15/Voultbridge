@@ -61,7 +61,6 @@ function FilterDropdown({
     toggleOption(id, 'selectedAmenities');
   }, [toggleOption]);
     const applyFilters = useCallback(() => {
-    console.log('TEMP apply pressed'); // TEMP
     applyChanges();
     requestClose();
   }, [applyChanges, requestClose]);

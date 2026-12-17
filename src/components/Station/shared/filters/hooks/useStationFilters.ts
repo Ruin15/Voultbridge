@@ -33,7 +33,6 @@ export default function useStationFilters(
   );
 
     useEffect(() => { // TEMP
-    console.log('TEMP visible', visibleStations.map((s) => `${s.id}:${getPinLabel(s)}`).join(' ')); // TEMP
   }, [visibleStations]); // TEMP
 
   return { appliedValues, applyFilters, visibleStations };

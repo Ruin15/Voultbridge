@@ -5,6 +5,7 @@ import SelectVehicle from '../dropDowns/vehicleDropdown/selectVehicle';
 import Logo from '../logoV/Logo';
 import type { BlurViewProps } from 'expo-blur';
 import type { FilterDropdownTriggerBounds } from '../FilterDropdown';
+import type { Vehicle } from '../dropDowns/vehicleDropdown/types/selectVehicle.types';
 
 type MapScreenHeaderProps = {
   unit: (value: number) => number;
@@ -14,6 +15,7 @@ type MapScreenHeaderProps = {
   fontsLoaded: boolean;
   mapBlurTarget: NonNullable<BlurViewProps['blurTarget']>;
   onOpenFilters: (bounds: FilterDropdownTriggerBounds) => void;
+  onVehicleChange?: (vehicle: Vehicle | null) => void;
 };
 
 export default function MapScreenHeader({
@@ -24,6 +26,7 @@ export default function MapScreenHeader({
   fontsLoaded,
   mapBlurTarget,
   onOpenFilters,
+  onVehicleChange,
 }: MapScreenHeaderProps) {
   return (
     <View
@@ -47,6 +50,7 @@ export default function MapScreenHeader({
         gutter={gutter}
         mapBlurTarget={mapBlurTarget}
         unit={unit}
+        onVehicleChange={onVehicleChange}
       />
       <SearchBtn unit={unit} />
       <FilterBtn unit={unit} onPress={onOpenFilters} />
