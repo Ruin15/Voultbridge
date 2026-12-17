@@ -40,7 +40,7 @@ function FilterDropdown({
   );
   const {
     applyChanges,
-    clearAll,
+    clearAndApply,
     draftValues,
     setAvailableOnly,
     setOpenedOnly,
@@ -60,10 +60,15 @@ function FilterDropdown({
   const toggleAmenity = useCallback((id: string) => {
     toggleOption(id, 'selectedAmenities');
   }, [toggleOption]);
-  const applyFilters = useCallback(() => {
+    const applyFilters = useCallback(() => {
+    console.log('TEMP apply pressed'); // TEMP
     applyChanges();
     requestClose();
   }, [applyChanges, requestClose]);
+    const clearFilters = useCallback(() => {
+    clearAndApply();
+    requestClose();
+  }, [clearAndApply, requestClose]);
 
   return (
     <Modal
@@ -124,7 +129,7 @@ function FilterDropdown({
                 onToggleAmenity={toggleAmenity}
                 onOpenedOnlyChange={setOpenedOnly}
                 onAvailableOnlyChange={setAvailableOnly}
-                onClear={clearAll}
+                onClear={clearFilters}
                 onApply={applyFilters}
                 scrollGesture={motion.scrollGesture}
                 scrollY={motion.scrollY}

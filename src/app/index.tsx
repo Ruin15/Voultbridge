@@ -26,6 +26,7 @@ import { MY_LOCATION_CENTERED_TOLERANCE_METERS } from '../constants/map.constant
 import type { CarouselRef } from 'react-native-reanimated-carousel';
 import StationCarousel from '../components/Station/shared/components/StationCarousel';
 import MapScreenHeader from '../components/MapScreenHeader';
+import useStationFilters from '../components/Station/shared/filters/hooks/useStationFilters';
 export default function Index() {
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(STATION_TAB_EDGE_INSET);
@@ -49,6 +50,7 @@ export default function Index() {
       ? sampleStations
       : []
     : MOCK_STATIONS;
+  const stationFilters = useStationFilters(stations, null);
   const stationSelection = useStationCardSelection(
     stations,
     location.coords,
@@ -112,8 +114,7 @@ export default function Index() {
         <TerrainMap
           blurTarget={mapBlurTarget}
           mapRef={mapCamera.mapRef}
-          selectedStationId={selectedStationId}
-          stations={stations}
+          stations={stationFilters.visibleStations}
           userCoords={location.coords}
           unit={unit}
           onStationPress={handleStationPress}
@@ -172,6 +173,8 @@ export default function Index() {
           unit={unit}
           onClose={handleFilterClose}
           blurTarget={mapBlurTarget}
+          appliedValues={stationFilters.appliedValues}
+          onApply={stationFilters.applyFilters}
         />
 
       </View>

@@ -68,6 +68,7 @@ export default function useFilterDropdownMotion(
   }, []);
 
   const animateClose = useCallback((requestedDuration = constants.MOTION_DURATION_MS) => {
+    console.log('TEMP animateClose', mounted.current, closing.current); // TEMP
     if (!mounted.current || closing.current) return;
 
     opening.current = false;

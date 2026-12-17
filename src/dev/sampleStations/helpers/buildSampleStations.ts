@@ -37,6 +37,7 @@ export function buildSampleStations(user: StationCoordinate): Station[] {
       idleFeeAmount: 50,
       idleFeeIntervalMinutes: 10,
       chargers,
+      openingHours: sample.openingHours,
     };
   });
 }

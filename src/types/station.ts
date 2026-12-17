@@ -36,6 +36,11 @@ export type ChargerPoint = {
   connector: string;
 };
 
+export type StationOpeningHours =
+  | { is24Hours: true }
+  | { opensAt: string; closesAt: string }; 
+
+
 export type Station = {
   id: string;
   left: number;
@@ -47,4 +52,5 @@ export type Station = {
   idleFeeAmount: number;
   idleFeeIntervalMinutes: number;
   chargers: ChargerPoint[];
+  openingHours?: StationOpeningHours;
 };
