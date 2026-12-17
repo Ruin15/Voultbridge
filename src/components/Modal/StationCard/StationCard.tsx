@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import useDeferredContent from './hooks/useDeferredContent';
 import { STATION_CARD_CONTENT_MOUNT_DELAY_MS } from './constants/stationCard.constants';
 import { View } from 'react-native';
@@ -20,6 +19,7 @@ import type {
   StationCardGeometry,
   StationCardInteraction,
 } from './types/stationCard.types';
+import useSelectedCharger from './hooks/useSelectedCharger';
 
 type StationCardProps = {
   station: Station;
@@ -66,19 +66,14 @@ export default function StationCard({
   const cardMotion = useCardSlideMotion(onClose, animateEntrance);
   const dropdown = useUnfoldMotion();
   const measurements = useStationCardMeasurements(dropdown.isMounted, unit);
-  const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
   const directions = useDirectionConfirmation(station.coordinate);
   const contentReady = useDeferredContent(STATION_CARD_CONTENT_MOUNT_DELAY_MS);
-
-  useEffect(() => {
-    if (closeRequestKey > 0) setSelectedChargerId(null);
-  }, [closeRequestKey]);
-  useEffect(() => {
-    setSelectedChargerId(null);
-  }, [station.id]);
-  useEffect(() => {
-    if (!active) setSelectedChargerId(null);
-  }, [active]);
+  const { selectedChargerId, setSelectedChargerId } = useSelectedCharger({
+    stationId: station.id,
+    active,
+    closeRequestKey,
+    expanded: dropdown.isOpen,
+  });
   
   const summary = getStationCardSummary(station);
   const interaction = useStationCardInteraction({

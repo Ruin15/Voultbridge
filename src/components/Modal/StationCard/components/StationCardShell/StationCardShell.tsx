@@ -41,6 +41,7 @@ export default function StationCardShell({
         right: 0,
         bottom: layout.bottomOffset,
         alignItems: 'center',
+        overflow: 'hidden'
       }}
     >
       <Animated.View

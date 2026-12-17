@@ -55,11 +55,20 @@ export default function useStationCardInteraction({
   }, [cardMotion.close, onCloseRequest]);
 
   useEffect(() => {
-    if (active && animateEntrance) dropdown.open();
+    // if (active && animateEntrance) dropdown.open();
+    if (active && animateEntrance) {
+  console.log('TEMP entrance open() called', stationId);
+  dropdown.open();}
   }, [active, animateEntrance, dropdown.open, stationId]);
+
   useEffect(() => {
     if (closeRequestKey > 0) cardMotion.close();
   }, [cardMotion.close, closeRequestKey]);
+  useEffect(() => {
+  console.log('TEMP', stationId, 'drag enabled',
+    active && !directions.visible && !dropdown.isSnapping && closeRequestKey === 0,
+    'isOpen', dropdown.isOpen, 'snapping', dropdown.isSnapping);
+}, [active, closeRequestKey, directions.visible, dropdown.isOpen, dropdown.isSnapping, stationId]);
 
   const fixedCardHeight =
     headerHeight +

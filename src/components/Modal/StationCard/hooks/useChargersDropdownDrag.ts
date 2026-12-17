@@ -20,7 +20,6 @@ import {
 import {
   AXIS_NONE,
   AXIS_VERTICAL,
-  getAxisLock,
   hasPassedDragThreshold,
 } from '../helpers/cardDrag.helpers';
 import {
@@ -55,19 +54,17 @@ export default function useChargersDropdownDrag({
       simultaneousWith: scrollGesture,
       onBegin: function onBegin() {
         'worklet';
+        console.log('TEMP content begin, atTop', scrollY.get() <= 0); // in onBegin
+
         if (snapping.get()) return;
         axisLock.set(AXIS_NONE);
         scrollAtTouchStart.set(scrollY.get() <= 0);
       },
-      onActivate: (event) => {
+            onActivate: (event) => {
         'worklet';
+        console.log('TEMP content activate, translationY', Math.round(event.translationY)); // TEMP
         if (snapping.get()) return;
-        if (axisLock.get() === AXIS_NONE) {
-          axisLock.set(
-            getAxisLock(event.translationX, event.translationY),
-          );
-        }
-        if (axisLock.get() !== AXIS_VERTICAL) return;
+        axisLock.set(AXIS_VERTICAL);
         cancelAnimation(progress);
         dragStartTranslationY.set(0);
         draggingDropdown.set(scrollAtTouchStart.get());
@@ -86,6 +83,8 @@ export default function useChargersDropdownDrag({
       },
       onDeactivate: (event) => {
         'worklet';
+        console.log('TEMP content end, dragging', draggingDropdown.get()); // in onDeactivate
+
         if (!draggingDropdown.get()) return;
 
         const dragDistance = Math.min(

@@ -63,14 +63,15 @@ export default function useCardDragMotion({
       ],
       onBegin: function onBegin() {
         'worklet';
+  console.log('TEMP header begin, snapping', snapping.get()); // in onBegin
+
         if (!snapping.get()) axisLock.set(AXIS_NONE);
       },
-      onActivate: function onActivate(event) {
+            onActivate: function onActivate(event) {
         'worklet';
+        console.log('TEMP header activate, translationY', Math.round(event.translationY)); // TEMP
         if (snapping.get()) return;
-        const axis = getAxisLock(event.translationX, event.translationY);
-        if (axisLock.get() === AXIS_NONE) axisLock.set(axis);
-        if (axisLock.get() !== AXIS_VERTICAL) return;
+        axisLock.set(AXIS_VERTICAL);
         cancelAnimation(openProgress);
         cancelAnimation(cardProgress);
         startOpen.set(openProgress.get() >= 0.5);
@@ -105,6 +106,8 @@ export default function useCardDragMotion({
       },
       onDeactivate: function onDeactivate(event) {
         'worklet';
+  console.log('TEMP header end, dragging', dragging.get(), 'canceled', event.canceled); // in onDeactivate
+
         if (!dragging.get()) return;
         dragging.set(false);
         if (axisLock.get() !== AXIS_VERTICAL) return;
