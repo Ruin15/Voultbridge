@@ -40,8 +40,7 @@ export default function MapScreenHeader({
         alignItems: 'flex-start',
         paddingTop: unit(16),
         paddingBottom: unit(12),
-        paddingHorizontal: contentPadding,
-        gap: unit(8),
+        gap: unit(4),
       }}
     >
       <Logo unit={unit} />
