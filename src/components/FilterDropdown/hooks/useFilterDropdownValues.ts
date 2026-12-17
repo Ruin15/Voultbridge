@@ -60,9 +60,13 @@ export default function useFilterDropdownValues(
     onApply?.(copyFilterValues(values));
   }, [appliedValues, draftValues, onApply]);
 
-  const clearAll = useCallback(() => {
+   const clearAndApply = useCallback(() => {
     setDraftValues(copyFilterValues(EMPTY_FILTER_VALUES));
-  }, []);
+    if (appliedValues === undefined) {
+      setInternalAppliedValues(copyFilterValues(EMPTY_FILTER_VALUES));
+    }
+    onApply?.(copyFilterValues(EMPTY_FILTER_VALUES));
+  }, [appliedValues, onApply]);
 
   const setOpenedOnly = useCallback((openedOnly: boolean) => {
     setDraftValues((current) => ({ ...current, openedOnly }));
@@ -76,7 +80,7 @@ export default function useFilterDropdownValues(
     draftValues,
     toggleOption,
     applyChanges,
-    clearAll,
+    clearAndApply,
     setOpenedOnly,
     setAvailableOnly,
   };

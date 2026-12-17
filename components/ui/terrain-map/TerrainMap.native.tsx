@@ -7,7 +7,7 @@ import type { Station, StationCoordinate } from '../../../src/types/station';
 import StationIndicatorBtn from '../../../src/components/buttons/stationIndicatorBtn/stationIndicatorBtn';
 import UserLocationMapMarker from '../../../src/components/UserLocationMarker/UserLocationMapMarker';
 import useStationPinTracking from '../../../src/components/Station/shared/hooks/useStationPinTracking';
-
+import { getStationPinKey } from '../../../src/components/Station/shared/helpers/getStationPinKey';
 type TerrainMapProps = {
   blurTarget: NonNullable<BlurViewProps['blurTarget']>;
   mapRef: RefObject<MapView | null>;
@@ -80,7 +80,7 @@ export default function TerrainMap({
         
         {stations.map((station) => (
           <Marker
-            key={station.id}
+            key={getStationPinKey(station)}
             coordinate={station.coordinate}
             tracksViewChanges={trackedStationIds.has(station.id)}
             anchor={{ x: 0.5, y: 1 }}

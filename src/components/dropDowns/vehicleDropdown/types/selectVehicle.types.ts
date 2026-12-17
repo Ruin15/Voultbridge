@@ -32,6 +32,7 @@ export type SelectVehicleProps = {
   mapBlurTarget: BlurViewProps['blurTarget'];
   fontsLoaded: boolean;
   gutter: number;
+  onVehicleChange?: (vehicle: Vehicle | null) => void;
 };
 
 export type VehicleTriggerProps = {

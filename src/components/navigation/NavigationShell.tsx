@@ -55,7 +55,7 @@ export default function NavigationShell({ children }: { children: ReactNode }) {
   return (
     <NavigationMetricsProvider>
       <NavigationBlurTargetContext.Provider value={registerBlurTarget}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1,  }}>
           {children}
           <NavBar
             unit={unit}
