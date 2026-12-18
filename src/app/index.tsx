@@ -119,16 +119,17 @@ export default function Index() {
         flex: 1, 
         overflow: 'hidden',
          }}>
-        <TerrainMap
-          blurTarget={mapBlurTarget}
-          mapRef={mapCamera.mapRef}
-          stations={stationFilters.visibleStations}
-          userCoords={location.coords}
-          unit={unit}
-          onStationPress={handleStationPress}
-          onMapPress={requestClose}
-          onRegionChangeComplete={handleMapRegionChangeComplete}
-        />
+      <TerrainMap
+        blurTarget={mapBlurTarget}
+        mapRef={mapCamera.mapRef}
+        selectedStationId={selectedStationId}
+        stations={stationFilters.visibleStations}
+        userCoords={location.coords}
+        unit={unit}
+        onStationPress={handleStationPress}
+        onMapPress={requestClose}
+        onRegionChangeComplete={handleMapRegionChangeComplete}
+      />
         <MapScreenHeader
           unit={unit}
           outerInset={headerOuterInset}
