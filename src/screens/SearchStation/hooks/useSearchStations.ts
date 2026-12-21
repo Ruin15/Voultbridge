@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FilterDropdownValues } from '../../../components/FilterDropdown/types/filterDropdown.types';
-import { readStations } from '../../../services/stationService';
+import { readSharedStations as readStations } from '../../../services/sharedStations';
 import type { Station } from '../../../types/station';
 import {
   DEFAULT_SEARCH_FILTERS,

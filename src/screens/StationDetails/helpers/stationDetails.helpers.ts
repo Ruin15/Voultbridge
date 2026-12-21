@@ -39,5 +39,6 @@ export function mapStationToDetailsViewModel(
     idleFeeLabel: getStationIdleFeeLabel(station),
     startChargingDisabledReason,
     chargers: station.chargers,
+    pinStation: station,
   };
 }

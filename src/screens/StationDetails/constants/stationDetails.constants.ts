@@ -103,3 +103,5 @@ export const STATION_DETAILS_TEXT = {
   retryFallbackMessage: 'Please try again.',
   retryAction: 'Retry',
 } as const;
+
+export const STATION_PREVIEW_MAP_DELTA = 0.0015;

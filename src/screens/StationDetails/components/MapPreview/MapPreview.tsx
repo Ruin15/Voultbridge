@@ -1,23 +1,22 @@
 import { FONT_FAMILIES } from '@/constants/fonts';
+import type { Station } from '@/src/types/station';
 import { MapPin } from 'lucide-react-native';
-import {
-  ImageBackground,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   STATION_DETAILS_COLORS,
   STATION_DETAILS_LAYOUT,
 } from '../../constants/stationDetails.constants';
+import StationPreviewMap from './StationPreviewMap';
 
 type MapPreviewProps = {
+  pinStation: Station;
   fontsLoaded: boolean;
   unit: (value: number) => number;
   onCheckInMaps: () => void;
 };
 
 export default function MapPreview({
+  pinStation,
   fontsLoaded,
   unit,
   onCheckInMaps,
@@ -25,12 +24,9 @@ export default function MapPreview({
   const regularFont = fontsLoaded ? FONT_FAMILIES.secondaryRegular : undefined;
 
   return (
-    <ImageBackground
-      accessibilityLabel="Static map preview"
+    <View
+      accessibilityLabel="Station map preview"
       accessible
-      imageStyle={{ borderRadius: unit(STATION_DETAILS_LAYOUT.cardRadius) }}
-      resizeMode="cover"
-      source={require('../../../../../assets/voltbridge/map.png')}
       style={{
         height: unit(STATION_DETAILS_LAYOUT.mapHeight),
         overflow: 'hidden',
@@ -39,21 +35,8 @@ export default function MapPreview({
         borderRadius: unit(STATION_DETAILS_LAYOUT.cardRadius),
       }}
     >
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          top: STATION_DETAILS_LAYOUT.mapPinTopRatio,
-          right: 0,
-          bottom: 0,
-          left: 0,
-          alignItems: 'center',
-        }}
-      >
-        <MapPin
-          size={unit(STATION_DETAILS_LAYOUT.mapPinSize)}
-          color={STATION_DETAILS_COLORS.mapPin}
-        />
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <StationPreviewMap station={pinStation} unit={unit} />
       </View>
       <Pressable
         accessibilityRole="button"
@@ -94,6 +77,6 @@ export default function MapPreview({
           Check in Maps
         </Text>
       </Pressable>
-    </ImageBackground>
+    </View>
   );
 }

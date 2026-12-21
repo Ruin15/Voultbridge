@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { readStationById } from '../../../services/stationService';
+import { readSharedStationById as readStationById } from '../../../services/sharedStations';
 import { mapStationToDetailsViewModel } from '../helpers/stationDetails.helpers';
 import type { StationDetailsViewModel } from '../types/stationDetails.types';
 

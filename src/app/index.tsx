@@ -28,6 +28,8 @@ import StationCarousel from '../components/Station/shared/components/StationCaro
 import MapScreenHeader from '../components/MapScreenHeader';
 import useStationFilters from '../components/Station/shared/filters/hooks/useStationFilters';
 import type { Vehicle } from '../components/dropDowns/vehicleDropdown/types/selectVehicle.types';
+import useShareStations from '../components/Station/shared/hooks/useShareStations';
+
 export default function Index() {
   const { unit } = useResponsiveUnit();
   const headerOuterInset = unit(STATION_TAB_EDGE_INSET);
@@ -50,11 +52,17 @@ export default function Index() {
     visible: boolean;
     triggerBounds: FilterDropdownTriggerBounds | null;
   }>({ visible: false, triggerBounds: null });
+  // const stations = USE_SAMPLE_STATIONS
+  //   ? location.coords
+  //     ? sampleStations
+  //     : []
+  //   : MOCK_STATIONS;
   const stations = USE_SAMPLE_STATIONS
     ? location.coords
       ? sampleStations
       : []
     : MOCK_STATIONS;
+  useShareStations(stations);
   const stationFilters = useStationFilters(
     stations,
     selectedVehicle?.connector ?? null,

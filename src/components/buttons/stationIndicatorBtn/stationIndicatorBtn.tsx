@@ -20,6 +20,7 @@ type StationIndicatorBtnProps = {
   unit: (value: number) => number;
   onPress: () => void;
   mapMarker?: boolean;
+  variant?: 'status' | 'location';
 };
 
 export default function StationIndicatorBtn({
@@ -28,6 +29,7 @@ export default function StationIndicatorBtn({
   unit,
   onPress,
   mapMarker = false,
+  variant = 'status',
 }: StationIndicatorBtnProps) {
   const { fontsLoaded } = useFontsContext();
   const { fontScale } = useWindowDimensions();
@@ -36,8 +38,12 @@ export default function StationIndicatorBtn({
     baseMarkerSize *
     (selected ? STATION_CAROUSEL_ACTIVE_PIN_SCALE : 1);
   const expansion = markerSize - unit(52);
+  const isLocation = variant === 'location';
   const tone = getAvailabilityTone(station);
-  const label = getPinLabel(station);
+  const pinColor = isLocation
+    ? STATION_PIN_COLORS.green
+    : STATION_PIN_COLORS[tone];
+  const label = isLocation ? null : getPinLabel(station);
 
   return (
     <Pressable
@@ -60,32 +66,34 @@ export default function StationIndicatorBtn({
     >
       <MapPin
         size={markerSize}
-        color={STATION_PIN_COLORS[tone]}
-        fill={STATION_PIN_COLORS[tone]}
+        color={pinColor}
+        fill={pinColor}
         strokeWidth={1.6}
         style={{ 
           position: 'absolute', 
           top: unit(5),
         }}
       />
-      <Text
-        style={{
-          position: 'absolute',
-          left: 0,
-          top: markerSize * 0.35,
-          width: markerSize,
-          fontSize: unit(12),
-          lineHeight: unit(16 * fontScale),
-          fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
-          textAlign: 'center',
-          includeFontPadding: false,
-          color: '#ffffff',
-          textShadowColor: selected ? 'rgba(0,0,0,0.25)' : undefined,
-          textShadowRadius: selected ? 2 : undefined,
-        }}
-      >
-        {label}
-      </Text>
+        {label !== null ? (
+        <Text
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: markerSize * 0.35,
+            width: markerSize,
+            fontSize: unit(12),
+            lineHeight: unit(16 * fontScale),
+            fontFamily: fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined,
+            textAlign: 'center',
+            includeFontPadding: false,
+            color: '#ffffff',
+            textShadowColor: selected ? 'rgba(0,0,0,0.25)' : undefined,
+            textShadowRadius: selected ? 2 : undefined,
+          }}
+        >
+          {label}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
