@@ -96,7 +96,8 @@ export default function StationDetailsContent({
             ) : null}
           </View>
           <View style={{ gap: unit(STATION_DETAILS_LAYOUT.mapAddressGap) }}>
-            <MapPreview
+           <MapPreview
+              pinStation={station.pinStation}
               fontsLoaded={fontsLoaded}
               unit={unit}
               onCheckInMaps={direction.open}

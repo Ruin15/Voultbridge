@@ -1,6 +1,7 @@
 import type {
   AvailabilityTone,
   ChargerPoint,
+  Station,
   StationCoordinate,
   StationAvailabilityAccessibilityLabel,
   StationAvailabilityLabel,
@@ -25,4 +26,5 @@ export type StationDetailsViewModel = {
   imageUrls?: string[];
   startChargingDisabledReason: 'maintenance' | 'unavailable' | null;
   chargers: ChargerPoint[];
+   pinStation: Station;
 };

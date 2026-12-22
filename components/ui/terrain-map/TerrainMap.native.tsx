@@ -80,7 +80,7 @@ export default function TerrainMap({
         
         {stations.map((station) => (
           <Marker
-            key={getStationPinKey(station)}
+            key={getStationPinKey(station, station.id === selectedStationId)}
             coordinate={station.coordinate}
             tracksViewChanges={trackedStationIds.has(station.id)}
             anchor={{ x: 0.5, y: 1 }}

@@ -33,9 +33,9 @@ export default function StationActions({
   const layout = STATION_VARIANT_LAYOUT[variant];
   const actionFont = fontsLoaded ? FONT_FAMILIES.primaryDisplay : undefined;
   const isScreen = variant === 'screen';
-  const { startStyle, directionsStyle } = useStartChargingReveal(
+    const { startStyle, directionsStyle } = useStartChargingReveal(
     selected,
-    !isScreen,
+    true,
     unit(layout.actionsGap),
   );
 
